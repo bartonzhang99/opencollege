@@ -1,0 +1,23 @@
+{
+  "name": "@opencollege/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "expo start"
+  },
+  "dependencies": {
+    "@opencollege/api-client": "workspace:*",
+    "@opencollege/i18n": "workspace:*",
+    "@opencollege/shared": "workspace:*",
+    "expo": "^52.0.28",
+    "expo-status-bar": "~2.0.1",
+    "react": "18.3.1",
+    "react-native": "0.76.6"
+  },
+  "devDependencies": {
+    "@types/react": "~18.3.18",
+    "typescript": "^5.8.2"
+  }
+}

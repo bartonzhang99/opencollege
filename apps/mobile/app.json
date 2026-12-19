@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "OpenCollege",
+    "slug": "opencollege",
+    "scheme": "opencollege",
+    "ios": {
+      "bundleIdentifier": "com.opencollege.app",
+      "supportsTablet": true
+    }
+  }
+}

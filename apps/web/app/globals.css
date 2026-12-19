@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: #fbfbfd;
+  color: #1d1d1f;
+}
+
+body {
+  font-feature-settings: "ss01" on, "kern" on;
+  letter-spacing: -0.011em;
+}
+
+::selection {
+  background: #1d1d1f;
+  color: #fbfbfd;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.field {
+  height: 44px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid #d2d2d7;
+  background: white;
+  padding: 0 16px;
+  outline: none;
+}
+
+.field:focus {
+  border-color: #1d1d1f;
+}
+
+.fade-up {
+  animation: fade-up 420ms ease both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

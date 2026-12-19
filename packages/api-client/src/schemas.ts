@@ -1,0 +1,158 @@
+import {
+  localizedTextSchema,
+  sourceCitationSchema,
+  studentProfileSchema,
+} from "@opencollege/shared";
+import { z } from "zod";
+
+export const institutionSummarySchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: localizedTextSchema,
+  kind: z.enum(["university", "community_college"]),
+  city: z.string(),
+  state: z.string(),
+  tracks: z.array(z.enum(["undergrad", "cc_transfer"])),
+  tagParticipates: z.boolean(),
+});
+
+export const deadlineSchema = z.object({
+  plan: z.enum(["EA", "ED", "REA", "RD", "UC"]),
+  date: z.string(),
+  citation: sourceCitationSchema,
+});
+
+export const requirementSchema = z.object({
+  id: z.string(),
+  title: localizedTextSchema,
+  detail: localizedTextSchema,
+  citation: sourceCitationSchema,
+});
+
+export const courseRequirementSchema = z.object({
+  code: z.string(),
+  title: localizedTextSchema,
+  units: z.number(),
+  area: z.string(),
+  citation: sourceCitationSchema,
+});
+
+export const transferPathwaySchema = z.object({
+  id: z.string(),
+  collegeId: z.string(),
+  universityId: z.string(),
+  majorId: z.string(),
+  tagEligible: z.boolean(),
+  minTransferGpa: z.number(),
+  competitiveMajorGpa: z.number(),
+  requiredCourses: z.array(courseRequirementSchema),
+  citation: sourceCitationSchema,
+});
+
+export const institutionDetailSchema = institutionSummarySchema.extend({
+  overview: localizedTextSchema,
+  internationalTuitionUsd: z.number().nullable(),
+  aidNote: localizedTextSchema,
+  deadlines: z.array(deadlineSchema),
+  requirements: z.array(requirementSchema),
+  visaChecklist: z.array(requirementSchema),
+  pathways: z.array(transferPathwaySchema),
+  citations: z.array(sourceCitationSchema),
+});
+
+export const explorerResponseSchema = z.object({
+  institutions: z.array(institutionSummarySchema),
+  pathways: z.array(transferPathwaySchema),
+});
+
+export const semesterPlanSchema = z.object({
+  id: z.string(),
+  label: localizedTextSchema,
+  term: z.string(),
+  items: z.array(localizedTextSchema),
+});
+
+export const eligibilityFindingSchema = z.object({
+  id: z.string(),
+  status: z.enum(["met", "gap", "watch"]),
+  title: localizedTextSchema,
+  detail: localizedTextSchema,
+  citation: sourceCitationSchema,
+});
+
+export const schoolFitSchema = z.object({
+  institutionId: z.string(),
+  band: z.enum(["reach", "target", "safety"]),
+  rationale: localizedTextSchema,
+});
+
+export const roadmapSchema = z.object({
+  track: z.enum(["undergrad", "cc_transfer"]),
+  headline: localizedTextSchema,
+  semesters: z.array(semesterPlanSchema),
+  findings: z.array(eligibilityFindingSchema),
+  fits: z.array(schoolFitSchema),
+  citations: z.array(sourceCitationSchema),
+});
+
+export const pricingPlanSchema = z.object({
+  id: z.enum(["free", "monthly", "cycle"]),
+  name: localizedTextSchema,
+  priceUsd: z.number(),
+  cadence: z.enum(["forever", "month", "year"]),
+  summary: localizedTextSchema,
+});
+
+export const pricingResponseSchema = z.object({
+  plans: z.array(pricingPlanSchema),
+});
+
+export const kbSourceStatusSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  url: z.string(),
+  cycleYear: z.string(),
+  lastFetchedAt: z.string().nullable(),
+  contentHash: z.string().nullable(),
+  diffStatus: z.enum(["unchanged", "changed", "new", "error"]),
+  confidence: z.number().nullable(),
+  publishState: z.enum(["published", "review", "rejected"]),
+});
+
+export const kbStatusResponseSchema = z.object({
+  sources: z.array(kbSourceStatusSchema),
+  lastRunAt: z.string().nullable(),
+});
+
+export const counselorRequestSchema = z.object({
+  message: z.string().min(1),
+  locale: z.enum(["en", "zh-Hans"]),
+  profile: studentProfileSchema.optional(),
+});
+
+export const counselorCitationSchema = sourceCitationSchema;
+
+export const counselorResponseSchema = z.object({
+  answer: z.string(),
+  mode: z.enum(["llm", "grounded"]),
+  citations: z.array(counselorCitationSchema),
+});
+
+export const majorSchema = z.object({
+  id: z.string(),
+  name: localizedTextSchema,
+});
+
+export const majorsResponseSchema = z.object({
+  majors: z.array(majorSchema),
+});
+
+export type InstitutionSummaryDto = z.infer<typeof institutionSummarySchema>;
+export type InstitutionDetailDto = z.infer<typeof institutionDetailSchema>;
+export type ExplorerResponseDto = z.infer<typeof explorerResponseSchema>;
+export type TransferPathwayDto = z.infer<typeof transferPathwaySchema>;
+export type RoadmapDto = z.infer<typeof roadmapSchema>;
+export type PricingResponseDto = z.infer<typeof pricingResponseSchema>;
+export type KbStatusResponseDto = z.infer<typeof kbStatusResponseSchema>;
+export type CounselorResponseDto = z.infer<typeof counselorResponseSchema>;
+export type MajorsResponseDto = z.infer<typeof majorsResponseSchema>;

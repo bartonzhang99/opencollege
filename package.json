@@ -1,0 +1,21 @@
+{
+  "name": "opencollege",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "pnpm": {
+    "overrides": {
+      "@types/react": "19.2.7",
+      "@types/react-dom": "19.2.3"
+    }
+  },
+  "scripts": {
+    "dev": "pnpm --filter @opencollege/web dev",
+    "dev:api": "python3 -m uvicorn src.main:app --app-dir apps/api --reload --host 0.0.0.0 --port 8000",
+    "build": "pnpm --filter @opencollege/web build",
+    "typecheck": "pnpm -r --filter './packages/*' --filter '@opencollege/web' --filter '@opencollege/mobile' typecheck",
+    "test": "pnpm test:py && pnpm test:ts",
+    "test:py": "python3 -m pytest apps/api/tests -q && PYTHONPATH=services/kb-pipeline/src python3 -m pytest services/kb-pipeline/tests -q",
+    "test:ts": "pnpm --filter @opencollege/shared test",
+    "lint": "pnpm --filter @opencollege/web lint"
+  }
+}
