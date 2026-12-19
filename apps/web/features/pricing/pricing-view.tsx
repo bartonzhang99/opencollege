@@ -19,16 +19,16 @@ export function PricingView() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16 fade-up">
-      <h1 className="text-[40px] font-semibold tracking-tight">{t.pricing.title}</h1>
+    <div className="page fade-up">
+      <h1 className="page-title">{t.pricing.title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">{t.pricing.subtitle}</p>
-      <p className="mt-3 text-[13px] text-mute">{t.pricing.agency}</p>
+      <p className="mt-3 text-[13px] leading-6 text-mute">{t.pricing.agency}</p>
 
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
+      <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
         {data?.plans.map((plan) => (
           <article
             key={plan.id}
-            className={`rounded-3xl border bg-white p-6 ${plan.id === "cycle" ? "border-ink" : "border-line"}`}
+            className={`rounded-3xl border bg-white p-5 md:p-6 ${plan.id === "cycle" ? "border-ink" : "border-line"}`}
           >
             {plan.id === "cycle" ? (
               <p className="text-[11px] uppercase tracking-wide text-mute">{t.pricing.best}</p>
@@ -48,12 +48,12 @@ export function PricingView() {
                     : t.pricing.forever}
               </span>
             </p>
-            <p className="mt-4 min-h-16 text-[14px] leading-7 text-mute">
+            <p className="mt-4 text-[14px] leading-7 text-mute md:min-h-16">
               {localize(plan.summary, locale)}
             </p>
             <Link
               href={plan.id === "free" ? "/explore" : "/start"}
-              className={`mt-6 inline-flex rounded-full px-4 py-2 text-[13px] ${
+              className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 text-[15px] ${
                 plan.id === "cycle" ? "bg-ink text-white" : "border border-line"
               }`}
             >

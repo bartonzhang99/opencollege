@@ -4,17 +4,30 @@
 
 :root {
   color-scheme: light;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-h: calc(56px + var(--safe-top));
+  --tabbar-h: 56px;
 }
 
 html,
 body {
   background: #fbfbfd;
   color: #1d1d1f;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
   font-feature-settings: "ss01" on, "kern" on;
   letter-spacing: -0.011em;
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+}
+
+@media (min-width: 1024px) {
+  body {
+    padding-bottom: 0;
+  }
 }
 
 ::selection {
@@ -34,9 +47,18 @@ textarea {
   font: inherit;
 }
 
+.field,
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
 .field {
+  min-height: 44px;
   height: 44px;
   width: 100%;
+  max-width: 100%;
   border-radius: 999px;
   border: 1px solid #d2d2d7;
   background: white;
@@ -46,6 +68,87 @@ textarea {
 
 .field:focus {
   border-color: #1d1d1f;
+}
+
+.touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.page {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding: 2rem 1.25rem 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 4rem 1.5rem 4rem;
+  }
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .page-title {
+    font-size: 2.5rem;
+  }
+}
+
+.cta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cta-row > * {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+@media (min-width: 400px) {
+  .cta-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .cta-row > * {
+    width: auto;
+  }
+}
+
+.counselor-shell {
+  height: calc(100dvh - var(--header-h) - var(--tabbar-h) - var(--safe-bottom));
+}
+
+.counselor-thread {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.counselor-composer {
+  padding-bottom: 12px;
+}
+
+@media (min-width: 1024px) {
+  .counselor-shell {
+    height: calc(100dvh - var(--header-h));
+  }
+
+  .counselor-composer {
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
 }
 
 .fade-up {

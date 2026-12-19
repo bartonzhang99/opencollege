@@ -1,7 +1,7 @@
 "use client";
 
 import type { CounselorResponseDto } from "@opencollege/api-client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CitationChip } from "@/components/citation-chip";
 import { api } from "@/lib/api";
 import { loadProfile } from "@/lib/profile-store";
@@ -18,6 +18,15 @@ export function CounselorView() {
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [pending, setPending] = useState(false);
+  const threadRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (!thread) {
+      return;
+    }
+    thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
+  }, [turns, pending]);
 
   const ask = async (message: string) => {
     const trimmed = message.trim();
@@ -49,11 +58,13 @@ export function CounselorView() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-3xl flex-col px-5 py-16 fade-up">
-      <h1 className="text-[40px] font-semibold tracking-tight">{t.counselor.title}</h1>
-      <p className="mt-3 text-[15px] leading-7 text-mute">{t.counselor.subtitle}</p>
+    <div className="counselor-shell mx-auto flex w-full max-w-3xl flex-col px-4 fade-up sm:px-5">
+      <div className="shrink-0 pt-5 md:pt-8">
+        <h1 className="text-[28px] font-semibold tracking-tight md:text-[32px]">{t.counselor.title}</h1>
+        <p className="mt-2 text-[15px] leading-6 text-mute">{t.counselor.subtitle}</p>
+      </div>
 
-      <div className="mt-10 flex-1 space-y-4">
+      <div ref={threadRef} className="counselor-thread mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pb-3">
         {turns.length === 0 ? (
           <div className="space-y-2">
             <p className="text-[13px] text-mute">{t.counselor.empty}</p>
@@ -62,7 +73,7 @@ export function CounselorView() {
                 key={suggestion}
                 type="button"
                 onClick={() => void ask(suggestion)}
-                className="block w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-[14px] hover:border-ink"
+                className="block min-h-[44px] w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-[15px] hover:border-ink"
               >
                 {suggestion}
               </button>
@@ -72,9 +83,11 @@ export function CounselorView() {
         {turns.map((turn, index) => (
           <article
             key={`${turn.role}-${index}`}
-            className={`rounded-3xl px-5 py-4 ${turn.role === "user" ? "bg-ink text-white" : "border border-line bg-white"}`}
+            className={`max-w-[92%] rounded-3xl px-4 py-3 sm:px-5 sm:py-4 ${
+              turn.role === "user" ? "ml-auto bg-ink text-white" : "border border-line bg-white"
+            }`}
           >
-            <p className="text-[15px] leading-7">{turn.text}</p>
+            <p className="break-words text-[15px] leading-7">{turn.text}</p>
             {turn.response ? (
               <div className="mt-3 space-y-2">
                 <p className="text-[11px] text-mute">
@@ -97,21 +110,28 @@ export function CounselorView() {
       </div>
 
       <form
-        className="mt-8 flex gap-2"
+        className="counselor-composer sticky bottom-0 z-30 -mx-4 shrink-0 border-t border-line/80 bg-paper/95 px-4 pt-3 backdrop-blur-xl sm:-mx-5 sm:px-5"
         onSubmit={(event) => {
           event.preventDefault();
           void ask(input);
         }}
       >
-        <input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder={t.counselor.placeholder}
-          className="field"
-        />
-        <button type="submit" className="rounded-full bg-ink px-5 text-[14px] text-white">
-          {t.counselor.send}
-        </button>
+        <div className="flex items-center gap-2">
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder={t.counselor.placeholder}
+            className="field min-w-0"
+            enterKeyHint="send"
+            autoComplete="off"
+          />
+          <button
+            type="submit"
+            className="touch shrink-0 rounded-full bg-ink px-4 text-[15px] text-white"
+          >
+            {t.counselor.send}
+          </button>
+        </div>
       </form>
     </div>
   );

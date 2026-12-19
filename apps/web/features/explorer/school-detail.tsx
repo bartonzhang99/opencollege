@@ -21,28 +21,26 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
   }, [slug]);
 
   if (missing) {
-    return <p className="mx-auto max-w-6xl px-5 py-16 text-mute">Campus not found.</p>;
+    return <p className="page text-mute">Campus not found.</p>;
   }
   if (!school) {
-    return <p className="mx-auto max-w-6xl px-5 py-16 text-mute">…</p>;
+    return <p className="page text-mute">…</p>;
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16 fade-up">
-      <Link href="/explore" className="text-[13px] text-mute hover:text-ink">
+    <div className="page fade-up">
+      <Link href="/explore" className="touch inline-flex items-center text-[14px] text-mute hover:text-ink">
         {t.school.back}
       </Link>
-      <h1 className="mt-4 text-[40px] font-semibold tracking-tight">
-        {localize(school.name, locale)}
-      </h1>
+      <h1 className="page-title mt-3">{localize(school.name, locale)}</h1>
       <p className="mt-2 text-[14px] text-mute">
         {school.city}, {school.state}
       </p>
-      <p className="mt-6 max-w-2xl text-[17px] leading-8 text-mute">
+      <p className="mt-5 max-w-2xl text-[16px] leading-7 text-mute md:text-[17px] md:leading-8">
         {localize(school.overview, locale)}
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-2">
         {school.citations.map((citation) => (
           <CitationChip
             key={citation.sourceUrl + citation.snippet}
@@ -52,19 +50,22 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
         ))}
       </div>
 
-      <section className="mt-14">
+      <section className="mt-12">
         <h2 className="text-[22px] font-semibold">{t.school.deadlines}</h2>
         <div className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
           {school.deadlines.map((deadline) => (
-            <div key={deadline.plan + deadline.date} className="flex items-center justify-between px-5 py-4">
-              <span className="text-[14px]">{deadline.plan}</span>
-              <span className="text-[14px] text-mute">{deadline.date}</span>
+            <div
+              key={deadline.plan + deadline.date}
+              className="flex min-h-[44px] flex-col justify-center gap-1 px-5 py-4 min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between min-[400px]:gap-3"
+            >
+              <span className="break-words text-[15px]">{deadline.plan}</span>
+              <span className="shrink-0 text-[15px] text-mute">{deadline.date}</span>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mt-14">
+      <section className="mt-12">
         <h2 className="text-[22px] font-semibold">{t.school.cost}</h2>
         {school.internationalTuitionUsd ? (
           <p className="mt-3 text-[15px] text-mute">
@@ -76,9 +77,9 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
         </p>
       </section>
 
-      <section className="mt-14">
+      <section className="mt-12">
         <h2 className="text-[22px] font-semibold">{t.school.requirements}</h2>
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 space-y-3">
           {school.requirements.map((item) => (
             <article key={item.id} className="rounded-3xl border border-line bg-white p-5">
               <h3 className="text-[16px] font-medium">{localize(item.title, locale)}</h3>
@@ -92,21 +93,21 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
       </section>
 
       {school.pathways.length > 0 ? (
-        <section className="mt-14">
+        <section className="mt-12">
           <h2 className="text-[22px] font-semibold">{t.school.pathways}</h2>
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 space-y-3">
             {school.pathways.map((pathway) => (
               <article key={pathway.id} className="rounded-3xl border border-line bg-white p-5">
-                <p className="text-[15px] font-medium">
+                <p className="break-words text-[15px] font-medium">
                   {pathway.collegeId} → {pathway.universityId} · {pathway.majorId}
                 </p>
-                <p className="mt-2 text-[13px] text-mute">
+                <p className="mt-2 text-[13px] leading-6 text-mute">
                   GPA {pathway.minTransferGpa.toFixed(2)} · major {pathway.competitiveMajorGpa.toFixed(2)} ·{" "}
                   {pathway.tagEligible ? t.explore.tagYes : t.explore.tagNo}
                 </p>
-                <ul className="mt-3 space-y-1 text-[13px] text-mute">
+                <ul className="mt-3 space-y-1 text-[13px] leading-6 text-mute">
                   {pathway.requiredCourses.map((course) => (
-                    <li key={course.code}>
+                    <li key={course.code} className="break-words">
                       {course.code} · {localize(course.title, locale)} · {course.units} units
                     </li>
                   ))}
@@ -120,7 +121,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
         </section>
       ) : null}
 
-      <section className="mt-14">
+      <section className="mt-12">
         <h2 className="text-[22px] font-semibold">{t.school.visa}</h2>
         <ol className="mt-4 space-y-3">
           {school.visaChecklist.map((item, index) => (

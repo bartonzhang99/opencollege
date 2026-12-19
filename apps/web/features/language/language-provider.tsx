@@ -5,7 +5,7 @@ import type { Locale } from "@opencollege/shared";
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -23,10 +23,11 @@ const STORAGE_KEY = "opencollege.locale";
 export function LanguageProvider({ children }: { readonly children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored && isLocale(stored)) {
       setLocaleState(stored);
+      document.documentElement.lang = stored === "zh-Hans" ? "zh-Hans" : "en";
     }
   }, []);
 

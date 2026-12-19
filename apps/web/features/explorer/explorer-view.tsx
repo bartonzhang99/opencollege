@@ -54,44 +54,47 @@ export function ExplorerView() {
   }, [data]);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16 fade-up">
-      <h1 className="text-[40px] font-semibold tracking-tight">{t.explore.title}</h1>
+    <div className="page fade-up">
+      <h1 className="page-title">{t.explore.title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">{t.explore.subtitle}</p>
 
-      <div className="mt-10 flex flex-col gap-3 md:flex-row md:items-center">
+      <div className="mt-8 grid gap-3">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t.explore.search}
-          className="h-11 flex-1 rounded-full border border-line bg-white px-4 text-[14px] outline-none focus:border-ink"
+          className="field"
         />
-        <select
-          value={track}
-          onChange={(event) => setTrack(event.target.value as TrackFilter)}
-          className="h-11 rounded-full border border-line bg-white px-4 text-[14px]"
+        <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+          <select
+            value={track}
+            onChange={(event) => setTrack(event.target.value as TrackFilter)}
+            className="field"
+          >
+            <option value="all">{t.explore.trackAll}</option>
+            <option value="undergrad">{t.explore.trackUndergrad}</option>
+            <option value="cc_transfer">{t.explore.trackTransfer}</option>
+          </select>
+          <select
+            value={major}
+            onChange={(event) => setMajor(event.target.value)}
+            className="field"
+          >
+            <option value="">{t.explore.majorAll}</option>
+            <option value="computer-science">{t.majors["computer-science"]}</option>
+            <option value="economics">{t.majors.economics}</option>
+            <option value="data-science">{t.majors["data-science"]}</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          onClick={() => setTagOnly((current) => !current)}
+          className={`touch inline-flex items-center justify-center rounded-full border px-4 text-[15px] ${
+            tagOnly ? "border-ink bg-ink text-white" : "border-line bg-white text-ink"
+          }`}
         >
-          <option value="all">{t.explore.trackAll}</option>
-          <option value="undergrad">{t.explore.trackUndergrad}</option>
-          <option value="cc_transfer">{t.explore.trackTransfer}</option>
-        </select>
-        <select
-          value={major}
-          onChange={(event) => setMajor(event.target.value)}
-          className="h-11 rounded-full border border-line bg-white px-4 text-[14px]"
-        >
-          <option value="">{t.explore.majorAll}</option>
-          <option value="computer-science">{t.majors["computer-science"]}</option>
-          <option value="economics">{t.majors.economics}</option>
-          <option value="data-science">{t.majors["data-science"]}</option>
-        </select>
-        <label className="flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px]">
-          <input
-            type="checkbox"
-            checked={tagOnly}
-            onChange={(event) => setTagOnly(event.target.checked)}
-          />
           {t.explore.tagOnly}
-        </label>
+        </button>
       </div>
 
       {error ? <p className="mt-8 text-[14px] text-mute">{error}</p> : null}
@@ -99,23 +102,23 @@ export function ExplorerView() {
         <p className="mt-12 text-[15px] text-mute">{t.explore.empty}</p>
       ) : null}
 
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
+      <div className="mt-8 grid gap-3 md:grid-cols-2 md:gap-4">
         {data?.institutions.map((school) => (
           <Link
             key={school.id}
             href={`/explore/${school.slug}`}
-            className="rounded-3xl border border-line bg-white p-6 transition hover:border-ink"
+            className="rounded-3xl border border-line bg-white p-5 transition hover:border-ink md:p-6"
           >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-[22px] font-semibold tracking-tight">
+            <div className="flex flex-col gap-3 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between">
+              <div className="min-w-0">
+                <h2 className="break-words text-[20px] font-semibold tracking-tight md:text-[22px]">
                   {localize(school.name, locale)}
                 </h2>
                 <p className="mt-1 text-[13px] text-mute">
                   {school.city}, {school.state}
                 </p>
               </div>
-              <span className="rounded-full border border-line px-2.5 py-1 text-[11px] text-mute">
+              <span className="w-fit shrink-0 rounded-full border border-line px-2.5 py-1 text-[11px] text-mute">
                 {school.kind === "university"
                   ? school.tagParticipates
                     ? t.explore.tagYes
@@ -124,7 +127,7 @@ export function ExplorerView() {
               </span>
             </div>
             {pathwaysBySchool.get(school.id)?.length ? (
-              <p className="mt-5 text-[13px] text-mute">
+              <p className="mt-4 text-[13px] text-mute">
                 {t.explore.pathways}: {pathwaysBySchool.get(school.id)?.length}
               </p>
             ) : null}

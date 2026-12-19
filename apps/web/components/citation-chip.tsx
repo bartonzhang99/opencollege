@@ -12,13 +12,13 @@ export function CitationChip({
       href={citation.sourceUrl}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-[11px] leading-5 text-mute transition hover:border-ink hover:text-ink"
+      className="inline-flex min-h-[44px] max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl border border-line bg-paper px-3 py-2 text-[12px] leading-5 text-mute transition hover:border-ink hover:text-ink"
     >
-      <span className="truncate leading-5">{citation.sourceName}</span>
+      <span className="min-w-0 break-words">{citation.sourceName}</span>
       <span className="text-line">·</span>
       <span>{citation.cycleYear}</span>
       <span className="text-line">·</span>
-      <span>
+      <span className="break-words">
         {verifiedLabel} {citation.lastVerified}
       </span>
     </a>

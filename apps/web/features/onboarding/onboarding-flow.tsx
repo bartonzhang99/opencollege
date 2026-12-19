@@ -107,26 +107,26 @@ export function OnboardingFlow() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-16 fade-up">
+    <div className="mx-auto w-full max-w-2xl px-5 py-10 fade-up md:py-16">
       <p className="text-[13px] text-mute">
         {step} / 3 · {step === 1 ? t.start.stepTrack : step === 2 ? t.start.stepProfile : t.start.stepGoals}
       </p>
-      <h1 className="mt-3 text-[36px] font-semibold tracking-tight">{t.start.title}</h1>
+      <h1 className="page-title mt-3">{t.start.title}</h1>
       <p className="mt-3 text-[15px] leading-7 text-mute">{t.start.subtitle}</p>
 
       {step === 1 ? (
-        <div className="mt-10 grid gap-3">
+        <div className="mt-8 grid gap-3">
           <button
             type="button"
             onClick={() => setTrack("undergrad")}
-            className={`rounded-3xl border px-5 py-6 text-left ${track === "undergrad" ? "border-ink" : "border-line"}`}
+            className={`min-h-[56px] rounded-3xl border px-5 py-5 text-left text-[16px] ${track === "undergrad" ? "border-ink" : "border-line"}`}
           >
             {t.start.undergrad}
           </button>
           <button
             type="button"
             onClick={() => setTrack("cc_transfer")}
-            className={`rounded-3xl border px-5 py-6 text-left ${track === "cc_transfer" ? "border-ink" : "border-line"}`}
+            className={`min-h-[56px] rounded-3xl border px-5 py-5 text-left text-[16px] ${track === "cc_transfer" ? "border-ink" : "border-line"}`}
           >
             {t.start.transfer}
           </button>
@@ -134,7 +134,7 @@ export function OnboardingFlow() {
       ) : null}
 
       {step === 2 && track === "undergrad" ? (
-        <div className="mt-10 space-y-4">
+        <div className="mt-8 space-y-4">
           <Field label={t.start.grade}>
             <select
               value={grade}
@@ -149,7 +149,7 @@ export function OnboardingFlow() {
             </select>
           </Field>
           <Field label={t.start.gpa}>
-            <input value={gpa} onChange={(event) => setGpa(event.target.value)} className="field" />
+            <input value={gpa} onChange={(event) => setGpa(event.target.value)} className="field" inputMode="decimal" />
           </Field>
           <Field label={t.start.major}>
             <MajorSelect value={major} onChange={setMajor} />
@@ -168,17 +168,17 @@ export function OnboardingFlow() {
           </Field>
           {englishKind !== "none" ? (
             <Field label={t.start.score}>
-              <input value={score} onChange={(event) => setScore(event.target.value)} className="field" />
+              <input value={score} onChange={(event) => setScore(event.target.value)} className="field" inputMode="decimal" />
             </Field>
           ) : null}
           <Field label={t.start.budget}>
-            <input value={budget} onChange={(event) => setBudget(event.target.value)} className="field" />
+            <input value={budget} onChange={(event) => setBudget(event.target.value)} className="field" inputMode="numeric" />
           </Field>
         </div>
       ) : null}
 
       {step === 2 && track === "cc_transfer" ? (
-        <div className="mt-10 space-y-4">
+        <div className="mt-8 space-y-4">
           <Field label={t.start.college}>
             <select value={collegeId} onChange={(event) => setCollegeId(event.target.value)} className="field">
               {colleges.map((college) => (
@@ -189,13 +189,13 @@ export function OnboardingFlow() {
             </select>
           </Field>
           <Field label={t.start.gpa}>
-            <input value={gpa} onChange={(event) => setGpa(event.target.value)} className="field" />
+            <input value={gpa} onChange={(event) => setGpa(event.target.value)} className="field" inputMode="decimal" />
           </Field>
           <Field label={t.start.majorGpa}>
-            <input value={majorGpa} onChange={(event) => setMajorGpa(event.target.value)} className="field" />
+            <input value={majorGpa} onChange={(event) => setMajorGpa(event.target.value)} className="field" inputMode="decimal" />
           </Field>
           <Field label={t.start.units}>
-            <input value={units} onChange={(event) => setUnits(event.target.value)} className="field" />
+            <input value={units} onChange={(event) => setUnits(event.target.value)} className="field" inputMode="numeric" />
           </Field>
           <Field label={t.start.courses}>
             <input value={courses} onChange={(event) => setCourses(event.target.value)} className="field" />
@@ -207,7 +207,7 @@ export function OnboardingFlow() {
       ) : null}
 
       {step === 3 ? (
-        <div className="mt-10">
+        <div className="mt-8">
           <p className="text-[13px] text-mute">{t.start.targets}</p>
           <div className="mt-3 grid gap-2">
             {universities
@@ -215,11 +215,12 @@ export function OnboardingFlow() {
               .map((school) => (
                 <label
                   key={school.id}
-                  className="flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-[14px]"
+                  className="flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-[16px]"
                 >
-                  <span>{localize(school.name, locale)}</span>
+                  <span className="min-w-0 break-words">{localize(school.name, locale)}</span>
                   <input
                     type="checkbox"
+                    className="h-6 w-6 shrink-0 accent-ink"
                     checked={targets.includes(school.id)}
                     onChange={() => toggleTarget(school.id)}
                   />
@@ -231,12 +232,12 @@ export function OnboardingFlow() {
 
       {error ? <p className="mt-6 text-[13px] text-mute">{error}</p> : null}
 
-      <div className="mt-10 flex gap-3">
+      <div className="cta-row mt-8">
         {step > 1 ? (
           <button
             type="button"
             onClick={() => setStep((step - 1) as Step)}
-            className="rounded-full border border-line px-5 py-2.5 text-[14px]"
+            className="rounded-full border border-line px-5 text-[15px]"
           >
             {t.start.back}
           </button>
@@ -246,7 +247,7 @@ export function OnboardingFlow() {
             type="button"
             disabled={step === 1 && !track}
             onClick={() => setStep((step + 1) as Step)}
-            className="rounded-full bg-ink px-5 py-2.5 text-[14px] text-white disabled:opacity-40"
+            className="rounded-full bg-ink px-5 text-[15px] text-white disabled:opacity-40"
           >
             {t.start.next}
           </button>
@@ -254,23 +255,12 @@ export function OnboardingFlow() {
           <button
             type="button"
             onClick={() => void submit()}
-            className="rounded-full bg-ink px-5 py-2.5 text-[14px] text-white"
+            className="rounded-full bg-ink px-5 text-[15px] text-white"
           >
             {t.start.finish}
           </button>
         )}
       </div>
-      <style jsx>{`
-        .field {
-          height: 44px;
-          width: 100%;
-          border-radius: 999px;
-          border: 1px solid #d2d2d7;
-          background: white;
-          padding: 0 16px;
-          outline: none;
-        }
-      `}</style>
     </div>
   );
 }
