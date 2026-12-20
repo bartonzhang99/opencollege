@@ -22,10 +22,16 @@ import {
   pricingResponseSchema,
   roadmapSchema,
   savedProfileResponseSchema,
+  applicationPlanSchema,
+  createApplicationPlanTaskRequestSchema,
   saveTransferProgressRequestSchema,
+  setupApplicationPlanRequestSchema,
   transferTrackerOptionsSchema,
   transferTrackerPlanSchema,
+  updateApplicationPlanTaskRequestSchema,
+  type ApplicationPlanDto,
   type CounselorResponseDto,
+  type CreateApplicationPlanTaskRequestDto,
   type ExplorerResponseDto,
   type GoogleLoginRequestDto,
   type InstitutionDetailDto,
@@ -35,8 +41,10 @@ import {
   type RoadmapDto,
   type SavedProfileResponseDto,
   type SaveTransferProgressRequestDto,
+  type SetupApplicationPlanRequestDto,
   type TransferTrackerOptionsDto,
   type TransferTrackerPlanDto,
+  type UpdateApplicationPlanTaskRequestDto,
 } from "./schemas";
 import type { TokenStorage } from "./token-storage";
 
@@ -80,7 +88,7 @@ export type ApiClientOptions = {
 };
 
 type RequestOptions = {
-  readonly method?: "GET" | "POST" | "PUT";
+  readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;
   readonly auth?: boolean;
   readonly retryOnUnauthorized?: boolean;
@@ -262,6 +270,47 @@ export class OpenCollegeClient {
       method: "PUT",
       body: payload,
     });
+  }
+
+  getApplicationPlan(profileId?: string): Promise<ApplicationPlanDto> {
+    const suffix = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    return this.get(`/api/plan${suffix}`, applicationPlanSchema);
+  }
+
+  setupApplicationPlan(input: SetupApplicationPlanRequestDto): Promise<ApplicationPlanDto> {
+    const payload = setupApplicationPlanRequestSchema.parse(input);
+    return this.request("/api/plan/setup", applicationPlanSchema, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  updateApplicationPlanTask(
+    taskId: string,
+    input: UpdateApplicationPlanTaskRequestDto,
+  ): Promise<ApplicationPlanDto> {
+    const payload = updateApplicationPlanTaskRequestSchema.parse(input);
+    return this.request(`/api/plan/tasks/${encodeURIComponent(taskId)}`, applicationPlanSchema, {
+      method: "PATCH",
+      body: payload,
+    });
+  }
+
+  createApplicationPlanTask(input: CreateApplicationPlanTaskRequestDto): Promise<ApplicationPlanDto> {
+    const payload = createApplicationPlanTaskRequestSchema.parse(input);
+    return this.request("/api/plan/tasks", applicationPlanSchema, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  deleteApplicationPlanTask(taskId: string, profileId?: string): Promise<ApplicationPlanDto> {
+    const suffix = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    return this.request(
+      `/api/plan/tasks/${encodeURIComponent(taskId)}${suffix}`,
+      applicationPlanSchema,
+      { method: "DELETE" },
+    );
   }
 
   private async persistSession(session: AuthSession): Promise<void> {

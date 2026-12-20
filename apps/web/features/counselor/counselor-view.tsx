@@ -2,6 +2,7 @@
 
 import { ApiError, type CounselorResponseDto } from "@opencollege/api-client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CitationChip } from "@/components/citation-chip";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -18,11 +19,19 @@ type Turn = {
 export function CounselorView() {
   const { t, locale } = useLanguage();
   const { user, openAuth, refreshUser } = useAuth();
-  const [input, setInput] = useState("");
+  const searchParams = useSearchParams();
+  const seededQuestion = searchParams.get("q") ?? "";
+  const [input, setInput] = useState(seededQuestion);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [pending, setPending] = useState(false);
   const [quotaMessage, setQuotaMessage] = useState<string | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (seededQuestion) {
+      setInput(seededQuestion);
+    }
+  }, [seededQuestion]);
 
   useEffect(() => {
     const thread = threadRef.current;

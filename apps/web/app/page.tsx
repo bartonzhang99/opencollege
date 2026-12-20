@@ -16,7 +16,7 @@ export default function HomePage() {
           {t.landing.subhead}
         </p>
         <div className="cta-row mt-8">
-          <Link href="/start" className="rounded-full bg-ink px-5 text-[15px] text-white">
+          <Link href="/plan" className="rounded-full bg-ink px-5 text-[15px] text-white">
             {t.landing.primaryCta}
           </Link>
           <Link href="/explore" className="rounded-full border border-line px-5 text-[15px]">

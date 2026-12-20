@@ -17,6 +17,9 @@ export function SiteHeader() {
           {t.brand}
         </Link>
         <nav className="hidden items-center gap-6 text-[13px] text-mute lg:flex">
+          <Link href="/plan" className="hover:text-ink">
+            {t.nav.plan}
+          </Link>
           <Link href="/explore" className="hover:text-ink">
             {t.nav.explore}
           </Link>
@@ -57,10 +60,10 @@ export function SiteHeader() {
           </div>
           <AccountMenu />
           <Link
-            href="/start"
+            href="/plan"
             className="touch hidden items-center rounded-full bg-ink px-3 text-[13px] text-white min-[400px]:inline-flex sm:px-3.5"
           >
-            {t.nav.start}
+            {t.nav.plan}
           </Link>
         </div>
       </div>

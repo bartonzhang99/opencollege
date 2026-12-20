@@ -25,6 +25,10 @@ export {
   transferPathwaySchema,
   transferTrackerOptionsSchema,
   transferTrackerPlanSchema,
+  applicationPlanSchema,
+  setupApplicationPlanRequestSchema,
+  updateApplicationPlanTaskRequestSchema,
+  createApplicationPlanTaskRequestSchema,
 } from "./schemas";
 export type {
   AuthSessionDto,
@@ -50,4 +54,12 @@ export type {
   MajorPrepItemDto,
   CalGetcAreaProgressDto,
   TagEvaluationDto,
+  ApplicationPlanDto,
+  ApplicationPlanTaskDto,
+  ApplicationPlanTaskStatus,
+  ApplicationPlanPathway,
+  ApplicationPlanSchoolSummaryDto,
+  SetupApplicationPlanRequestDto,
+  UpdateApplicationPlanTaskRequestDto,
+  CreateApplicationPlanTaskRequestDto,
 } from "./schemas";

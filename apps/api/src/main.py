@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from src.api.routers import billing, counselor, institutions, kb, profiles, roadmap
+from src.modules.application_plan.controller import router as application_plan_router
 from src.modules.auth.controller import router as auth_router
 from src.modules.health.controller import router as health_router
 from src.modules.transfer_tracker.controller import router as transfer_tracker_router
@@ -69,3 +70,4 @@ app.include_router(kb.router)
 app.include_router(auth_router)
 app.include_router(profiles.router)
 app.include_router(transfer_tracker_router)
+app.include_router(application_plan_router)
