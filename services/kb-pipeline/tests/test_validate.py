@@ -11,7 +11,7 @@ from kb_pipeline.validators.catalog import validate_data_dir
 def test_validate_accepts_repo_manifests() -> None:
     report = validate_data_dir()
     assert report.ok, report.render()
-    assert any("universities" in item for item in report.passed)
+    assert any("universities/" in item for item in report.passed)
 
 
 def test_discover_sources_includes_legacy_pipeline_ids() -> None:

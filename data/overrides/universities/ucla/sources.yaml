@@ -1,0 +1,14 @@
+# Connector bindings and official source URLs for automated sync.
+connectors:
+- connector_id: yaml_overrides
+  source_tier: human_override
+- connector_id: college_scorecard
+  source_tier: ipeds_scorecard
+- connector_id: official_web
+  source_tier: web_scraper
+kbSources:
+- id: ucla
+  name: UCLA admission
+  url: https://admission.ucla.edu/apply
+  cycleYear: Fall 2028
+  kind: admissions

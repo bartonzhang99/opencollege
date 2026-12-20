@@ -1,0 +1,17 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 110705
+slug: ucsb
+name:
+  en: UC Santa Barbara
+  zh-Hans: 加州大学圣塔芭芭拉分校
+state: CA
+city: Santa Barbara
+system: uc
+institution_type: university
+official_urls:
+  admissions: https://admissions.sa.ucsb.edu/applying/transfer/tag
+  homepage: https://admissions.sa.ucsb.edu/applying/transfer/tag
+surfaces:
+  explore: false
+  transferTracker: true
+  applicationPlan: true

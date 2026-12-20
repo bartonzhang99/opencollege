@@ -1,0 +1,865 @@
+# source: https://assist.org/
+# Structured CA CC to UC/CSU articulation agreements.
+assist_url: https://assist.org/
+unit_system: semester
+articulation:
+  computer-science:
+  - id: cs-prog-1
+    title:
+      en: Programming I
+      zh_Hans: 程序设计 I
+    priority: required
+    courses:
+    - code: COMSC 165
+      title:
+        en: Advanced Programming with C and C++
+        zh_Hans: C 与 C++ 高级程序设计
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: cs-prog-2
+    title:
+      en: Programming II
+      zh_Hans: 程序设计 II
+    priority: required
+    courses:
+    - code: COMSC 200
+      title:
+        en: Object Oriented Programming C++
+        zh_Hans: C++ 面向对象程序设计
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: cs-ds
+    title:
+      en: Data structures
+      zh_Hans: 数据结构
+    priority: required
+    courses:
+    - code: COMSC 210
+      title:
+        en: Program Design and Data Structures
+        zh_Hans: 程序设计与数据结构
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-1
+    title:
+      en: Calculus I
+      zh_Hans: 微积分 I
+    priority: required
+    courses:
+    - code: MATH 192
+      title:
+        en: Analytic Geometry and Calculus I
+        zh_Hans: 解析几何与微积分 I
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-2
+    title:
+      en: Calculus II
+      zh_Hans: 微积分 II
+    priority: required
+    courses:
+    - code: MATH 193
+      title:
+        en: Analytic Geometry and Calculus II
+        zh_Hans: 解析几何与微积分 II
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-3
+    title:
+      en: Multivariable calculus
+      zh_Hans: 多元微积分
+    priority: required
+    courses:
+    - code: MATH 292
+      title:
+        en: Analytic Geometry and Calculus III
+        zh_Hans: 解析几何与微积分 III
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: linear
+    title:
+      en: Linear algebra
+      zh_Hans: 线性代数
+    priority: required
+    courses:
+    - code: MATH 194
+      title:
+        en: Linear Algebra
+        zh_Hans: 线性代数
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: de
+    title:
+      en: Differential equations
+      zh_Hans: 微分方程
+    priority: strongly_recommended
+    courses:
+    - code: MATH 294
+      title:
+        en: Differential Equations
+        zh_Hans: 微分方程
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: discrete
+    title:
+      en: Discrete mathematics
+      zh_Hans: 离散数学
+    priority: required
+    courses:
+    - code: MATH 195
+      title:
+        en: Discrete Mathematics
+        zh_Hans: 离散数学
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-1
+    title:
+      en: Physics I
+      zh_Hans: 物理 I
+    priority: required
+    courses:
+    - code: PHYS 130
+      title:
+        en: Physics for Engineers and Scientists A
+        zh_Hans: 理工物理 A
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-2
+    title:
+      en: Physics II
+      zh_Hans: 物理 II
+    priority: strongly_recommended
+    courses:
+    - code: PHYS 230
+      title:
+        en: Physics for Engineers and Scientists B
+        zh_Hans: 理工物理 B
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-3
+    title:
+      en: Physics III
+      zh_Hans: 物理 III
+    priority: strongly_recommended
+    courses:
+    - code: PHYS 231
+      title:
+        en: Physics for Engineers and Scientists C
+        zh_Hans: 理工物理 C
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  data-science:
+  - id: calc-1
+    title:
+      en: Calculus I
+      zh_Hans: 微积分 I
+    priority: required
+    courses:
+    - code: MATH 192
+      title:
+        en: Analytic Geometry and Calculus I
+        zh_Hans: 解析几何与微积分 I
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-2
+    title:
+      en: Calculus II
+      zh_Hans: 微积分 II
+    priority: required
+    courses:
+    - code: MATH 193
+      title:
+        en: Analytic Geometry and Calculus II
+        zh_Hans: 解析几何与微积分 II
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-3
+    title:
+      en: Multivariable calculus
+      zh_Hans: 多元微积分
+    priority: required
+    courses:
+    - code: MATH 292
+      title:
+        en: Analytic Geometry and Calculus III
+        zh_Hans: 解析几何与微积分 III
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: linear
+    title:
+      en: Linear algebra
+      zh_Hans: 线性代数
+    priority: required
+    courses:
+    - code: MATH 194
+      title:
+        en: Linear Algebra
+        zh_Hans: 线性代数
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: cs-prog-1
+    title:
+      en: Programming I
+      zh_Hans: 程序设计 I
+    priority: required
+    courses:
+    - code: COMSC 110
+      title:
+        en: Introduction to Programming
+        zh_Hans: 程序设计导论
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: stats
+    title:
+      en: Statistics
+      zh_Hans: 统计学
+    priority: required
+    courses:
+    - code: STAT C1000
+      title:
+        en: Introduction to Statistics
+        zh_Hans: 统计学导论
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  economics:
+  - id: econ-micro
+    title:
+      en: Microeconomics
+      zh_Hans: 微观经济学
+    priority: required
+    courses:
+    - code: ECON 220
+      title:
+        en: Principles of Microeconomics
+        zh_Hans: 微观经济学原理
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: econ-macro
+    title:
+      en: Macroeconomics
+      zh_Hans: 宏观经济学
+    priority: required
+    courses:
+    - code: ECON 221
+      title:
+        en: Principles of Macroeconomics
+        zh_Hans: 宏观经济学原理
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-1
+    title:
+      en: Calculus
+      zh_Hans: 微积分
+    priority: required
+    courses:
+    - code: MATH 192
+      title:
+        en: Analytic Geometry and Calculus I
+        zh_Hans: 解析几何与微积分 I
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-2
+    title:
+      en: Further calculus
+      zh_Hans: 后续微积分
+    priority: strongly_recommended
+    courses:
+    - code: MATH 193
+      title:
+        en: Analytic Geometry and Calculus II
+        zh_Hans: 解析几何与微积分 II
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: stats
+    title:
+      en: Statistics
+      zh_Hans: 统计学
+    priority: required
+    courses:
+    - code: STAT C1000
+      title:
+        en: Introduction to Statistics
+        zh_Hans: 统计学导论
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: acct
+    title:
+      en: Financial accounting
+      zh_Hans: 财务会计
+    priority: strongly_recommended
+    courses:
+    - code: ACCT 120
+      title:
+        en: Financial Accounting
+        zh_Hans: 财务会计
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  electrical-engineering:
+  - id: calc-1
+    title:
+      en: Calculus I
+      zh_Hans: 微积分 I
+    priority: required
+    courses:
+    - code: MATH 192
+      title:
+        en: Analytic Geometry and Calculus I
+        zh_Hans: 解析几何与微积分 I
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-2
+    title:
+      en: Calculus II
+      zh_Hans: 微积分 II
+    priority: required
+    courses:
+    - code: MATH 193
+      title:
+        en: Analytic Geometry and Calculus II
+        zh_Hans: 解析几何与微积分 II
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-3
+    title:
+      en: Multivariable calculus
+      zh_Hans: 多元微积分
+    priority: required
+    courses:
+    - code: MATH 292
+      title:
+        en: Analytic Geometry and Calculus III
+        zh_Hans: 解析几何与微积分 III
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: linear
+    title:
+      en: Linear algebra
+      zh_Hans: 线性代数
+    priority: required
+    courses:
+    - code: MATH 194
+      title:
+        en: Linear Algebra
+        zh_Hans: 线性代数
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: de
+    title:
+      en: Differential equations
+      zh_Hans: 微分方程
+    priority: required
+    courses:
+    - code: MATH 294
+      title:
+        en: Differential Equations
+        zh_Hans: 微分方程
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-1
+    title:
+      en: Physics I
+      zh_Hans: 物理 I
+    priority: required
+    courses:
+    - code: PHYS 130
+      title:
+        en: Physics for Engineers and Scientists A
+        zh_Hans: 理工物理 A
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-2
+    title:
+      en: Physics II
+      zh_Hans: 物理 II
+    priority: required
+    courses:
+    - code: PHYS 230
+      title:
+        en: Physics for Engineers and Scientists B
+        zh_Hans: 理工物理 B
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-3
+    title:
+      en: Physics III
+      zh_Hans: 物理 III
+    priority: required
+    courses:
+    - code: PHYS 231
+      title:
+        en: Physics for Engineers and Scientists C
+        zh_Hans: 理工物理 C
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: chem-1
+    title:
+      en: General chemistry
+      zh_Hans: 普通化学
+    priority: required
+    courses:
+    - code: CHEM 120
+      title:
+        en: General College Chemistry I
+        zh_Hans: 普通化学 I
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: prog
+    title:
+      en: Programming for engineers
+      zh_Hans: 工程程序设计
+    priority: strongly_recommended
+    courses:
+    - code: COMSC 165
+      title:
+        en: Advanced Programming with C and C++
+        zh_Hans: C 与 C++ 高级程序设计
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: circuits
+    title:
+      en: Electric circuits
+      zh_Hans: 电路
+    priority: strongly_recommended
+    courses:
+    - code: ENGIN 135
+      title:
+        en: Electric Circuit Analysis
+        zh_Hans: 电路分析
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  mechanical-engineering:
+  - id: calc-1
+    title:
+      en: Calculus I
+      zh_Hans: 微积分 I
+    priority: required
+    courses:
+    - code: MATH 192
+      title:
+        en: Analytic Geometry and Calculus I
+        zh_Hans: 解析几何与微积分 I
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-2
+    title:
+      en: Calculus II
+      zh_Hans: 微积分 II
+    priority: required
+    courses:
+    - code: MATH 193
+      title:
+        en: Analytic Geometry and Calculus II
+        zh_Hans: 解析几何与微积分 II
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: calc-3
+    title:
+      en: Multivariable calculus
+      zh_Hans: 多元微积分
+    priority: required
+    courses:
+    - code: MATH 292
+      title:
+        en: Analytic Geometry and Calculus III
+        zh_Hans: 解析几何与微积分 III
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: linear
+    title:
+      en: Linear algebra
+      zh_Hans: 线性代数
+    priority: required
+    courses:
+    - code: MATH 194
+      title:
+        en: Linear Algebra
+        zh_Hans: 线性代数
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: de
+    title:
+      en: Differential equations
+      zh_Hans: 微分方程
+    priority: required
+    courses:
+    - code: MATH 294
+      title:
+        en: Differential Equations
+        zh_Hans: 微分方程
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-1
+    title:
+      en: Physics I
+      zh_Hans: 物理 I
+    priority: required
+    courses:
+    - code: PHYS 130
+      title:
+        en: Physics for Engineers and Scientists A
+        zh_Hans: 理工物理 A
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-2
+    title:
+      en: Physics II
+      zh_Hans: 物理 II
+    priority: required
+    courses:
+    - code: PHYS 230
+      title:
+        en: Physics for Engineers and Scientists B
+        zh_Hans: 理工物理 B
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: phys-3
+    title:
+      en: Physics III
+      zh_Hans: 物理 III
+    priority: required
+    courses:
+    - code: PHYS 231
+      title:
+        en: Physics for Engineers and Scientists C
+        zh_Hans: 理工物理 C
+      units: 4.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: chem-1
+    title:
+      en: General chemistry
+      zh_Hans: 普通化学
+    priority: required
+    courses:
+    - code: CHEM 120
+      title:
+        en: General College Chemistry I
+        zh_Hans: 普通化学 I
+      units: 5.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.
+  - id: statics
+    title:
+      en: Statics
+      zh_Hans: 静力学
+    priority: strongly_recommended
+    courses:
+    - code: ENGIN 120
+      title:
+        en: 'Engineering Mechanics: Statics'
+        zh_Hans: 工程力学：静力学
+      units: 3.0
+    target_school_ids: []
+    citation:
+      sourceName: ASSIST.org
+      sourceUrl: https://assist.org/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: ASSIST is the official repository of articulation agreements between
+        California community colleges and UC or CSU.

@@ -30,6 +30,9 @@ from src.services.profile import ProfileService
 from src.services.quota import CounselorQuotaService
 from src.services.rate_limit import CounselorRateLimitService
 from src.services.roadmap import RoadmapService
+from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
+from src.modules.data_platform.repository import DataPlatformRepository
+from src.modules.data_platform.service import DataPlatformService
 from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrator
 from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
 from src.modules.application_plan.service import ApplicationPlanService
@@ -199,6 +202,23 @@ def application_plan_service(
     tasks: ApplicationPlanTaskRepository = Depends(application_plan_task_repo),
 ) -> ApplicationPlanService:
     return ApplicationPlanService(plans, tasks)
+
+
+def data_platform_repo(session: AsyncSession = Depends(get_session)) -> DataPlatformRepository:
+    return DataPlatformRepository(session)
+
+
+def data_platform_service(
+    repository: DataPlatformRepository = Depends(data_platform_repo),
+) -> DataPlatformService:
+    return DataPlatformService(repository)
+
+
+def data_platform_orchestrator(
+    session: AsyncSession = Depends(get_session),
+    platform: DataPlatformService = Depends(data_platform_service),
+) -> DataPlatformOrchestrator:
+    return DataPlatformOrchestrator(session, platform)
 
 
 def application_plan_orchestrator(

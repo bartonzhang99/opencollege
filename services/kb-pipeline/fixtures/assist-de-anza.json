@@ -1,0 +1,11 @@
+{
+  "college": "de-anza",
+  "assist_url": "https://assist.org/",
+  "agreements": [
+    {
+      "major": "computer-science",
+      "target": "uc-berkeley",
+      "courses": ["CIS 22A", "CIS 22B", "CIS 22C"]
+    }
+  ]
+}

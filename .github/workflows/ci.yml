@@ -16,8 +16,10 @@ jobs:
           python-version: "3.12"
       - name: Install KB pipeline dependencies
         run: python -m pip install -r services/kb-pipeline/requirements.txt
-      - name: Validate school manifests
+      - name: Validate YAML overrides
         run: PYTHONPATH=services/kb-pipeline/src python -m kb_pipeline validate
+      - name: Dry-run override ingest
+        run: PYTHONPATH=services/kb-pipeline/src python -m kb_pipeline ingest --connector yaml_overrides --dry-run
 
   api-tests:
     name: Backend pytest

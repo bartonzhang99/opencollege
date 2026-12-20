@@ -1,0 +1,17 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 110644
+slug: uc-davis
+name:
+  en: University of California, Davis
+  zh-Hans: 加州大学戴维斯分校
+state: CA
+city: Davis
+system: uc
+institution_type: university
+official_urls:
+  admissions: https://www.ucdavis.edu/admissions
+  homepage: https://www.ucdavis.edu/admissions
+surfaces:
+  explore: true
+  transferTracker: true
+  applicationPlan: true

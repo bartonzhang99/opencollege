@@ -1,4 +1,4 @@
-"""Discover KB sources from modular university and community-college manifests."""
+"""Discover KB sources from cycle-versioned YAML overrides."""
 
 from __future__ import annotations
 
@@ -7,12 +7,18 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from kb_pipeline.models import SourceRecord
 from kb_pipeline.paths import resolve_data_root
 
 
 def _read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _read_yaml(path: Path) -> Any:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 def _as_source(payload: dict[str, Any]) -> SourceRecord:
@@ -42,9 +48,13 @@ def _manifest_index() -> tuple[list[SourceRecord], dict[str, list[str]]]:
         add(_as_source(item))
 
     for folder in ("universities", "community-colleges"):
-        for path in sorted((root / folder).glob("*.json")):
-            manifest = _read_json(path)
-            school_id = str(manifest["id"])
+        override_root = root / "overrides" / folder
+        for directory in sorted(path for path in override_root.iterdir() if path.is_dir()):
+            sources_path = directory / "sources.yaml"
+            if not sources_path.is_file():
+                continue
+            manifest = _read_yaml(sources_path) or {}
+            school_id = directory.name
             ids: list[str] = []
             for item in manifest.get("kbSources") or []:
                 record = _as_source(item)

@@ -1,0 +1,17 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 110653
+slug: uc-irvine
+name:
+  en: UC Irvine
+  zh-Hans: 加州大学欧文分校
+state: CA
+city: Irvine
+system: uc
+institution_type: university
+official_urls:
+  admissions: https://www.admissions.uci.edu/apply/transfer-students/guaranteed-admissions.php
+  homepage: https://www.admissions.uci.edu/apply/transfer-students/guaranteed-admissions.php
+surfaces:
+  explore: false
+  transferTracker: true
+  applicationPlan: true

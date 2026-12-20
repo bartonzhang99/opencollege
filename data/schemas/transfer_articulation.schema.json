@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencollege.local/schemas/transfer_articulation.schema.json",
+  "title": "Transfer and articulation override",
+  "type": "object",
+  "required": ["assist_url"],
+  "properties": {
+    "assist_url": { "const": "https://assist.org/" },
+    "tag_participates": { "type": ["boolean", "null"] },
+    "unit_system": { "enum": ["semester", "quarter"] },
+    "transferTracker": { "type": ["object", "null"] },
+    "articulation": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "title", "priority", "courses", "citation"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "title": { "$ref": "defs.schema.json#/$defs/localizedTextSnake" },
+            "priority": { "enum": ["required", "strongly_recommended"] },
+            "courses": { "type": "array", "minItems": 1 },
+            "target_school_ids": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/slug" } },
+            "citation": { "$ref": "defs.schema.json#/$defs/citation" }
+          }
+        }
+      }
+    }
+  }
+}

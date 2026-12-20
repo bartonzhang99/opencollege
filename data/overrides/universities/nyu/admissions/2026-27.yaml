@@ -1,0 +1,198 @@
+# source: official admissions pages cited on each deadline.
+# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
+cycle: 2026-27
+cycle_year: Fall 2028
+deadlines:
+- plan: ED
+  date: '2027-11-01'
+  source: https://www.nyu.edu/admissions/undergraduate-admissions.html
+  citation:
+    sourceName: NYU Undergraduate Admissions
+    sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+- plan: RD
+  date: '2028-01-05'
+  source: https://www.nyu.edu/admissions/undergraduate-admissions.html
+  citation:
+    sourceName: NYU Undergraduate Admissions
+    sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+acceptance_rate: null
+test_policy: null
+tuition_usd: 62996.0
+cost_of_attendance_usd: null
+essay_prompts: []
+tag_participates: false
+sources:
+- source_name: NYU Undergraduate Admissions
+  source_url: https://www.nyu.edu/admissions/undergraduate-admissions.html
+  cycle_year: Fall 2028
+explore:
+  id: nyu
+  slug: nyu
+  name:
+    en: New York University
+    zh-Hans: 纽约大学
+  kind: university
+  city: New York
+  state: NY
+  tracks:
+  - undergrad
+  tagParticipates: false
+  overview:
+    en: Private university with Early Decision I, Early Decision II, and Regular Decision.
+    zh-Hans: 私立大学，设 ED I、ED II 与常规申请。
+  internationalTuitionUsd: 62996.0
+  aidNote:
+    en: Need-based aid for international students is limited. Review the NYU aid pages
+      for the cycle.
+    zh-Hans: 国际学生基于需求的奖助有限，请查阅当季 NYU 奖助页面。
+  deadlines:
+  - plan: ED
+    date: '2027-11-01'
+    citation:
+      sourceName: NYU Undergraduate Admissions
+      sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+  - plan: RD
+    date: '2028-01-05'
+    citation:
+      sourceName: NYU Undergraduate Admissions
+      sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+  requirements:
+  - id: school
+    title:
+      en: School or college
+      zh-Hans: 学院
+    detail:
+      en: Applicants select a school, such as Arts and Science or Stern, on the Common
+        Application.
+      zh-Hans: 申请者在 Common App 选择学院，例如文理学院或 Stern。
+    citation:
+      sourceName: NYU Undergraduate Admissions
+      sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+  visaChecklist:
+  - id: i20
+    title:
+      en: Receive Form I-20
+      zh-Hans: 领取 I-20 表
+    detail:
+      en: The school issues Form I-20 after you accept admission and show funding.
+      zh-Hans: The school issues Form I-20 after you accept admission and show funding.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: sevis
+    title:
+      en: Pay the SEVIS I-901 fee
+      zh-Hans: 缴纳 SEVIS I-901 费用
+    detail:
+      en: Pay the I-901 SEVIS fee before the visa interview.
+      zh-Hans: Pay the I-901 SEVIS fee before the visa interview.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: ds160
+    title:
+      en: Complete DS-160
+      zh-Hans: 填写 DS-160
+    detail:
+      en: Submit the DS-160 nonimmigrant visa application.
+      zh-Hans: Submit the DS-160 nonimmigrant visa application.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: interview
+    title:
+      en: Attend the visa interview
+      zh-Hans: 参加签证面谈
+    detail:
+      en: Bring the I-20, passport, SEVIS receipt, and financial documents.
+      zh-Hans: Bring the I-20, passport, SEVIS receipt, and financial documents.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: travel
+    title:
+      en: Enter the United States
+      zh-Hans: 入境美国
+    detail:
+      en: F-1 students may enter up to 30 days before the program start date on the
+        I-20.
+      zh-Hans: F-1 students may enter up to 30 days before the program start date
+        on the I-20.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  pathways: []
+  citations:
+  - sourceName: NYU Undergraduate Admissions
+    sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+  - sourceName: NYU Undergraduate Admissions
+    sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+  - sourceName: Study in the States
+    sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+      before travel.
+applicationPlan:
+  id: nyu
+  name:
+    en: New York University
+    zh_Hans: 纽约大学
+  kind: private
+  tag_participates: false
+  pathways:
+  - direct_undergrad
+  citation:
+    sourceName: NYU Undergraduate Admissions
+    sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
+  early_plan: ED
+  early_month: 11
+  early_day: 1
+  regular_month: 1
+  regular_day: 5
+  uses_common_app: true
+  uses_uc_app: false

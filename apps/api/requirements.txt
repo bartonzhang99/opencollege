@@ -11,5 +11,7 @@ bcrypt==4.2.1
 PyJWT==2.10.1
 google-auth==2.63.7
 requests==2.34.2
+PyYAML==6.0.2
+alembic==1.14.1
 pytest==8.3.4
 pytest-asyncio==0.25.3

@@ -5,11 +5,11 @@ from src.modules.application_plan.data.plan_catalog import SCHOOLS
 from src.modules.transfer_tracker.data.articulation_catalog import CAMPUSES, COMMUNITY_COLLEGES
 
 
-def test_data_root_contains_modular_manifests() -> None:
+def test_data_root_contains_yaml_overrides() -> None:
     root = resolve_data_root()
-    assert (root / "universities" / "uc-berkeley.json").is_file()
-    assert (root / "community-colleges" / "de-anza.json").is_file()
-    assert (root / "schemas" / "university.schema.json").is_file()
+    assert (root / "overrides" / "universities" / "uc-berkeley" / "profile.yaml").is_file()
+    assert (root / "overrides" / "community-colleges" / "de-anza" / "profile.yaml").is_file()
+    assert (root / "schemas" / "profile.schema.json").is_file()
 
 
 def test_modular_manifests_cover_seeded_catalogs() -> None:

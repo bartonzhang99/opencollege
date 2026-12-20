@@ -1,0 +1,17 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 445188
+slug: uc-merced
+name:
+  en: UC Merced
+  zh-Hans: 加州大学默塞德分校
+state: CA
+city: Merced
+system: uc
+institution_type: university
+official_urls:
+  admissions: https://admissions.ucmerced.edu/transfer/tag
+  homepage: https://admissions.ucmerced.edu/transfer/tag
+surfaces:
+  explore: false
+  transferTracker: true
+  applicationPlan: true

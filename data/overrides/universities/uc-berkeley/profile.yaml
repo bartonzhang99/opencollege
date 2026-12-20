@@ -1,0 +1,17 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 110635
+slug: uc-berkeley
+name:
+  en: University of California, Berkeley
+  zh-Hans: 加州大学伯克利分校
+state: CA
+city: Berkeley
+system: uc
+institution_type: university
+official_urls:
+  admissions: https://admissions.berkeley.edu/apply-to-berkeley/
+  homepage: https://admissions.berkeley.edu/apply-to-berkeley/
+surfaces:
+  explore: true
+  transferTracker: true
+  applicationPlan: true

@@ -1,19 +1,25 @@
 # OpenCollege school data
 
-Each university and California community college lives in one JSON file. Edit the file for that school; do not hardcode school facts in Python.
+Canonical school facts live in cycle-versioned YAML overrides:
 
 ```
-data/
-  schemas/                 JSON Schema for manifests
-  shared/                  citations, majors, Cal-GETC, system KB sources
-  universities/<slug>.json
-  community-colleges/<slug>.json
+data/overrides/universities/<slug>/
+  profile.yaml
+  admissions/2026-27.yaml
+  transfer/articulation.yaml
+  sources.yaml
+  notes.en.md
+  notes.zh-Hans.md
+data/overrides/community-colleges/<slug>/
+  profile.yaml
+  transfer/articulation.yaml
+  sources.yaml
 ```
 
-Validate every file:
+Validate every override:
 
 ```bash
 PYTHONPATH=services/kb-pipeline/src python -m kb_pipeline validate
 ```
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for the step-by-step guide to add a school.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for adding a school, a cycle file, or a connector plugin.

@@ -1,0 +1,45 @@
+# Stable identity for a California community college.
+ipeds_unitid: 116439
+slug: ivc
+name:
+  en: Irvine Valley College
+  zh-Hans: 欧文谷学院
+state: CA
+city: Irvine
+system: ca_cc
+institution_type: community_college
+unit_system: semester
+calendar_system: semester
+official_urls:
+  homepage: https://www.ivc.edu/
+  assist: https://assist.org/
+surfaces:
+  explore: false
+  transferTracker: true
+  applicationPlan: true
+explore: null
+applicationPlan:
+  id: ivc
+  name:
+    en: Irvine Valley College
+    zh_Hans: 欧文谷学院
+  citation:
+    sourceName: Irvine Valley College
+    sourceUrl: https://www.ivc.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Irvine Valley College publishes UC transfer educational plans.
+transferTracker:
+  id: ivc
+  name:
+    en: Irvine Valley College
+    zh_Hans: 欧文谷学院
+  city: Irvine
+  unit_system: semester
+  citation:
+    sourceName: Irvine Valley College
+    sourceUrl: https://www.ivc.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Irvine Valley College uses the semester unit system and publishes UC
+      transfer educational plans for computer science.

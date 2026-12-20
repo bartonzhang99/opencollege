@@ -1,0 +1,45 @@
+# Stable identity for a California community college.
+ipeds_unitid: 121044
+slug: pcc
+name:
+  en: Pasadena City College
+  zh-Hans: 帕萨迪纳城市学院
+state: CA
+city: Pasadena
+system: ca_cc
+institution_type: community_college
+unit_system: semester
+calendar_system: semester
+official_urls:
+  homepage: https://pasadena.edu/
+  assist: https://assist.org/
+surfaces:
+  explore: false
+  transferTracker: true
+  applicationPlan: true
+explore: null
+applicationPlan:
+  id: pcc
+  name:
+    en: Pasadena City College
+    zh_Hans: 帕萨迪纳城市学院
+  citation:
+    sourceName: Pasadena City College
+    sourceUrl: https://pasadena.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Pasadena City College documents transfer agreements on ASSIST.
+transferTracker:
+  id: pcc
+  name:
+    en: Pasadena City College
+    zh_Hans: 帕萨迪纳城市学院
+  city: Pasadena
+  unit_system: semester
+  citation:
+    sourceName: Pasadena City College
+    sourceUrl: https://pasadena.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Pasadena City College uses the semester unit system and documents transfer
+      agreements on ASSIST.

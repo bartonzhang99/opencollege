@@ -1,0 +1,19 @@
+# Connector bindings and official source URLs for automated sync.
+connectors:
+- connector_id: yaml_overrides
+  source_tier: human_override
+- connector_id: college_scorecard
+  source_tier: ipeds_scorecard
+- connector_id: official_web
+  source_tier: web_scraper
+kbSources:
+- id: berkeley
+  name: UC Berkeley admissions
+  url: https://admissions.berkeley.edu/apply-to-berkeley/
+  cycleYear: Fall 2028
+  kind: admissions
+- id: cds-berkeley
+  name: UC Berkeley Common Data Set
+  url: https://opa.berkeley.edu/campus-data/common-data-set
+  cycleYear: Fall 2028
+  kind: cds

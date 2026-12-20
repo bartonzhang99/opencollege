@@ -1,0 +1,38 @@
+# source: https://assist.org/
+# UC/CSU transfer and TAG rules for this campus.
+tag_participates: true
+transferTracker:
+  campus:
+    id: uc-merced
+    name:
+      en: UC Merced
+      zh_Hans: 加州大学默塞德分校
+    kind: uc
+    tag_participates: true
+    citation:
+      sourceName: UC Merced Transfer Admission Guarantee
+      sourceUrl: https://admissions.ucmerced.edu/transfer/tag
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: UC Merced participates in TAG. Engineering majors use a 3.0 GPA floor;
+        Social Sciences, Humanities and Arts use 2.8.
+  tagRule:
+    campus_id: uc-merced
+    participates: true
+    default_gpa_floor: 2.8
+    major_gpa_floors:
+      computer-science: 3.0
+      data-science: 2.9
+      economics: 2.8
+      electrical-engineering: 3.0
+      mechanical-engineering: 3.0
+    excluded_majors: []
+    exclusion_notes: {}
+    citation:
+      sourceName: UC TAG matrix 2026–27
+      sourceUrl: https://admission.universityofcalifornia.edu/_assets/files/transfer-requirements/uc-tag-matrix_2026-2027.pdf
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: The UC TAG matrix lists campus GPA floors, excluded majors, and shared
+        unit and English/math rules.
+assist_url: https://assist.org/

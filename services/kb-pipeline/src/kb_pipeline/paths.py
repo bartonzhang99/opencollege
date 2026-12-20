@@ -35,7 +35,8 @@ def _candidates() -> list[Path]:
 @lru_cache(maxsize=1)
 def resolve_data_root() -> Path:
     for candidate in _candidates():
-        if (candidate / "universities").is_dir() and (candidate / "community-colleges").is_dir():
+        overrides = candidate / "overrides"
+        if (overrides / "universities").is_dir() and (overrides / "community-colleges").is_dir():
             return candidate.resolve()
     searched = ", ".join(str(path) for path in _candidates())
     raise DataRootError(f"could not find OpenCollege data directory; searched: {searched}")
