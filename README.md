@@ -30,6 +30,8 @@ pnpm --filter @opencollege/web dev
 
 The API uses SQLite by default and seeds itself on boot. Set `OPENAI_API_KEY` to enable the live counselor. Without a key, the counselor answers from the knowledge base.
 
+For the free Vercel + Render POC, follow [DEPLOY.md](./DEPLOY.md).
+
 ## Tests
 
 ```bash

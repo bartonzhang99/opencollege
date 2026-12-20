@@ -10,13 +10,18 @@ class Base(DeclarativeBase):
     pass
 
 
-engine: AsyncEngine = create_async_engine(settings.database_url, echo=False)
+def create_engine(database_url: str) -> AsyncEngine:
+    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+    return create_async_engine(database_url, echo=False, pool_pre_ping=True, connect_args=connect_args)
+
+
+engine: AsyncEngine = create_engine(settings.sqlalchemy_database_url)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
 
 
 def configure_engine(database_url: str) -> None:
     global engine, SessionLocal
-    engine = create_async_engine(database_url, echo=False)
+    engine = create_engine(database_url)
     SessionLocal = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
 
 

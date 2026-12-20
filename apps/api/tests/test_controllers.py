@@ -9,6 +9,23 @@ async def test_health(client) -> None:
 
 
 @pytest.mark.asyncio
+async def test_health_cors_allows_configured_origin(client) -> None:
+    response = await client.get("/health", headers={"Origin": "http://localhost:3000"})
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+    preflight = await client.options(
+        "/health",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+@pytest.mark.asyncio
 async def test_explorer_filters_transfer_pathways(client) -> None:
     response = await client.get("/api/explorer", params={"track": "cc_transfer", "major": "computer-science"})
     assert response.status_code == 200

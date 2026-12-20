@@ -8,5 +8,5 @@ router = APIRouter()
 
 @router.get("/health", response_model=HealthResponse)
 async def health() -> HealthResponse:
-    dialect = "sqlite" if settings.database_url.startswith("sqlite") else "postgresql"
+    dialect = "sqlite" if settings.sqlalchemy_database_url.startswith("sqlite") else "postgresql"
     return HealthResponse(status="ok", database=dialect)

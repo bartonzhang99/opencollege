@@ -1,0 +1,37 @@
+# Deploy the $0 POC
+
+This is a free proof-of-concept path: Render Free for the FastAPI service, Vercel Hobby for the Next.js app. SQLite works with no database account. Neon Free and an OpenAI key are optional.
+
+## 1. Deploy the API on Render Free
+
+1. Push this repository to GitHub.
+2. In Render, choose **New > Blueprint** and select the repo. Render reads [`render.yaml`](./render.yaml).
+3. Confirm the service plan is **Free**, runtime is Docker, and the health check path is `/health`.
+4. Set environment variables:
+   - `CORS_ORIGINS`: comma-separated browser origins, for example `http://localhost:3000,https://your-app.vercel.app`
+   - `DATABASE_URL`: leave unset for SQLite, or paste a Neon URL later
+   - `OPENAI_API_KEY`: leave unset to keep the grounded counselor
+5. Deploy. Copy the service URL, for example `https://opencollege-api.onrender.com`.
+6. Check `https://opencollege-api.onrender.com/health`. It should return `{"status":"ok",...}` quickly.
+
+Render injects `PORT`. The container binds `0.0.0.0` and falls back to SQLite when `DATABASE_URL` is unset. Free instances sleep after idle time, so the first request after a pause can take longer.
+
+## 2. Deploy the web app on Vercel Hobby
+
+1. In Vercel, import the same repo.
+2. Set **Root Directory** to `apps/web`.
+3. Keep **Include source files outside of the Root Directory** enabled so the `packages/*` workspace libraries are available.
+4. Framework preset: Next.js. The install and build commands come from [`apps/web/vercel.json`](./apps/web/vercel.json).
+5. Add environment variable `NEXT_PUBLIC_API_URL` = the Render URL from step 1, with no trailing slash.
+6. Deploy. Copy the Vercel URL.
+7. Update Render `CORS_ORIGINS` so it includes the real Vercel origin, then redeploy or restart the API.
+
+Local templates: [`apps/api/.env.example`](./apps/api/.env.example) and [`apps/web/.env.example`](./apps/web/.env.example).
+
+## 3. Optional Neon Free and OpenAI
+
+1. Create a Neon Free project and copy the connection string.
+2. On Render, set `DATABASE_URL` to that string. `postgres://` and `postgresql://` URLs are accepted; the API switches them to asyncpg and enables SSL for Neon.
+3. Optionally set `OPENAI_API_KEY` to enable the live counselor. Without a key, answers stay grounded in the knowledge base.
+
+SQLite on Render Free is ephemeral: a restart reseeds the catalog. Use Neon when you want the database to survive deploys.

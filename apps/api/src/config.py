@@ -1,18 +1,66 @@
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+SQLITE_FALLBACK_URL = "sqlite+aiosqlite:///./opencollege.db"
+DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+
+
+def normalize_database_url(raw: str | None) -> str:
+    """Return an async SQLAlchemy URL. Empty values fall back to local SQLite."""
+    url = (raw or "").strip()
+    if not url:
+        return SQLITE_FALLBACK_URL
+    if url.startswith("sqlite"):
+        return url
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url.removeprefix("postgresql://")
+    if not url.startswith("postgresql+asyncpg://"):
+        return url
+
+    parsed = urlparse(url)
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    sslmode = query.pop("sslmode", None)
+    query.pop("channel_binding", None)
+    hostname = parsed.hostname or ""
+    if sslmode and sslmode != "disable":
+        query.setdefault("ssl", "require")
+    elif hostname.endswith(".neon.tech"):
+        query.setdefault("ssl", "require")
+    return urlunparse(parsed._replace(query=urlencode(query)))
+
+
+def parse_cors_origins(raw: str | None) -> list[str]:
+    origins: list[str] = []
+    for item in (raw or "").split(","):
+        origin = item.strip().rstrip("/")
+        if origin and origin not in origins:
+            origins.append(origin)
+    return origins
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
-    database_url: str = "sqlite+aiosqlite:///./opencollege.db"
-    opencollege_cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    database_url: str = ""
+    cors_origins_value: str = Field(
+        default=DEFAULT_CORS_ORIGINS,
+        validation_alias=AliasChoices("CORS_ORIGINS", "OPENCOLLEGE_CORS_ORIGINS", "cors_origins_value"),
+    )
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
 
     @property
+    def sqlalchemy_database_url(self) -> str:
+        return normalize_database_url(self.database_url)
+
+    @property
     def cors_origins(self) -> list[str]:
-        return [item.strip() for item in self.opencollege_cors_origins.split(",") if item.strip()]
+        return parse_cors_origins(self.cors_origins_value)
 
 
 settings = Settings()
