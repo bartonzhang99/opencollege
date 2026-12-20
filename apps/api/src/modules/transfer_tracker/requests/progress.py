@@ -1,14 +1,15 @@
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from src.modules.transfer_tracker.dtos.plan import CourseStatus
+from src.schemas.requests import ApiRequestModel
 
 
-class CourseStatusRequest(BaseModel):
+class CourseStatusRequest(ApiRequestModel):
     status: CourseStatus
     grade: str | None = Field(default=None, max_length=8)
 
 
-class SaveTransferProgressRequest(BaseModel):
+class SaveTransferProgressRequest(ApiRequestModel):
     profile_id: str | None = Field(default=None, max_length=36)
     cc_id: str = Field(min_length=1, max_length=64)
     major_slug: str = Field(min_length=1, max_length=64)

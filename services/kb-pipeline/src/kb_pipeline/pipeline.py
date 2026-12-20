@@ -14,8 +14,9 @@ def run_pipeline(
     store_path: Path,
     fixture_dir: Path | None = None,
     source_ids: list[str] | None = None,
+    store_root: Path | None = None,
 ) -> PipelineReport:
-    store = KnowledgeStore(store_path)
+    store = KnowledgeStore(store_path, root=store_root)
     fetcher = Fetcher(fixture_dir=fixture_dir)
     extractor = Extractor()
     verifier = Verifier()
@@ -43,12 +44,15 @@ def run_pipeline(
         if diff.status in {"unchanged", "error"}:
             continue
         changed_count += 1
-        store.remember_hash(source.id, fetched.content_hash)
+        source_facts: list[VerifiedFact] = []
         for fact in extractor.extract(source, fetched):
             checked = verifier.verify(fact)
-            verified.append(checked)
+            source_facts.append(checked)
             if checked.publish_state != "rejected":
                 store.upsert(checked)
+        # Persist the hash only after facts are written so a failed write retries.
+        store.remember_hash(source.id, fetched.content_hash)
+        verified.extend(source_facts)
 
     return PipelineReport(
         fetched=fetched_count,

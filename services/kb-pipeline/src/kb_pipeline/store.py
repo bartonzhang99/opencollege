@@ -1,12 +1,16 @@
 import json
+import os
+import tempfile
 from pathlib import Path
 
 from kb_pipeline.models import VerifiedFact
+from kb_pipeline.safety import resolve_under_root
 
 
 class KnowledgeStore:
-    def __init__(self, path: Path) -> None:
-        self._path = path
+    def __init__(self, path: Path, *, root: Path | None = None) -> None:
+        store_root = (root or path.parent).resolve()
+        self._path = resolve_under_root(store_root, path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         if not self._path.exists():
             self._write({"hashes": {}, "facts": []})
@@ -55,4 +59,22 @@ class KnowledgeStore:
         return json.loads(self._path.read_text(encoding="utf-8"))
 
     def _write(self, data: dict[str, object]) -> None:
-        self._path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        payload = json.dumps(data, indent=2)
+        directory = self._path.parent
+        fd, tmp_name = tempfile.mkstemp(
+            dir=directory,
+            prefix=f".{self._path.name}.",
+            suffix=".tmp",
+        )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_name, self._path)
+        except Exception:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise

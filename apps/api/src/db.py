@@ -5,7 +5,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
-from src.config import settings
+from src.config import normalize_database_url, settings
 
 
 class Base(DeclarativeBase):
@@ -13,6 +13,7 @@ class Base(DeclarativeBase):
 
 
 def create_engine(database_url: str) -> AsyncEngine:
+    database_url = normalize_database_url(database_url)
     connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
     return create_async_engine(database_url, echo=False, pool_pre_ping=True, connect_args=connect_args)
 

@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, HttpUrl
 
+from src.schemas.requests import ApiRequestModel
+
 
 class LocalizedText(BaseModel):
     en: str
@@ -78,21 +80,21 @@ class ExplorerResponse(BaseModel):
     pathways: list[TransferPathway]
 
 
-class EnglishNone(BaseModel):
+class EnglishNone(ApiRequestModel):
     kind: Literal["none"]
 
 
-class EnglishToefl(BaseModel):
+class EnglishToefl(ApiRequestModel):
     kind: Literal["toefl"]
     score: float = Field(ge=0, le=120)
 
 
-class EnglishIelts(BaseModel):
+class EnglishIelts(ApiRequestModel):
     kind: Literal["ielts"]
     score: float = Field(ge=0, le=9)
 
 
-class EnglishDuolingo(BaseModel):
+class EnglishDuolingo(ApiRequestModel):
     kind: Literal["duolingo"]
     score: float = Field(ge=10, le=160)
 
@@ -103,7 +105,7 @@ EnglishProficiency = Annotated[
 ]
 
 
-class UndergradProfile(BaseModel):
+class UndergradProfile(ApiRequestModel):
     track: Literal["undergrad"]
     currentGrade: Literal[9, 10, 11, 12]
     gpa: float = Field(ge=0, le=4.5)
@@ -113,7 +115,7 @@ class UndergradProfile(BaseModel):
     targetSchoolIds: list[str]
 
 
-class CcTransferProfile(BaseModel):
+class CcTransferProfile(ApiRequestModel):
     track: Literal["cc_transfer"]
     collegeId: str
     gpa: float = Field(ge=0, le=4.0)
@@ -189,7 +191,7 @@ class KbStatusResponse(BaseModel):
     lastRunAt: str | None
 
 
-class CounselorRequest(BaseModel):
+class CounselorRequest(ApiRequestModel):
     message: str = Field(min_length=1, max_length=4000)
     locale: Literal["en", "zh-Hans"]
     profile: StudentProfile | None = None
@@ -211,5 +213,5 @@ class MajorsResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
-    status: Literal["ok"]
+    status: Literal["ok", "error"]
     database: str
