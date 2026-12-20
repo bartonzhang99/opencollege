@@ -19,3 +19,5 @@ services:
         value: "30"
       - key: JWT_REFRESH_TOKEN_EXPIRE_DAYS
         value: "14"
+      - key: GOOGLE_CLIENT_ID
+        sync: false

@@ -12,6 +12,7 @@ This is a free proof-of-concept path: Render Free for the FastAPI service, Verce
    - `DATABASE_URL`: leave unset for SQLite, or paste a Neon URL later
    - `OPENAI_API_KEY`: leave unset to keep the grounded counselor
    - `JWT_SECRET`: generated automatically by the Blueprint (`generateValue: true`). Keep this value stable so signed-in sessions survive restarts.
+   - `GOOGLE_CLIENT_ID`: leave unset to disable Google Sign-In, or paste the Google Cloud OAuth Web client ID.
 5. Deploy. Copy the service URL, for example `https://opencollege-api.onrender.com`.
 6. Check `https://opencollege-api.onrender.com/health`. It should return `{"status":"ok",...}` quickly.
 
@@ -24,8 +25,9 @@ Render injects `PORT`. The container binds `0.0.0.0` and falls back to SQLite wh
 3. Keep **Include source files outside of the Root Directory** enabled so the `packages/*` workspace libraries are available.
 4. Framework preset: Next.js. The install and build commands come from [`apps/web/vercel.json`](./apps/web/vercel.json).
 5. Add environment variable `NEXT_PUBLIC_API_URL` = the Render URL from step 1, with no trailing slash.
-6. Deploy. Copy the Vercel URL.
-7. Update Render `CORS_ORIGINS` so it includes the real Vercel origin, then redeploy or restart the API.
+6. Optional: add `NEXT_PUBLIC_GOOGLE_CLIENT_ID` with the same Google OAuth Web client ID as Render `GOOGLE_CLIENT_ID`. In Google Cloud Console, add authorized JavaScript origins for `http://localhost:3000` and the Vercel URL. Leave this unset to hide Continue with Google.
+7. Deploy. Copy the Vercel URL.
+8. Update Render `CORS_ORIGINS` so it includes the real Vercel origin, then redeploy or restart the API.
 
 Local templates: [`apps/api/.env.example`](./apps/api/.env.example) and [`apps/web/.env.example`](./apps/web/.env.example).
 

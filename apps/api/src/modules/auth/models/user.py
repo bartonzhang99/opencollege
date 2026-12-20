@@ -12,7 +12,8 @@ class User(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
-    password_hash: Mapped[str] = mapped_column(String(255))
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     display_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     preferred_locale: Mapped[str] = mapped_column(String(16), default="en")
     plan_tier: Mapped[str] = mapped_column(String(32), default="free")

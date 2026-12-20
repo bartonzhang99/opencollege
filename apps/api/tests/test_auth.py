@@ -1,8 +1,15 @@
+from collections.abc import Iterator
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select, text
 
 from src import db as db_module
+from src.api.deps import google_auth_verifier
+from src.config import settings
+from src.integrations.google_auth.dtos import GoogleIdentityDto
+from src.integrations.google_auth.exceptions import GoogleTokenVerificationError
+from src.main import app
 from src.modules.auth.models.user import User
 from src.schemas.auth import ANONYMOUS_COUNSELOR_QUOTA, FREE_COUNSELOR_QUOTA
 
@@ -34,6 +41,28 @@ async def register(client: AsyncClient, **overrides: object) -> dict:
     response = await client.post("/api/auth/register", json=payload)
     assert response.status_code == 201, response.text
     return response.json()
+
+
+class FakeGoogleAuthVerifier:
+    def __init__(self) -> None:
+        self.identities: dict[str, GoogleIdentityDto] = {}
+        self.error: Exception | None = None
+
+    def verify_id_token(self, token: str) -> GoogleIdentityDto:
+        if self.error is not None:
+            raise self.error
+        identity = self.identities.get(token)
+        if identity is None:
+            raise GoogleTokenVerificationError()
+        return identity
+
+
+@pytest.fixture
+def google_verifier() -> Iterator[FakeGoogleAuthVerifier]:
+    fake = FakeGoogleAuthVerifier()
+    app.dependency_overrides[google_auth_verifier] = lambda: fake
+    yield fake
+    app.dependency_overrides.pop(google_auth_verifier, None)
 
 
 @pytest.mark.asyncio
@@ -284,3 +313,182 @@ async def test_legacy_sqlite_adds_user_id_column(tmp_path) -> None:
         rows = await connection.execute(text("PRAGMA table_info(student_profiles)"))
         columns = {row[1] for row in rows}
     assert "user_id" in columns
+
+
+def _google_identity(
+    *,
+    sub: str = "google-sub-1",
+    email: str = "google.student@example.com",
+    email_verified: bool = True,
+    display_name: str | None = "Google Lin",
+    avatar_url: str | None = "https://example.com/avatar.png",
+) -> GoogleIdentityDto:
+    return GoogleIdentityDto(
+        sub=sub,
+        email=email,
+        email_verified=email_verified,
+        display_name=display_name,
+        avatar_url=avatar_url,
+    )
+
+
+@pytest.mark.asyncio
+async def test_google_login_creates_user_and_claims_profile(
+    client: AsyncClient,
+    google_verifier: FakeGoogleAuthVerifier,
+) -> None:
+    created = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
+    assert created.status_code == 201
+    profile_id = created.json()["id"]
+    google_verifier.identities["google-id-token"] = _google_identity()
+
+    response = await client.post(
+        "/api/auth/google",
+        json={
+            "id_token": "google-id-token",
+            "claim_profile_id": profile_id,
+            "preferred_locale": "zh-Hans",
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert body["access_token"]
+    assert body["refresh_token"]
+    assert body["user"]["email"] == "google.student@example.com"
+    assert body["user"]["display_name"] == "Google Lin"
+    assert body["user"]["preferred_locale"] == "zh-Hans"
+    assert body["user"]["plan_tier"] == "free"
+    assert body["user"]["profile_id"] == profile_id
+    assert "password_hash" not in body["user"]
+    assert "google_sub" not in body["user"]
+
+    async with db_module.SessionLocal() as db_session:
+        user = (
+            await db_session.execute(select(User).where(User.email == "google.student@example.com"))
+        ).scalar_one()
+        assert user.google_sub == "google-sub-1"
+        assert user.password_hash is None
+
+
+@pytest.mark.asyncio
+async def test_google_login_links_existing_password_user(
+    client: AsyncClient,
+    google_verifier: FakeGoogleAuthVerifier,
+) -> None:
+    registered = await register(client)
+    google_verifier.identities["link-token"] = _google_identity(
+        sub="google-sub-linked",
+        email="student@example.com",
+        display_name="Lin",
+    )
+
+    response = await client.post("/api/auth/google", json={"id_token": "link-token"})
+    assert response.status_code == 200, response.text
+    assert response.json()["user"]["id"] == registered["user"]["id"]
+    assert response.json()["user"]["email"] == "student@example.com"
+
+    async with db_module.SessionLocal() as db_session:
+        user = (await db_session.execute(select(User).where(User.email == "student@example.com"))).scalar_one()
+        assert user.google_sub == "google-sub-linked"
+        assert user.password_hash is not None
+
+    password_login = await client.post(
+        "/api/auth/login",
+        json={"email": "student@example.com", "password": "correct-horse"},
+    )
+    assert password_login.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_google_only_user_password_login_returns_401(
+    client: AsyncClient,
+    google_verifier: FakeGoogleAuthVerifier,
+) -> None:
+    google_verifier.identities["google-only"] = _google_identity()
+    created = await client.post("/api/auth/google", json={"id_token": "google-only"})
+    assert created.status_code == 200
+
+    password_login = await client.post(
+        "/api/auth/login",
+        json={"email": "google.student@example.com", "password": "correct-horse"},
+    )
+    missing = await client.post(
+        "/api/auth/login",
+        json={"email": "nobody@example.com", "password": "correct-horse"},
+    )
+    assert password_login.status_code == 401
+    assert missing.status_code == 401
+    assert password_login.json()["detail"] == missing.json()["detail"]
+    assert password_login.json()["detail"] == "Invalid email or password"
+
+
+@pytest.mark.asyncio
+async def test_invalid_or_unverified_google_token_returns_401(
+    client: AsyncClient,
+    google_verifier: FakeGoogleAuthVerifier,
+) -> None:
+    invalid = await client.post("/api/auth/google", json={"id_token": "not-a-real-token"})
+    assert invalid.status_code == 401
+    assert invalid.json()["detail"] == "Invalid Google credential"
+
+    google_verifier.identities["unverified"] = _google_identity(email_verified=False)
+    unverified = await client.post("/api/auth/google", json={"id_token": "unverified"})
+    assert unverified.status_code == 401
+    assert unverified.json()["detail"] == "Invalid Google credential"
+
+
+@pytest.mark.asyncio
+async def test_missing_google_client_id_returns_503(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "google_client_id", "")
+    response = await client.post("/api/auth/google", json={"id_token": "any-token"})
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Google sign-in is not configured"
+
+
+@pytest.mark.asyncio
+async def test_legacy_sqlite_users_gain_google_sub_and_nullable_password(tmp_path) -> None:
+    database_url = f"sqlite+aiosqlite:///{tmp_path / 'legacy-users.db'}"
+    from src.db import configure_engine, init_db
+
+    await db_module.engine.dispose()
+    configure_engine(database_url)
+    async with db_module.engine.begin() as connection:
+        await connection.execute(
+            text(
+                "CREATE TABLE users ("
+                "id VARCHAR(36) PRIMARY KEY, "
+                "email VARCHAR(320) NOT NULL, "
+                "password_hash VARCHAR(255) NOT NULL, "
+                "display_name VARCHAR(120), "
+                "preferred_locale VARCHAR(16) NOT NULL, "
+                "plan_tier VARCHAR(32) NOT NULL, "
+                "counselor_queries_used INTEGER NOT NULL, "
+                "is_active BOOLEAN NOT NULL, "
+                "created_at DATETIME NOT NULL, "
+                "updated_at DATETIME NOT NULL)"
+            )
+        )
+        await connection.execute(
+            text(
+                "INSERT INTO users ("
+                "id, email, password_hash, display_name, preferred_locale, plan_tier, "
+                "counselor_queries_used, is_active, created_at, updated_at) VALUES ("
+                "'user-1', 'legacy@example.com', 'hash', 'Legacy', 'en', 'free', "
+                "0, 1, '2026-01-01', '2026-01-01')"
+            )
+        )
+    await init_db()
+    async with db_module.engine.begin() as connection:
+        rows = await connection.execute(text("PRAGMA table_info(users)"))
+        columns = {row[1]: row for row in rows}
+        stored = await connection.execute(text("SELECT email, password_hash, google_sub FROM users"))
+        user_row = stored.one()
+    assert "google_sub" in columns
+    assert columns["password_hash"][3] == 0
+    assert user_row[0] == "legacy@example.com"
+    assert user_row[1] == "hash"
+    assert user_row[2] is None

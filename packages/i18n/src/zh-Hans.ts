@@ -32,6 +32,11 @@ export const zhHans: Messages = {
     genericError: "请求未能完成，请重试。",
     passwordTooShort: "请至少使用 8 个字符。",
     invalidEmail: "请输入有效的邮箱地址。",
+    continueWithGoogle: "使用 Google 继续",
+    orDivider: "或",
+    googleInvalid: "无法完成 Google 登录。",
+    googleUnavailable: "目前无法使用 Google 登录。",
+    googleUnverified: "请先验证 Google 邮箱，然后重试。",
   },
   account: {
     title: "账户",

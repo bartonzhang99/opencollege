@@ -1,9 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from src.api.deps import auth_orchestrator, get_current_user
+from src.integrations.google_auth.exceptions import (
+    GoogleAuthNotConfiguredError,
+    GoogleTokenVerificationError,
+)
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.errors import AuthError
 from src.modules.auth.orchestrator import AuthOrchestrator
+from src.modules.auth.requests.google_login import GoogleLoginRequest
 from src.modules.auth.requests.login import LoginRequest
 from src.modules.auth.requests.logout import LogoutRequest
 from src.modules.auth.requests.refresh import RefreshRequest
@@ -38,6 +43,28 @@ async def login_user(
 ) -> AuthResponse:
     try:
         return await orchestrator.authenticate_user_session(request)
+    except AuthError as error:
+        _raise_auth(error)
+        raise
+
+
+@router.post("/google", response_model=AuthResponse)
+async def login_with_google(
+    request: GoogleLoginRequest,
+    orchestrator: AuthOrchestrator = Depends(auth_orchestrator),
+) -> AuthResponse:
+    try:
+        return await orchestrator.authenticate_google_user_session(request)
+    except GoogleAuthNotConfiguredError as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google sign-in is not configured",
+        ) from error
+    except GoogleTokenVerificationError as error:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Google credential",
+        ) from error
     except AuthError as error:
         _raise_auth(error)
         raise

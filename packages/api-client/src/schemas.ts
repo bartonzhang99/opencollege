@@ -2,6 +2,7 @@ import {
   authSessionSchema,
   authUserSchema,
   counselorQuotaErrorSchema,
+  localeSchema,
   localizedTextSchema,
   sourceCitationSchema,
   studentProfileSchema,
@@ -157,6 +158,12 @@ export const savedProfileResponseSchema = z.object({
   profile: studentProfileSchema,
 });
 
+export const googleLoginRequestSchema = z.object({
+  id_token: z.string().min(1),
+  claim_profile_id: z.string().min(1).max(36).optional(),
+  preferred_locale: localeSchema.optional(),
+});
+
 export {
   authSessionSchema,
   authUserSchema,
@@ -174,6 +181,7 @@ export type KbStatusResponseDto = z.infer<typeof kbStatusResponseSchema>;
 export type CounselorResponseDto = z.infer<typeof counselorResponseSchema>;
 export type MajorsResponseDto = z.infer<typeof majorsResponseSchema>;
 export type SavedProfileResponseDto = z.infer<typeof savedProfileResponseSchema>;
+export type GoogleLoginRequestDto = z.infer<typeof googleLoginRequestSchema>;
 export type AuthSessionDto = z.infer<typeof authSessionSchema>;
 export type AuthUserDto = z.infer<typeof authUserSchema>;
 export type TokenRefreshDto = z.infer<typeof tokenRefreshSchema>;

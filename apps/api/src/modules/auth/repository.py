@@ -28,6 +28,11 @@ class UserRepository:
         entity = result.scalar_one_or_none()
         return user_mapper.to_dto(entity) if entity is not None else None
 
+    async def find_by_google_sub(self, google_sub: str) -> UserDto | None:
+        result = await self._session.execute(select(User).where(User.google_sub == google_sub))
+        entity = result.scalar_one_or_none()
+        return user_mapper.to_dto(entity) if entity is not None else None
+
     async def exists_by_email(self, email: str) -> bool:
         result = await self._session.execute(select(User.id).where(User.email == email))
         return result.scalar_one_or_none() is not None
@@ -46,6 +51,7 @@ class UserRepository:
         entity = result.scalar_one()
         entity.email = user.email
         entity.password_hash = user.password_hash
+        entity.google_sub = user.google_sub
         entity.display_name = user.display_name
         entity.preferred_locale = user.preferred_locale
         entity.plan_tier = user.plan_tier

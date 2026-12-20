@@ -15,6 +15,7 @@ import { z } from "zod";
 import {
   counselorResponseSchema,
   explorerResponseSchema,
+  googleLoginRequestSchema,
   institutionDetailSchema,
   kbStatusResponseSchema,
   majorsResponseSchema,
@@ -23,6 +24,7 @@ import {
   savedProfileResponseSchema,
   type CounselorResponseDto,
   type ExplorerResponseDto,
+  type GoogleLoginRequestDto,
   type InstitutionDetailDto,
   type KbStatusResponseDto,
   type MajorsResponseDto,
@@ -157,6 +159,18 @@ export class OpenCollegeClient {
     const session = await this.request("/api/auth/login", authSessionSchema, {
       method: "POST",
       body: input,
+      auth: false,
+      retryOnUnauthorized: false,
+    });
+    await this.persistSession(session);
+    return session;
+  }
+
+  async loginWithGoogle(payload: GoogleLoginRequestDto): Promise<AuthSession> {
+    const body = googleLoginRequestSchema.parse(payload);
+    const session = await this.request("/api/auth/google", authSessionSchema, {
+      method: "POST",
+      body,
       auth: false,
       retryOnUnauthorized: false,
     });
