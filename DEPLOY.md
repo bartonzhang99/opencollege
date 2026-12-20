@@ -6,7 +6,7 @@ This is a free proof-of-concept path: Render Free for the FastAPI service, Verce
 
 1. Push this repository to GitHub.
 2. In Render, choose **New > Blueprint** and select the repo. Render reads [`render.yaml`](./render.yaml).
-3. Confirm the service plan is **Free**, runtime is Docker, and the health check path is `/health`.
+3. Confirm the service plan is **Free**, runtime is Docker, the health check path is `/health`, and the Docker context is the repository root so the image can copy `data/`.
 4. Set environment variables:
    - `CORS_ORIGINS`: comma-separated browser origins, for example `http://localhost:3000,https://your-app.vercel.app`
    - `DATABASE_URL`: leave unset for SQLite, or paste a Neon URL later

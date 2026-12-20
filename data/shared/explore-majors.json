@@ -1,0 +1,23 @@
+[
+  {
+    "id": "computer-science",
+    "name": {
+      "en": "Computer Science",
+      "zh-Hans": "计算机科学"
+    }
+  },
+  {
+    "id": "economics",
+    "name": {
+      "en": "Economics",
+      "zh-Hans": "经济学"
+    }
+  },
+  {
+    "id": "data-science",
+    "name": {
+      "en": "Data Science",
+      "zh-Hans": "数据科学"
+    }
+  }
+]

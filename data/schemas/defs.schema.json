@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencollege.local/schemas/defs.schema.json",
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "zh-Hans"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "zh-Hans": { "type": "string", "minLength": 1 }
+      }
+    },
+    "localizedTextSnake": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "zh_Hans"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "zh_Hans": { "type": "string", "minLength": 1 }
+      }
+    },
+    "isoDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "cycleYear": {
+      "type": "string",
+      "pattern": "^(Fall|Spring|Summer|Winter) 20[0-9]{2}$"
+    },
+    "citationUrl": {
+      "type": "string",
+      "pattern": "^https://([A-Za-z0-9-]+\\.)*(edu|gov|assist\\.org|mitadmissions\\.org|commonapp\\.org|ets\\.org)(/.*)?$"
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceName", "sourceUrl", "cycleYear", "lastVerified", "snippet"],
+      "properties": {
+        "sourceName": { "type": "string", "minLength": 1 },
+        "sourceUrl": { "$ref": "#/$defs/citationUrl" },
+        "cycleYear": { "$ref": "#/$defs/cycleYear" },
+        "lastVerified": { "$ref": "#/$defs/isoDate" },
+        "snippet": { "type": "string", "minLength": 8 }
+      }
+    },
+    "kbSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "url", "cycleYear", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "$ref": "#/$defs/citationUrl" },
+        "cycleYear": { "$ref": "#/$defs/cycleYear" },
+        "kind": { "enum": ["admissions", "cds", "ipeds", "assist"] }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["explore", "transferTracker", "applicationPlan"],
+      "properties": {
+        "explore": { "type": "boolean" },
+        "transferTracker": { "type": "boolean" },
+        "applicationPlan": { "type": "boolean" }
+      }
+    }
+  }
+}

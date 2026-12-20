@@ -1,0 +1,47 @@
+{
+  "exploreUniversities": [
+    "uc-berkeley",
+    "ucla",
+    "ucsd",
+    "uc-davis",
+    "stanford",
+    "mit",
+    "cmu",
+    "nyu",
+    "umich"
+  ],
+  "exploreColleges": ["de-anza", "smc", "dvc"],
+  "planSchools": [
+    "uc-berkeley",
+    "ucla",
+    "ucsd",
+    "uc-davis",
+    "uc-irvine",
+    "ucsb",
+    "ucsc",
+    "uc-riverside",
+    "uc-merced",
+    "stanford",
+    "mit",
+    "cmu",
+    "nyu",
+    "umich",
+    "sjsu",
+    "cal-poly-slo"
+  ],
+  "planColleges": ["de-anza", "foothill", "smc", "dvc", "pcc", "ivc"],
+  "transferColleges": ["de-anza", "foothill", "smc", "dvc", "pcc", "ivc"],
+  "transferCampuses": [
+    "uc-berkeley",
+    "ucla",
+    "ucsd",
+    "uc-davis",
+    "uc-irvine",
+    "ucsb",
+    "ucsc",
+    "uc-riverside",
+    "uc-merced",
+    "sjsu",
+    "cal-poly-slo"
+  ]
+}

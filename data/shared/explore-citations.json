@@ -1,0 +1,132 @@
+{
+  "cycleYear": "Fall 2028",
+  "lastVerified": "2026-12-15",
+  "citations": {
+    "UC_APPLY": {
+      "sourceName": "University of California Admissions",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "The University of California application for fall admission is submitted in October and November."
+    },
+    "UC_TRANSFER": {
+      "sourceName": "University of California Transfer Admissions",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "California community college students apply to the University of California during the fall filing period."
+    },
+    "CAL_GETC": {
+      "sourceName": "UC Cal-GETC",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+    },
+    "TAG": {
+      "sourceName": "UC Transfer Admission Guarantee",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "TAG is available at participating UC campuses. UC Berkeley, UCLA, and UC San Diego do not participate in TAG."
+    },
+    "ASSIST": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    },
+    "F1": {
+      "sourceName": "Study in the States",
+      "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+    },
+    "BERKELEY": {
+      "sourceName": "UC Berkeley Office of Undergraduate Admissions",
+      "sourceUrl": "https://admissions.berkeley.edu/apply-to-berkeley/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "First-year and transfer applicants apply to UC Berkeley through the University of California application."
+    },
+    "UCLA": {
+      "sourceName": "UCLA Undergraduate Admission",
+      "sourceUrl": "https://admission.ucla.edu/apply",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "UCLA first-year and transfer applicants apply through the University of California application."
+    },
+    "UCSD": {
+      "sourceName": "UC San Diego Admissions",
+      "sourceUrl": "https://admissions.ucsd.edu/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "UC San Diego first-year and transfer applicants apply through the University of California application."
+    },
+    "UCDAVIS": {
+      "sourceName": "UC Davis Undergraduate Admissions",
+      "sourceUrl": "https://www.ucdavis.edu/admissions",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "UC Davis participates in the Transfer Admission Guarantee for eligible California community college students."
+    },
+    "STANFORD": {
+      "sourceName": "Stanford Undergraduate Admission",
+      "sourceUrl": "https://admission.stanford.edu/apply/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Stanford first-year applicants may apply Restrictive Early Action or Regular Decision."
+    },
+    "MIT": {
+      "sourceName": "MIT Admissions",
+      "sourceUrl": "https://mitadmissions.org/apply/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "MIT first-year applicants may apply Early Action or Regular Action."
+    },
+    "CMU": {
+      "sourceName": "Carnegie Mellon Undergraduate Admission",
+      "sourceUrl": "https://www.cmu.edu/admission/admission",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Carnegie Mellon offers Early Decision and Regular Decision plans for first-year applicants."
+    },
+    "NYU": {
+      "sourceName": "NYU Undergraduate Admissions",
+      "sourceUrl": "https://www.nyu.edu/admissions/undergraduate-admissions.html",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "NYU offers Early Decision I, Early Decision II, and Regular Decision."
+    },
+    "UMICH": {
+      "sourceName": "University of Michigan Office of Undergraduate Admissions",
+      "sourceUrl": "https://admissions.umich.edu/apply",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Michigan first-year applicants may apply Early Action or Regular Decision."
+    },
+    "DEANZA": {
+      "sourceName": "De Anza College",
+      "sourceUrl": "https://www.deanza.edu/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "De Anza College publishes UC and CSU transfer planning resources for Foothill-De Anza students."
+    },
+    "SMC": {
+      "sourceName": "Santa Monica College",
+      "sourceUrl": "https://www.smc.edu/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Santa Monica College publishes transfer center guidance for UC and CSU applicants."
+    },
+    "DVC": {
+      "sourceName": "Diablo Valley College",
+      "sourceUrl": "https://www.dvc.edu/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Diablo Valley College publishes transfer counseling resources for UC and CSU pathways."
+    }
+  }
+}

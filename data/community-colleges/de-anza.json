@@ -1,0 +1,1543 @@
+{
+  "$schema": "../schemas/community-college.schema.json",
+  "id": "de-anza",
+  "slug": "de-anza",
+  "name": {
+    "en": "De Anza College",
+    "zh-Hans": "德安扎学院"
+  },
+  "city": "Cupertino",
+  "state": "CA",
+  "unitSystem": "quarter",
+  "calendarSystem": "quarter",
+  "officialUrl": "https://www.deanza.edu/",
+  "assistUrl": "https://assist.org/",
+  "surfaces": {
+    "explore": true,
+    "transferTracker": true,
+    "applicationPlan": true
+  },
+  "kbSources": [
+    {
+      "id": "deanza",
+      "name": "De Anza College",
+      "url": "https://www.deanza.edu/",
+      "cycleYear": "Fall 2028",
+      "kind": "admissions"
+    }
+  ],
+  "explore": {
+    "id": "de-anza",
+    "slug": "de-anza",
+    "name": {
+      "en": "De Anza College",
+      "zh-Hans": "德安扎学院"
+    },
+    "kind": "community_college",
+    "city": "Cupertino",
+    "state": "CA",
+    "tracks": [
+      "cc_transfer"
+    ],
+    "tagParticipates": false,
+    "overview": {
+      "en": "De Anza College is a California community college with UC transfer pathways documented on ASSIST.",
+      "zh-Hans": "德安扎学院 是加州社区大学，UC 转学路径可在 ASSIST 查阅。"
+    },
+    "internationalTuitionUsd": null,
+    "aidNote": {
+      "en": "International students pay nonresident community college tuition. Confirm current per-unit rates with the college.",
+      "zh-Hans": "国际学生缴纳社区大学非居民学费。请向学校确认当季每学分费用。"
+    },
+    "deadlines": [
+      {
+        "plan": "UC",
+        "date": "2027-11-30",
+        "citation": {
+          "sourceName": "University of California Transfer Admissions",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "California community college students apply to the University of California during the fall filing period."
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "calgetc",
+        "title": {
+          "en": "Cal-GETC",
+          "zh-Hans": "Cal-GETC"
+        },
+        "detail": {
+          "en": "Complete Cal-GETC before transfer unless a campus catalog states a different rule.",
+          "zh-Hans": "转学前完成 Cal-GETC，除非目标学校目录另有规定。"
+        },
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "id": "units",
+        "title": {
+          "en": "Transferable units",
+          "zh-Hans": "可转学分"
+        },
+        "detail": {
+          "en": "UC transfer admission requires at least 60 semester units of UC-transferable credit.",
+          "zh-Hans": "UC 转学录取要求至少 60 个 UC 可转学期学分。"
+        },
+        "citation": {
+          "sourceName": "University of California Transfer Admissions",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "California community college students apply to the University of California during the fall filing period."
+        }
+      }
+    ],
+    "visaChecklist": [
+      {
+        "id": "i20",
+        "title": {
+          "en": "Receive Form I-20",
+          "zh-Hans": "领取 I-20 表"
+        },
+        "detail": {
+          "en": "The school issues Form I-20 after you accept admission and show funding.",
+          "zh-Hans": "The school issues Form I-20 after you accept admission and show funding."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "sevis",
+        "title": {
+          "en": "Pay the SEVIS I-901 fee",
+          "zh-Hans": "缴纳 SEVIS I-901 费用"
+        },
+        "detail": {
+          "en": "Pay the I-901 SEVIS fee before the visa interview.",
+          "zh-Hans": "Pay the I-901 SEVIS fee before the visa interview."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "ds160",
+        "title": {
+          "en": "Complete DS-160",
+          "zh-Hans": "填写 DS-160"
+        },
+        "detail": {
+          "en": "Submit the DS-160 nonimmigrant visa application.",
+          "zh-Hans": "Submit the DS-160 nonimmigrant visa application."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "interview",
+        "title": {
+          "en": "Attend the visa interview",
+          "zh-Hans": "参加签证面谈"
+        },
+        "detail": {
+          "en": "Bring the I-20, passport, SEVIS receipt, and financial documents.",
+          "zh-Hans": "Bring the I-20, passport, SEVIS receipt, and financial documents."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "travel",
+        "title": {
+          "en": "Enter the United States",
+          "zh-Hans": "入境美国"
+        },
+        "detail": {
+          "en": "F-1 students may enter up to 30 days before the program start date on the I-20.",
+          "zh-Hans": "F-1 students may enter up to 30 days before the program start date on the I-20."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      }
+    ],
+    "pathways": [],
+    "citations": [
+      {
+        "sourceName": "De Anza College",
+        "sourceUrl": "https://www.deanza.edu/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "De Anza College publishes UC and CSU transfer planning resources for Foothill-De Anza students."
+      },
+      {
+        "sourceName": "ASSIST.org",
+        "sourceUrl": "https://assist.org/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+      },
+      {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+      },
+      {
+        "sourceName": "UC Transfer Admission Guarantee",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "TAG is available at participating UC campuses. UC Berkeley, UCLA, and UC San Diego do not participate in TAG."
+      }
+    ]
+  },
+  "applicationPlan": {
+    "id": "de-anza",
+    "name": {
+      "en": "De Anza College",
+      "zh_Hans": "德安扎学院"
+    },
+    "citation": {
+      "sourceName": "De Anza College",
+      "sourceUrl": "https://www.deanza.edu/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "De Anza College publishes UC and CSU transfer planning resources."
+    }
+  },
+  "transferTracker": {
+    "id": "de-anza",
+    "name": {
+      "en": "De Anza College",
+      "zh_Hans": "德安扎学院"
+    },
+    "city": "Cupertino",
+    "unit_system": "quarter",
+    "citation": {
+      "sourceName": "De Anza College",
+      "sourceUrl": "https://www.deanza.edu/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "De Anza College uses the quarter unit system. UC transfer requires 90 quarter units of UC-transferable credit."
+    }
+  },
+  "articulation": {
+    "computer-science": [
+      {
+        "id": "cs-prog-1",
+        "title": {
+          "en": "Programming I",
+          "zh_Hans": "程序设计 I"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "CIS 22A",
+            "title": {
+              "en": "Beginning Programming Methodologies in C++",
+              "zh_Hans": "C++ 程序设计入门"
+            },
+            "units": 4.5
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "cs-prog-2",
+        "title": {
+          "en": "Programming II",
+          "zh_Hans": "程序设计 II"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "CIS 22B",
+            "title": {
+              "en": "Intermediate Programming Methodologies in C++",
+              "zh_Hans": "C++ 中级程序设计"
+            },
+            "units": 4.5
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "cs-ds",
+        "title": {
+          "en": "Data structures",
+          "zh_Hans": "数据结构"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "CIS 22C",
+            "title": {
+              "en": "Data Abstraction and Structures",
+              "zh_Hans": "数据结构"
+            },
+            "units": 4.5
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-1",
+        "title": {
+          "en": "Calculus I",
+          "zh_Hans": "微积分 I"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1A",
+            "title": {
+              "en": "Calculus I",
+              "zh_Hans": "微积分 I"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-2",
+        "title": {
+          "en": "Calculus II",
+          "zh_Hans": "微积分 II"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1B",
+            "title": {
+              "en": "Calculus II",
+              "zh_Hans": "微积分 II"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-3",
+        "title": {
+          "en": "Multivariable calculus",
+          "zh_Hans": "多元微积分"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1C",
+            "title": {
+              "en": "Calculus III",
+              "zh_Hans": "微积分 III"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-4",
+        "title": {
+          "en": "Further calculus",
+          "zh_Hans": "后续微积分"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "MATH 1D",
+            "title": {
+              "en": "Calculus IV",
+              "zh_Hans": "微积分 IV"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "de",
+        "title": {
+          "en": "Differential equations",
+          "zh_Hans": "微分方程"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "MATH 2A",
+            "title": {
+              "en": "Differential Equations",
+              "zh_Hans": "微分方程"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "linear",
+        "title": {
+          "en": "Linear algebra",
+          "zh_Hans": "线性代数"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 2B",
+            "title": {
+              "en": "Linear Algebra",
+              "zh_Hans": "线性代数"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "discrete",
+        "title": {
+          "en": "Discrete mathematics",
+          "zh_Hans": "离散数学"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 22",
+            "title": {
+              "en": "Discrete Mathematics",
+              "zh_Hans": "离散数学"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-1",
+        "title": {
+          "en": "Physics I with lab",
+          "zh_Hans": "物理 I（含实验）"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "PHYS 4A",
+            "title": {
+              "en": "Physics for Scientists and Engineers I",
+              "zh_Hans": "理工物理 I"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-2",
+        "title": {
+          "en": "Physics II with lab",
+          "zh_Hans": "物理 II（含实验）"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "PHYS 4B",
+            "title": {
+              "en": "Physics for Scientists and Engineers II",
+              "zh_Hans": "理工物理 II"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-3",
+        "title": {
+          "en": "Physics III with lab",
+          "zh_Hans": "物理 III（含实验）"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "PHYS 4C",
+            "title": {
+              "en": "Physics for Scientists and Engineers III",
+              "zh_Hans": "理工物理 III"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      }
+    ],
+    "data-science": [
+      {
+        "id": "calc-1",
+        "title": {
+          "en": "Calculus I",
+          "zh_Hans": "微积分 I"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1A",
+            "title": {
+              "en": "Calculus I",
+              "zh_Hans": "微积分 I"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-2",
+        "title": {
+          "en": "Calculus II",
+          "zh_Hans": "微积分 II"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1B",
+            "title": {
+              "en": "Calculus II",
+              "zh_Hans": "微积分 II"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-3",
+        "title": {
+          "en": "Multivariable calculus",
+          "zh_Hans": "多元微积分"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1C",
+            "title": {
+              "en": "Calculus III",
+              "zh_Hans": "微积分 III"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "linear",
+        "title": {
+          "en": "Linear algebra",
+          "zh_Hans": "线性代数"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 2B",
+            "title": {
+              "en": "Linear Algebra",
+              "zh_Hans": "线性代数"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "cs-prog-1",
+        "title": {
+          "en": "Programming I",
+          "zh_Hans": "程序设计 I"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "CIS 22A",
+            "title": {
+              "en": "Beginning Programming Methodologies in C++",
+              "zh_Hans": "C++ 程序设计入门"
+            },
+            "units": 4.5
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "stats",
+        "title": {
+          "en": "Statistics",
+          "zh_Hans": "统计学"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "STAT C1000",
+            "title": {
+              "en": "Introduction to Statistics",
+              "zh_Hans": "统计学导论"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "discrete",
+        "title": {
+          "en": "Discrete mathematics",
+          "zh_Hans": "离散数学"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "MATH 22",
+            "title": {
+              "en": "Discrete Mathematics",
+              "zh_Hans": "离散数学"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      }
+    ],
+    "economics": [
+      {
+        "id": "econ-micro",
+        "title": {
+          "en": "Microeconomics",
+          "zh_Hans": "微观经济学"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "ECON 2",
+            "title": {
+              "en": "Principles of Microeconomics",
+              "zh_Hans": "微观经济学原理"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "econ-macro",
+        "title": {
+          "en": "Macroeconomics",
+          "zh_Hans": "宏观经济学"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "ECON 1",
+            "title": {
+              "en": "Principles of Macroeconomics",
+              "zh_Hans": "宏观经济学原理"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-1",
+        "title": {
+          "en": "Calculus",
+          "zh_Hans": "微积分"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1A",
+            "title": {
+              "en": "Calculus I",
+              "zh_Hans": "微积分 I"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-2",
+        "title": {
+          "en": "Further calculus",
+          "zh_Hans": "后续微积分"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "MATH 1B",
+            "title": {
+              "en": "Calculus II",
+              "zh_Hans": "微积分 II"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "stats",
+        "title": {
+          "en": "Statistics",
+          "zh_Hans": "统计学"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "STAT C1000",
+            "title": {
+              "en": "Introduction to Statistics",
+              "zh_Hans": "统计学导论"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "acct",
+        "title": {
+          "en": "Financial accounting",
+          "zh_Hans": "财务会计"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "ACCT 1A",
+            "title": {
+              "en": "Financial Accounting I",
+              "zh_Hans": "财务会计 I"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      }
+    ],
+    "electrical-engineering": [
+      {
+        "id": "calc-1",
+        "title": {
+          "en": "Calculus I",
+          "zh_Hans": "微积分 I"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1A",
+            "title": {
+              "en": "Calculus I",
+              "zh_Hans": "微积分 I"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-2",
+        "title": {
+          "en": "Calculus II",
+          "zh_Hans": "微积分 II"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1B",
+            "title": {
+              "en": "Calculus II",
+              "zh_Hans": "微积分 II"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-3",
+        "title": {
+          "en": "Multivariable calculus",
+          "zh_Hans": "多元微积分"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1C",
+            "title": {
+              "en": "Calculus III",
+              "zh_Hans": "微积分 III"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-4",
+        "title": {
+          "en": "Further calculus",
+          "zh_Hans": "后续微积分"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1D",
+            "title": {
+              "en": "Calculus IV",
+              "zh_Hans": "微积分 IV"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "de",
+        "title": {
+          "en": "Differential equations",
+          "zh_Hans": "微分方程"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 2A",
+            "title": {
+              "en": "Differential Equations",
+              "zh_Hans": "微分方程"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "linear",
+        "title": {
+          "en": "Linear algebra",
+          "zh_Hans": "线性代数"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 2B",
+            "title": {
+              "en": "Linear Algebra",
+              "zh_Hans": "线性代数"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-1",
+        "title": {
+          "en": "Physics I with lab",
+          "zh_Hans": "物理 I（含实验）"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "PHYS 4A",
+            "title": {
+              "en": "Physics for Scientists and Engineers I",
+              "zh_Hans": "理工物理 I"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-2",
+        "title": {
+          "en": "Physics II with lab",
+          "zh_Hans": "物理 II（含实验）"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "PHYS 4B",
+            "title": {
+              "en": "Physics for Scientists and Engineers II",
+              "zh_Hans": "理工物理 II"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-3",
+        "title": {
+          "en": "Physics III with lab",
+          "zh_Hans": "物理 III（含实验）"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "PHYS 4C",
+            "title": {
+              "en": "Physics for Scientists and Engineers III",
+              "zh_Hans": "理工物理 III"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "chem-1",
+        "title": {
+          "en": "General chemistry",
+          "zh_Hans": "普通化学"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "CHEM 1A",
+            "title": {
+              "en": "General Chemistry I",
+              "zh_Hans": "普通化学 I"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "prog",
+        "title": {
+          "en": "Programming for engineers",
+          "zh_Hans": "工程程序设计"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "CIS 22A",
+            "title": {
+              "en": "Beginning Programming Methodologies in C++",
+              "zh_Hans": "C++ 程序设计入门"
+            },
+            "units": 4.5
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "circuits",
+        "title": {
+          "en": "Electric circuits",
+          "zh_Hans": "电路"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "ENGR 37",
+            "title": {
+              "en": "Circuit Analysis",
+              "zh_Hans": "电路分析"
+            },
+            "units": 4.5
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      }
+    ],
+    "mechanical-engineering": [
+      {
+        "id": "calc-1",
+        "title": {
+          "en": "Calculus I",
+          "zh_Hans": "微积分 I"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1A",
+            "title": {
+              "en": "Calculus I",
+              "zh_Hans": "微积分 I"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-2",
+        "title": {
+          "en": "Calculus II",
+          "zh_Hans": "微积分 II"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1B",
+            "title": {
+              "en": "Calculus II",
+              "zh_Hans": "微积分 II"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-3",
+        "title": {
+          "en": "Multivariable calculus",
+          "zh_Hans": "多元微积分"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1C",
+            "title": {
+              "en": "Calculus III",
+              "zh_Hans": "微积分 III"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "calc-4",
+        "title": {
+          "en": "Further calculus",
+          "zh_Hans": "后续微积分"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 1D",
+            "title": {
+              "en": "Calculus IV",
+              "zh_Hans": "微积分 IV"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "de",
+        "title": {
+          "en": "Differential equations",
+          "zh_Hans": "微分方程"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 2A",
+            "title": {
+              "en": "Differential Equations",
+              "zh_Hans": "微分方程"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "linear",
+        "title": {
+          "en": "Linear algebra",
+          "zh_Hans": "线性代数"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "MATH 2B",
+            "title": {
+              "en": "Linear Algebra",
+              "zh_Hans": "线性代数"
+            },
+            "units": 5.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-1",
+        "title": {
+          "en": "Physics I with lab",
+          "zh_Hans": "物理 I（含实验）"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "PHYS 4A",
+            "title": {
+              "en": "Physics for Scientists and Engineers I",
+              "zh_Hans": "理工物理 I"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-2",
+        "title": {
+          "en": "Physics II with lab",
+          "zh_Hans": "物理 II（含实验）"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "PHYS 4B",
+            "title": {
+              "en": "Physics for Scientists and Engineers II",
+              "zh_Hans": "理工物理 II"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "phys-3",
+        "title": {
+          "en": "Physics III with lab",
+          "zh_Hans": "物理 III（含实验）"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "PHYS 4C",
+            "title": {
+              "en": "Physics for Scientists and Engineers III",
+              "zh_Hans": "理工物理 III"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "chem-1",
+        "title": {
+          "en": "General chemistry",
+          "zh_Hans": "普通化学"
+        },
+        "priority": "required",
+        "courses": [
+          {
+            "code": "CHEM 1A",
+            "title": {
+              "en": "General Chemistry I",
+              "zh_Hans": "普通化学 I"
+            },
+            "units": 6.0
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "id": "statics",
+        "title": {
+          "en": "Statics",
+          "zh_Hans": "静力学"
+        },
+        "priority": "strongly_recommended",
+        "courses": [
+          {
+            "code": "ENGR 36",
+            "title": {
+              "en": "Engineering Mechanics: Statics",
+              "zh_Hans": "工程力学：静力学"
+            },
+            "units": 4.5
+          }
+        ],
+        "target_school_ids": [],
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      }
+    ]
+  }
+}

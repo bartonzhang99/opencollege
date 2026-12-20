@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+venv
+node_modules
+**/__pycache__
+**/.pytest_cache
+**/.next
+**/node_modules
+apps/web
+apps/mobile
+packages
+*.md
+.env
+.env.*

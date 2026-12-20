@@ -128,8 +128,23 @@ pnpm typecheck
 pnpm --filter @opencollege/web build
 ```
 
+## School data
+
+University and California community college facts live in [`data/`](./data/README.md):
+
+- `data/universities/<slug>.json`
+- `data/community-colleges/<slug>.json`
+- `data/schemas/` for JSON Schema validation
+
+```bash
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline validate
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) to add a school, fix an articulation, or add a language.
+
 ## Knowledge pipeline
 
 ```bash
 PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline --fixtures services/kb-pipeline/fixtures --store /tmp/kb-store.json --source stanford
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline sync --school stanford --dry-run --fixtures services/kb-pipeline/fixtures --store /tmp/kb-store.json
 ```

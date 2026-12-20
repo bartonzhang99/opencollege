@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencollege.local/schemas/community-college.schema.json",
+  "title": "OpenCollege California community college manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "slug",
+    "name",
+    "city",
+    "state",
+    "unitSystem",
+    "calendarSystem",
+    "officialUrl",
+    "assistUrl",
+    "surfaces",
+    "kbSources",
+    "explore",
+    "applicationPlan",
+    "transferTracker",
+    "articulation"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "defs.schema.json#/$defs/slug" },
+    "slug": { "$ref": "defs.schema.json#/$defs/slug" },
+    "name": { "$ref": "defs.schema.json#/$defs/localizedText" },
+    "city": { "type": "string", "minLength": 1 },
+    "state": { "const": "CA" },
+    "unitSystem": { "enum": ["semester", "quarter"] },
+    "calendarSystem": { "enum": ["semester", "quarter"] },
+    "officialUrl": { "$ref": "defs.schema.json#/$defs/citationUrl" },
+    "assistUrl": { "const": "https://assist.org/" },
+    "surfaces": { "$ref": "defs.schema.json#/$defs/surfaces" },
+    "kbSources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "defs.schema.json#/$defs/kbSource" }
+    },
+    "explore": { "type": ["object", "null"] },
+    "applicationPlan": { "type": ["object", "null"] },
+    "transferTracker": { "type": ["object", "null"] },
+    "articulation": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "title", "priority", "courses", "target_school_ids", "citation"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "title": { "$ref": "defs.schema.json#/$defs/localizedTextSnake" },
+            "priority": { "enum": ["required", "strongly_recommended"] },
+            "courses": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["code", "title", "units"],
+                "properties": {
+                  "code": { "type": "string", "minLength": 1 },
+                  "title": { "$ref": "defs.schema.json#/$defs/localizedTextSnake" },
+                  "units": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "target_school_ids": {
+              "type": "array",
+              "items": { "$ref": "defs.schema.json#/$defs/slug" }
+            },
+            "citation": { "$ref": "defs.schema.json#/$defs/citation" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+name: Add a university or college
+description: Propose a new university or California community college manifest.
+title: "Add school: "
+labels: ["data"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: School type
+      options:
+        - University
+        - California community college
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Proposed slug
+      description: Lowercase filename stem, for example uc-berkeley or de-anza.
+      placeholder: example-university
+    validations:
+      required: true
+  - type: input
+    id: official-url
+    attributes:
+      label: Official admissions or college URL
+      description: Prefer an https .edu page. Community college articulations must also cite https://assist.org/.
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Facts to add
+      description: Names, deadlines, TAG participation, unit system, and any articulation notes.
+    validations:
+      required: true
+  - type: checkboxes
+    id: citations
+    attributes:
+      label: Citation checklist
+      options:
+        - label: I will cite an official source URL for every new fact.
+          required: true

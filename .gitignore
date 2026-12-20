@@ -22,6 +22,7 @@ htmlcov/
 *.sqlite
 *.sqlite3
 data/*.db
+data/kb-store.json
 
 .env
 .env.local

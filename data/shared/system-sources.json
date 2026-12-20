@@ -1,0 +1,44 @@
+[
+  {
+    "id": "uc-apply",
+    "name": "UC freshman application",
+    "url": "https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/",
+    "cycleYear": "Fall 2028",
+    "kind": "admissions"
+  },
+  {
+    "id": "uc-transfer",
+    "name": "UC transfer requirements",
+    "url": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/",
+    "cycleYear": "Fall 2028",
+    "kind": "admissions"
+  },
+  {
+    "id": "cal-getc",
+    "name": "Cal-GETC",
+    "url": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+    "cycleYear": "Fall 2028",
+    "kind": "admissions"
+  },
+  {
+    "id": "tag",
+    "name": "UC TAG",
+    "url": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+    "cycleYear": "Fall 2028",
+    "kind": "admissions"
+  },
+  {
+    "id": "assist",
+    "name": "ASSIST.org",
+    "url": "https://assist.org/",
+    "cycleYear": "Fall 2028",
+    "kind": "assist"
+  },
+  {
+    "id": "ipeds",
+    "name": "IPEDS College Navigator",
+    "url": "https://nces.ed.gov/collegenavigator/",
+    "cycleYear": "Fall 2028",
+    "kind": "ipeds"
+  }
+]

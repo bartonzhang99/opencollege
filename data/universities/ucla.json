@@ -1,0 +1,275 @@
+{
+  "$schema": "../schemas/university.schema.json",
+  "id": "ucla",
+  "slug": "ucla",
+  "name": {
+    "en": "University of California, Los Angeles",
+    "zh-Hans": "加州大学洛杉矶分校"
+  },
+  "city": "Los Angeles",
+  "state": "CA",
+  "system": "uc",
+  "officialUrl": "https://admission.ucla.edu/apply",
+  "tagParticipates": false,
+  "deadlines": [
+    {
+      "plan": "UC",
+      "date": "2027-11-30",
+      "citation": {
+        "sourceName": "UCLA Undergraduate Admission",
+        "sourceUrl": "https://admission.ucla.edu/apply",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "UCLA first-year and transfer applicants apply through the University of California application."
+      }
+    }
+  ],
+  "surfaces": {
+    "explore": true,
+    "transferTracker": true,
+    "applicationPlan": true
+  },
+  "kbSources": [
+    {
+      "id": "ucla",
+      "name": "UCLA admission",
+      "url": "https://admission.ucla.edu/apply",
+      "cycleYear": "Fall 2028",
+      "kind": "admissions"
+    }
+  ],
+  "explore": {
+    "id": "ucla",
+    "slug": "ucla",
+    "name": {
+      "en": "University of California, Los Angeles",
+      "zh-Hans": "加州大学洛杉矶分校"
+    },
+    "kind": "university",
+    "city": "Los Angeles",
+    "state": "CA",
+    "tracks": [
+      "undergrad",
+      "cc_transfer"
+    ],
+    "tagParticipates": false,
+    "overview": {
+      "en": "Public research university in Los Angeles. First-year and transfer admission use the UC application.",
+      "zh-Hans": "位于洛杉矶的公立研究型大学。本科与转学均使用 UC 申请。"
+    },
+    "internationalTuitionUsd": 49826.0,
+    "aidNote": {
+      "en": "International students should budget for nonresident tuition. Campus scholarships are limited.",
+      "zh-Hans": "国际学生需按非本州学费做预算，校内奖学金有限。"
+    },
+    "deadlines": [
+      {
+        "plan": "UC",
+        "date": "2027-11-30",
+        "citation": {
+          "sourceName": "UCLA Undergraduate Admission",
+          "sourceUrl": "https://admission.ucla.edu/apply",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "UCLA first-year and transfer applicants apply through the University of California application."
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "piq",
+        "title": {
+          "en": "Personal insight questions",
+          "zh-Hans": "个人洞察问题"
+        },
+        "detail": {
+          "en": "The UC application includes four personal insight questions of 350 words each.",
+          "zh-Hans": "UC 申请包含四篇个人洞察问题，每篇 350 词。"
+        },
+        "citation": {
+          "sourceName": "University of California Admissions",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "The University of California application for fall admission is submitted in October and November."
+        }
+      }
+    ],
+    "visaChecklist": [
+      {
+        "id": "i20",
+        "title": {
+          "en": "Receive Form I-20",
+          "zh-Hans": "领取 I-20 表"
+        },
+        "detail": {
+          "en": "The school issues Form I-20 after you accept admission and show funding.",
+          "zh-Hans": "The school issues Form I-20 after you accept admission and show funding."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "sevis",
+        "title": {
+          "en": "Pay the SEVIS I-901 fee",
+          "zh-Hans": "缴纳 SEVIS I-901 费用"
+        },
+        "detail": {
+          "en": "Pay the I-901 SEVIS fee before the visa interview.",
+          "zh-Hans": "Pay the I-901 SEVIS fee before the visa interview."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "ds160",
+        "title": {
+          "en": "Complete DS-160",
+          "zh-Hans": "填写 DS-160"
+        },
+        "detail": {
+          "en": "Submit the DS-160 nonimmigrant visa application.",
+          "zh-Hans": "Submit the DS-160 nonimmigrant visa application."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "interview",
+        "title": {
+          "en": "Attend the visa interview",
+          "zh-Hans": "参加签证面谈"
+        },
+        "detail": {
+          "en": "Bring the I-20, passport, SEVIS receipt, and financial documents.",
+          "zh-Hans": "Bring the I-20, passport, SEVIS receipt, and financial documents."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      },
+      {
+        "id": "travel",
+        "title": {
+          "en": "Enter the United States",
+          "zh-Hans": "入境美国"
+        },
+        "detail": {
+          "en": "F-1 students may enter up to 30 days before the program start date on the I-20.",
+          "zh-Hans": "F-1 students may enter up to 30 days before the program start date on the I-20."
+        },
+        "citation": {
+          "sourceName": "Study in the States",
+          "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+        }
+      }
+    ],
+    "pathways": [],
+    "citations": [
+      {
+        "sourceName": "UCLA Undergraduate Admission",
+        "sourceUrl": "https://admission.ucla.edu/apply",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "UCLA first-year and transfer applicants apply through the University of California application."
+      },
+      {
+        "sourceName": "University of California Admissions",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "The University of California application for fall admission is submitted in October and November."
+      },
+      {
+        "sourceName": "Study in the States",
+        "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+      }
+    ]
+  },
+  "applicationPlan": {
+    "id": "ucla",
+    "name": {
+      "en": "UCLA",
+      "zh_Hans": "加州大学洛杉矶分校"
+    },
+    "kind": "uc",
+    "tag_participates": false,
+    "pathways": [
+      "direct_undergrad",
+      "ca_cc_transfer"
+    ],
+    "citation": {
+      "sourceName": "UCLA Undergraduate Admission",
+      "sourceUrl": "https://admission.ucla.edu/apply",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "UCLA first-year and transfer applicants apply through the University of California application."
+    },
+    "early_plan": null,
+    "early_month": null,
+    "early_day": null,
+    "regular_month": 11,
+    "regular_day": 30,
+    "uses_common_app": false,
+    "uses_uc_app": true
+  },
+  "transferTracker": {
+    "campus": {
+      "id": "ucla",
+      "name": {
+        "en": "UCLA",
+        "zh_Hans": "加州大学洛杉矶分校"
+      },
+      "kind": "uc",
+      "tag_participates": false,
+      "citation": {
+        "sourceName": "UCLA Undergraduate Admission",
+        "sourceUrl": "https://admission.ucla.edu/apply",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "UCLA does not participate in TAG. Transfer applicants apply in the regular UC filing period."
+      }
+    },
+    "tagRule": {
+      "campus_id": "ucla",
+      "participates": false,
+      "default_gpa_floor": null,
+      "major_gpa_floors": {},
+      "excluded_majors": [],
+      "exclusion_notes": {},
+      "citation": {
+        "sourceName": "UC Transfer Admission Guarantee",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "TAG is available at six UC campuses. UC Berkeley, UCLA, and UC San Diego do not participate in TAG."
+      }
+    }
+  }
+}

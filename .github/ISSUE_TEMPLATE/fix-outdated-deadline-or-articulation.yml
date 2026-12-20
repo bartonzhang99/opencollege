@@ -1,0 +1,42 @@
+name: Fix outdated deadline or articulation
+description: Report a stale deadline, TAG rule, or CA CC articulation.
+title: "Fix data: "
+labels: ["data"]
+body:
+  - type: input
+    id: slug
+    attributes:
+      label: School slug
+      placeholder: uc-davis
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is outdated?
+      options:
+        - Application deadline
+        - TAG rule
+        - Articulation / major preparation
+        - Other school metadata
+    validations:
+      required: true
+  - type: input
+    id: citation
+    attributes:
+      label: Official citation URL
+      description: Link the current .edu, .gov, or assist.org page.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What OpenCollege currently shows
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the official page currently says
+    validations:
+      required: true
