@@ -127,6 +127,7 @@ def _ensure_user_google_auth_schema(sync_connection: Connection) -> None:
 
 async def init_db() -> None:
     from src.models import orm as _orm  # noqa: F401
+    from src.modules.application_plan import models as _application_plan_models  # noqa: F401
     from src.modules.auth import models as _auth_models  # noqa: F401
     from src.modules.transfer_tracker import models as _transfer_models  # noqa: F401
 

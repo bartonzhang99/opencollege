@@ -300,6 +300,149 @@ export const saveTransferProgressRequestSchema = z.object({
   cal_getc_statuses: z.record(transferCourseStatusValueSchema),
 });
 
+export const applicationPlanPathwaySchema = z.enum(["direct_undergrad", "ca_cc_transfer"]);
+export const applicationPlanTaskStatusSchema = z.enum(["todo", "in_progress", "done"]);
+export const applicationPlanSchoolKindSchema = z.enum(["uc", "csu", "private"]);
+export const applicationPlanTimelineKeySchema = z.enum([
+  "summer",
+  "september",
+  "october",
+  "november",
+  "december",
+  "january",
+  "spring",
+  "visa",
+]);
+
+export const applicationPlanTaskSchema = z.object({
+  id: z.string().min(1),
+  school_id: z.string().nullable(),
+  template_key: z.string().nullable(),
+  title: localizedTextSchema,
+  description: localizedTextSchema,
+  status: applicationPlanTaskStatusSchema,
+  due_date: z.string().nullable(),
+  notes: z.string(),
+  citation: sourceCitationSchema.nullable(),
+  sort_order: z.number().int(),
+  is_custom: z.boolean(),
+  estimated_hours: z.number().nullable(),
+});
+
+export const applicationPlanMajorOptionSchema = z.object({
+  slug: z.string().min(1),
+  name: localizedTextSchema,
+});
+
+export const applicationPlanSchoolOptionSchema = z.object({
+  id: z.string().min(1),
+  name: localizedTextSchema,
+  kind: applicationPlanSchoolKindSchema,
+  tag_participates: z.boolean(),
+  pathways: z.array(applicationPlanPathwaySchema),
+  citation: sourceCitationSchema,
+});
+
+export const applicationPlanCollegeOptionSchema = z.object({
+  id: z.string().min(1),
+  name: localizedTextSchema,
+  citation: sourceCitationSchema,
+});
+
+export const applicationPlanOptionsSchema = z.object({
+  pathways: z.array(applicationPlanPathwaySchema),
+  entry_terms: z.array(z.string().min(1)),
+  majors: z.array(applicationPlanMajorOptionSchema),
+  schools: z.array(applicationPlanSchoolOptionSchema),
+  community_colleges: z.array(applicationPlanCollegeOptionSchema),
+});
+
+export const applicationPlanSchoolSummarySchema = z.object({
+  id: z.string().min(1),
+  name: localizedTextSchema,
+  kind: applicationPlanSchoolKindSchema,
+  tag_participates: z.boolean(),
+  application_deadline: z.string().nullable(),
+  readiness_pct: z.number(),
+  completed_count: z.number().int(),
+  total_count: z.number().int(),
+  pathway_badge: localizedTextSchema,
+  citation: sourceCitationSchema,
+  tasks: z.array(applicationPlanTaskSchema),
+});
+
+export const applicationPlanTimelineGroupSchema = z.object({
+  key: applicationPlanTimelineKeySchema,
+  label: localizedTextSchema,
+  completed_count: z.number().int(),
+  total_count: z.number().int(),
+  tasks: z.array(applicationPlanTaskSchema),
+});
+
+export const applicationPlanTransferLinkSchema = z.object({
+  present: z.boolean(),
+  href: z.string().min(1),
+  cc_id: z.string().nullable().optional(),
+  major_slug: z.string().nullable().optional(),
+  transferable_units_completed: z.number().nullable().optional(),
+  transferable_units_target: z.number().nullable().optional(),
+  major_prep_completed: z.number().int().nullable().optional(),
+  major_prep_total: z.number().int().nullable().optional(),
+  cal_getc_completed: z.number().int().nullable().optional(),
+  cal_getc_total: z.number().int().nullable().optional(),
+});
+
+export const applicationPlanSummarySchema = z.object({
+  overall_readiness_pct: z.number(),
+  completed_count: z.number().int(),
+  total_count: z.number().int(),
+  next_up: z.array(applicationPlanTaskSchema),
+  timeline_groups: z.array(applicationPlanTimelineGroupSchema),
+  schools: z.array(applicationPlanSchoolSummarySchema),
+  transfer_tracker: applicationPlanTransferLinkSchema.nullable(),
+});
+
+export const applicationPlanSchema = z.object({
+  has_plan: z.boolean(),
+  profile_id: z.string().nullable(),
+  pathway: applicationPlanPathwaySchema.nullable(),
+  entry_term: z.string().nullable(),
+  major_slug: z.string().nullable(),
+  target_school_ids: z.array(z.string()),
+  cc_id: z.string().nullable(),
+  tasks: z.array(applicationPlanTaskSchema),
+  summary: applicationPlanSummarySchema.nullable(),
+  options: applicationPlanOptionsSchema,
+  citations: z.array(sourceCitationSchema),
+});
+
+export const setupApplicationPlanRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  pathway: applicationPlanPathwaySchema,
+  entry_term: z.string().min(1),
+  major_slug: z.string().min(1),
+  target_school_ids: z.array(z.string().min(1)).min(1).max(5),
+  cc_id: z.string().min(1).optional(),
+});
+
+export const updateApplicationPlanTaskRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  status: applicationPlanTaskStatusSchema.optional(),
+  title: z.string().min(1).optional(),
+  due_date: z.string().min(1).optional(),
+  notes: z.string().optional(),
+  estimated_hours: z.number().min(0).max(200).optional(),
+});
+
+export const createApplicationPlanTaskRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  title: z.string().min(1),
+  school_id: z.string().min(1).optional(),
+  due_date: z.string().min(1).optional(),
+  notes: z.string().optional(),
+  estimated_hours: z.number().min(0).max(200).optional(),
+});
+
 export const googleLoginRequestSchema = z.object({
   id_token: z.string().min(1),
   claim_profile_id: z.string().min(1).max(36).optional(),
@@ -331,6 +474,14 @@ export type TransferTagStatus = z.infer<typeof transferTagStatusSchema>;
 export type MajorPrepItemDto = z.infer<typeof majorPrepItemSchema>;
 export type CalGetcAreaProgressDto = z.infer<typeof calGetcAreaProgressSchema>;
 export type TagEvaluationDto = z.infer<typeof tagEvaluationSchema>;
+export type ApplicationPlanDto = z.infer<typeof applicationPlanSchema>;
+export type ApplicationPlanTaskDto = z.infer<typeof applicationPlanTaskSchema>;
+export type ApplicationPlanTaskStatus = z.infer<typeof applicationPlanTaskStatusSchema>;
+export type ApplicationPlanPathway = z.infer<typeof applicationPlanPathwaySchema>;
+export type ApplicationPlanSchoolSummaryDto = z.infer<typeof applicationPlanSchoolSummarySchema>;
+export type SetupApplicationPlanRequestDto = z.infer<typeof setupApplicationPlanRequestSchema>;
+export type UpdateApplicationPlanTaskRequestDto = z.infer<typeof updateApplicationPlanTaskRequestSchema>;
+export type CreateApplicationPlanTaskRequestDto = z.infer<typeof createApplicationPlanTaskRequestSchema>;
 export type GoogleLoginRequestDto = z.infer<typeof googleLoginRequestSchema>;
 export type AuthSessionDto = z.infer<typeof authSessionSchema>;
 export type AuthUserDto = z.infer<typeof authUserSchema>;

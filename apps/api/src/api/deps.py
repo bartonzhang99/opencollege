@@ -30,6 +30,9 @@ from src.services.profile import ProfileService
 from src.services.quota import CounselorQuotaService
 from src.services.rate_limit import CounselorRateLimitService
 from src.services.roadmap import RoadmapService
+from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrator
+from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
+from src.modules.application_plan.service import ApplicationPlanService
 from src.modules.transfer_tracker.orchestrator import TransferTrackerOrchestrator
 from src.modules.transfer_tracker.repository import TransferPlanRepository
 from src.modules.transfer_tracker.service import TransferTrackerService
@@ -179,6 +182,32 @@ def transfer_tracker_orchestrator(
     profiles: ProfileService = Depends(profile_service),
 ) -> TransferTrackerOrchestrator:
     return TransferTrackerOrchestrator(session, tracker, profiles)
+
+
+def application_plan_repo(session: AsyncSession = Depends(get_session)) -> ApplicationPlanRepository:
+    return ApplicationPlanRepository(session)
+
+
+def application_plan_task_repo(
+    session: AsyncSession = Depends(get_session),
+) -> ApplicationPlanTaskRepository:
+    return ApplicationPlanTaskRepository(session)
+
+
+def application_plan_service(
+    plans: ApplicationPlanRepository = Depends(application_plan_repo),
+    tasks: ApplicationPlanTaskRepository = Depends(application_plan_task_repo),
+) -> ApplicationPlanService:
+    return ApplicationPlanService(plans, tasks)
+
+
+def application_plan_orchestrator(
+    session: AsyncSession = Depends(get_session),
+    plans: ApplicationPlanService = Depends(application_plan_service),
+    profiles: ProfileService = Depends(profile_service),
+    tracker: TransferTrackerService = Depends(transfer_tracker_service),
+) -> ApplicationPlanOrchestrator:
+    return ApplicationPlanOrchestrator(session, plans, profiles, tracker)
 
 
 async def get_optional_user(

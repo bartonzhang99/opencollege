@@ -40,6 +40,16 @@ For the free Vercel + Render POC, follow [DEPLOY.md](./DEPLOY.md).
 
 Anonymous browsing stays open. Accounts are optional and used to save a profile across devices.
 
+## My Plan API
+
+| Method | Path | Auth | Result |
+| --- | --- | --- | --- |
+| `GET` | `/api/plan` | optional Bearer | Loads the current plan for the signed-in user or `profile_id`, including readiness, next-up tasks, school cards, and timeline groups. Returns setup options when no plan exists. |
+| `POST` | `/api/plan/setup` | optional Bearer | Creates or regenerates a plan from pathway, entry term, major, 1–5 target schools, and optional community college. |
+| `PATCH` | `/api/plan/tasks/{task_id}` | optional Bearer | Updates status (`todo`, `in_progress`, `done`) and optional title, due date, or notes. |
+| `POST` | `/api/plan/tasks` | optional Bearer | Adds a custom task. |
+| `DELETE` | `/api/plan/tasks/{task_id}` | optional Bearer | Deletes a task. |
+
 | Method | Path | Auth | Result |
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Optional `claim_profile_id` attaches an unclaimed profile. |

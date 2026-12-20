@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useLanguage } from "@/features/language/language-provider";
 
 const tabs = [
+  { href: "/plan", key: "plan", icon: PlanIcon },
   { href: "/explore", key: "explore", icon: ExploreIcon },
-  { href: "/roadmap", key: "roadmap", icon: RoadmapIcon },
   { href: "/transfer", key: "transfer", icon: TransferIcon },
   { href: "/counselor", key: "counselor", icon: CounselorIcon },
   { href: "/pricing", key: "pricing", icon: PricingIcon },
@@ -46,26 +46,28 @@ export function SiteTabBar() {
   );
 }
 
+function PlanIcon({ active }: { readonly active: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect
+        x="5"
+        y="4.5"
+        width="14"
+        height="15"
+        rx="2.5"
+        stroke="currentColor"
+        strokeWidth={active ? 1.8 : 1.5}
+      />
+      <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4.5" stroke="currentColor" strokeWidth={active ? 1.8 : 1.5} strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function ExploreIcon({ active }: { readonly active: boolean }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="11" cy="11" r="6.25" stroke="currentColor" strokeWidth={active ? 1.8 : 1.5} />
       <path d="M16 16.5 20 20.5" stroke="currentColor" strokeWidth={active ? 1.8 : 1.5} strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function RoadmapIcon({ active }: { readonly active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M5 7.5h9.5a3 3 0 0 1 0 6H9.5a3 3 0 0 0 0 6H19"
-        stroke="currentColor"
-        strokeWidth={active ? 1.8 : 1.5}
-        strokeLinecap="round"
-      />
-      <circle cx="5" cy="7.5" r="1.4" fill="currentColor" />
-      <circle cx="19" cy="19.5" r="1.4" fill="currentColor" />
     </svg>
   );
 }
