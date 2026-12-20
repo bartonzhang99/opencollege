@@ -13,7 +13,7 @@ ANONYMOUS_COUNSELOR_QUOTA = 3
 class UserDto:
     id: str
     email: str
-    password_hash: str
+    password_hash: str | None
     display_name: str | None
     preferred_locale: PreferredLocale
     plan_tier: PlanTier
@@ -21,3 +21,4 @@ class UserDto:
     is_active: bool
     created_at: datetime
     updated_at: datetime
+    google_sub: str | None = None

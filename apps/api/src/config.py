@@ -74,6 +74,10 @@ class Settings(BaseSettings):
             "jwt_refresh_token_expire_days",
         ),
     )
+    google_client_id: str = Field(
+        default="",
+        validation_alias=AliasChoices("GOOGLE_CLIENT_ID", "google_client_id"),
+    )
 
     @property
     def sqlalchemy_database_url(self) -> str:

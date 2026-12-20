@@ -1,6 +1,8 @@
 from dataclasses import replace
 from datetime import UTC, datetime
 
+from src.integrations.google_auth.dtos import GoogleIdentityDto
+from src.integrations.google_auth.wrapper import GoogleAuthVerifier
 from src.models.orm import new_uuid, utcnow
 from src.modules.auth.dtos.refresh_token import RefreshTokenDto
 from src.modules.auth.dtos.session import TokenPairDto
@@ -21,9 +23,11 @@ class AuthService:
         self,
         users: UserRepository,
         refresh_tokens: RefreshTokenRepository,
+        google_auth: GoogleAuthVerifier,
     ) -> None:
         self._users = users
         self._refresh_tokens = refresh_tokens
+        self._google_auth = google_auth
 
     async def create_user_account(
         self,
@@ -41,6 +45,7 @@ class AuthService:
             id=new_uuid(),
             email=normalized,
             password_hash=hash_password(password),
+            google_sub=None,
             display_name=display_name.strip() if display_name and display_name.strip() else None,
             preferred_locale=preferred_locale or "en",
             plan_tier="free",
@@ -54,9 +59,56 @@ class AuthService:
     async def verify_user_credentials(self, *, email: str, password: str) -> UserDto:
         user = await self._users.find_by_email(normalize_email(email))
         password_ok = verify_password(password, user.password_hash if user is not None else None)
-        if user is None or not password_ok or not user.is_active:
+        if user is None or user.password_hash is None or not password_ok or not user.is_active:
             raise AuthError(401, "Invalid email or password")
         return user
+
+    def verify_google_id_token(self, id_token: str) -> GoogleIdentityDto:
+        return self._google_auth.verify_id_token(id_token)
+
+    async def authenticate_google_identity(
+        self,
+        *,
+        identity: GoogleIdentityDto,
+        preferred_locale: PreferredLocale | None,
+    ) -> UserDto:
+        if not identity.email_verified:
+            raise AuthError(401, "Invalid Google credential")
+        user = await self._users.find_by_google_sub(identity.sub)
+        if user is None:
+            user = await self._link_or_create_google_user(identity, preferred_locale)
+        if not user.is_active:
+            raise AuthError(401, "Invalid Google credential")
+        return user
+
+    async def _link_or_create_google_user(
+        self,
+        identity: GoogleIdentityDto,
+        preferred_locale: PreferredLocale | None,
+    ) -> UserDto:
+        existing = await self._users.find_by_email(normalize_email(identity.email))
+        if existing is not None:
+            if existing.google_sub and existing.google_sub != identity.sub:
+                raise AuthError(401, "Invalid Google credential")
+            return await self._users.update(
+                replace(existing, google_sub=identity.sub, updated_at=utcnow())
+            )
+        now = utcnow()
+        display_name = identity.display_name.strip() if identity.display_name else None
+        user = UserDto(
+            id=new_uuid(),
+            email=normalize_email(identity.email),
+            password_hash=None,
+            google_sub=identity.sub,
+            display_name=display_name or None,
+            preferred_locale=preferred_locale or "en",
+            plan_tier="free",
+            counselor_queries_used=0,
+            is_active=True,
+            created_at=now,
+            updated_at=now,
+        )
+        return await self._users.insert(user)
 
     async def get_active_user(self, user_id: str) -> UserDto:
         user = await self._users.find_by_id(user_id)

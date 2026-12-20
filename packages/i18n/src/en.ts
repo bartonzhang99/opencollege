@@ -30,6 +30,11 @@ export const en = {
     genericError: "Could not complete that request. Try again.",
     passwordTooShort: "Use at least 8 characters.",
     invalidEmail: "Enter a valid email address.",
+    continueWithGoogle: "Continue with Google",
+    orDivider: "or",
+    googleInvalid: "Google sign-in could not be completed.",
+    googleUnavailable: "Google sign-in is not available right now.",
+    googleUnverified: "Verify your Google email, then try again.",
   },
   account: {
     title: "Account",

@@ -32,6 +32,8 @@ The API uses SQLite by default and seeds itself on boot. Set `OPENAI_API_KEY` to
 
 Set `JWT_SECRET` in production. Local development generates an ephemeral secret if it is unset. Optional: `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` (default `30`) and `JWT_REFRESH_TOKEN_EXPIRE_DAYS` (default `14`).
 
+Set `GOOGLE_CLIENT_ID` on the API and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the web app to the same Google OAuth Web client ID to enable Continue with Google. Leave both unset to keep email/password only.
+
 For the free Vercel + Render POC, follow [DEPLOY.md](./DEPLOY.md).
 
 ## Auth API
@@ -42,6 +44,7 @@ Anonymous browsing stays open. Accounts are optional and used to save a profile 
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Optional `claim_profile_id` attaches an unclaimed profile. |
 | `POST` | `/api/auth/login` | none | `200` with the same session payload. `401` on invalid credentials. Optional `claim_profile_id`. |
+| `POST` | `/api/auth/google` | none | `200` with the same session payload from a Google ID token (`id_token`). Creates or links a user by verified email / `google_sub`. Optional `claim_profile_id` and `preferred_locale`. `401` on an invalid or unverified token. `503` if `GOOGLE_CLIENT_ID` is unset. |
 | `POST` | `/api/auth/refresh` | refresh token body | Rotates the refresh token and returns a new pair. |
 | `POST` | `/api/auth/logout` | refresh token body | Revokes the refresh token. `204`. |
 | `GET` | `/api/auth/me` | Bearer access token | Current user, `plan_tier`, counselor quota, and linked `profile_id`. |

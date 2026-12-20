@@ -1,9 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.integrations.google_auth.exceptions import (
+    GoogleAuthNotConfiguredError,
+    GoogleTokenVerificationError,
+)
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.errors import AuthError, DuplicateEmailError
 from src.modules.auth.mappers import session as session_mapper
 from src.modules.auth.mappers import user as user_mapper
+from src.modules.auth.requests.google_login import GoogleLoginRequest
 from src.modules.auth.requests.login import LoginRequest
 from src.modules.auth.requests.logout import LogoutRequest
 from src.modules.auth.requests.refresh import RefreshRequest
@@ -59,6 +64,29 @@ class AuthOrchestrator:
                 profile_id=await self._profiles.find_latest_profile_id(user.id),
             )
         except AuthError:
+            await self._session.rollback()
+            raise
+
+    async def authenticate_google_user_session(self, request: GoogleLoginRequest) -> AuthResponse:
+        try:
+            identity = self._auth.verify_google_id_token(request.id_token)
+            user = await self._auth.authenticate_google_identity(
+                identity=identity,
+                preferred_locale=request.preferred_locale,
+            )
+            await self._claim_profile(user, request.claim_profile_id)
+            tokens = await self._auth.issue_token_pair(user)
+            await self._session.commit()
+            return session_mapper.to_response(
+                tokens,
+                profile_id=await self._profiles.find_latest_profile_id(user.id),
+            )
+        except (
+            AuthError,
+            DuplicateEmailError,
+            GoogleAuthNotConfiguredError,
+            GoogleTokenVerificationError,
+        ):
             await self._session.rollback()
             raise
 

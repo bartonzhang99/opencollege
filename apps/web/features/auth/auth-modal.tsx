@@ -6,6 +6,26 @@ import { api } from "@/lib/api";
 import { loadProfile, loadProfileId, saveProfileId } from "@/lib/profile-store";
 import { useLanguage } from "@/features/language/language-provider";
 import { useAuth } from "@/features/auth/auth-provider";
+import { GoogleSignInButton } from "@/features/auth/google-sign-in-button";
+
+function googleClientId(): string {
+  return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ?? "";
+}
+
+async function claimableProfileId(): Promise<string | undefined> {
+  let profileId = loadProfileId() ?? undefined;
+  const localProfile = loadProfile();
+  if (!profileId && localProfile) {
+    try {
+      const saved = await api().saveProfile(localProfile);
+      saveProfileId(saved.id);
+      profileId = saved.id;
+    } catch {
+      profileId = undefined;
+    }
+  }
+  return profileId;
+}
 
 export function AuthModal() {
   const { t, locale } = useLanguage();
@@ -17,6 +37,7 @@ export function AuthModal() {
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const clientId = googleClientId();
 
   useEffect(() => {
     if (!modalOpen) {
@@ -38,6 +59,11 @@ export function AuthModal() {
     return null;
   }
 
+  const finishSession = async () => {
+    await refreshUser();
+    closeAuth();
+  };
+
   const submit = async () => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail.includes("@")) {
@@ -50,17 +76,7 @@ export function AuthModal() {
     }
     setPending(true);
     setError(null);
-    let profileId = loadProfileId() ?? undefined;
-    const localProfile = loadProfile();
-    if (!profileId && localProfile) {
-      try {
-        const saved = await api().saveProfile(localProfile);
-        saveProfileId(saved.id);
-        profileId = saved.id;
-      } catch {
-        profileId = undefined;
-      }
-    }
+    const profileId = await claimableProfileId();
     try {
       if (modalMode === "signup") {
         await api().register({
@@ -77,13 +93,36 @@ export function AuthModal() {
           ...(profileId ? { claim_profile_id: profileId } : {}),
         });
       }
-      await refreshUser();
-      closeAuth();
+      await finishSession();
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
         setError(t.auth.duplicateEmail);
       } else if (caught instanceof ApiError && caught.status === 401) {
         setError(t.auth.invalidCredentials);
+      } else {
+        setError(t.auth.genericError);
+      }
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const submitGoogle = async (idToken: string) => {
+    setPending(true);
+    setError(null);
+    const profileId = await claimableProfileId();
+    try {
+      await api().loginWithGoogle({
+        id_token: idToken,
+        preferred_locale: locale,
+        ...(profileId ? { claim_profile_id: profileId } : {}),
+      });
+      await finishSession();
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) {
+        setError(t.auth.googleInvalid);
+      } else if (caught instanceof ApiError && caught.status === 503) {
+        setError(t.auth.googleUnavailable);
       } else {
         setError(t.auth.genericError);
       }
@@ -123,6 +162,26 @@ export function AuthModal() {
             {t.auth.close}
           </button>
         </div>
+
+        {clientId ? (
+          <div className="mt-6">
+            <GoogleSignInButton
+              clientId={clientId}
+              locale={locale}
+              label={t.auth.continueWithGoogle}
+              disabled={pending}
+              onCredential={(idToken) => {
+                void submitGoogle(idToken);
+              }}
+              onError={() => setError(t.auth.googleUnavailable)}
+            />
+            <div className="mt-4 flex items-center gap-3" role="separator" aria-label={t.auth.orDivider}>
+              <span className="h-px flex-1 bg-line" />
+              <span className="text-[13px] text-mute">{t.auth.orDivider}</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+          </div>
+        ) : null}
 
         <form
           className="mt-6 space-y-4"

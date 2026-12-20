@@ -46,6 +46,84 @@ def _ensure_legacy_columns(sync_connection: Connection) -> None:
     )
 
 
+def _sqlite_password_hash_required(sync_connection: Connection) -> bool:
+    rows = sync_connection.execute(text("PRAGMA table_info(users)")).mappings()
+    for row in rows:
+        if row["name"] == "password_hash":
+            return bool(row["notnull"])
+    return False
+
+
+def _rebuild_sqlite_users_table(sync_connection: Connection, *, has_google_sub: bool) -> None:
+    google_sub_select = "google_sub" if has_google_sub else "NULL"
+    sync_connection.execute(text("PRAGMA foreign_keys=OFF"))
+    sync_connection.execute(
+        text(
+            "CREATE TABLE users_google_auth_migration ("
+            "id VARCHAR(36) NOT NULL PRIMARY KEY, "
+            "email VARCHAR(320) NOT NULL, "
+            "password_hash VARCHAR(255), "
+            "google_sub VARCHAR(255), "
+            "display_name VARCHAR(120), "
+            "preferred_locale VARCHAR(16) NOT NULL, "
+            "plan_tier VARCHAR(32) NOT NULL, "
+            "counselor_queries_used INTEGER NOT NULL, "
+            "is_active BOOLEAN NOT NULL, "
+            "created_at DATETIME NOT NULL, "
+            "updated_at DATETIME NOT NULL)"
+        )
+    )
+    sync_connection.execute(
+        text(
+            "INSERT INTO users_google_auth_migration ("
+            "id, email, password_hash, google_sub, display_name, preferred_locale, "
+            "plan_tier, counselor_queries_used, is_active, created_at, updated_at) "
+            "SELECT id, email, password_hash, "
+            f"{google_sub_select}, "
+            "display_name, preferred_locale, plan_tier, counselor_queries_used, "
+            "is_active, created_at, updated_at FROM users"
+        )
+    )
+    sync_connection.execute(text("DROP TABLE users"))
+    sync_connection.execute(text("ALTER TABLE users_google_auth_migration RENAME TO users"))
+    sync_connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email)"))
+    sync_connection.execute(
+        text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_google_sub ON users (google_sub)")
+    )
+    sync_connection.execute(text("PRAGMA foreign_keys=ON"))
+
+
+def _ensure_user_google_auth_schema(sync_connection: Connection) -> None:
+    inspector = inspect(sync_connection)
+    if "users" not in inspector.get_table_names():
+        return
+    columns = {column["name"]: column for column in inspector.get_columns("users")}
+    dialect = sync_connection.dialect.name
+    has_google_sub = "google_sub" in columns
+    password_column = columns.get("password_hash")
+    password_required = bool(password_column and not password_column.get("nullable", True))
+
+    if dialect == "sqlite":
+        password_required = password_required or _sqlite_password_hash_required(sync_connection)
+        if password_required:
+            _rebuild_sqlite_users_table(sync_connection, has_google_sub=has_google_sub)
+            return
+        if not has_google_sub:
+            sync_connection.execute(text("ALTER TABLE users ADD COLUMN google_sub VARCHAR(255)"))
+        sync_connection.execute(
+            text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_google_sub ON users (google_sub)")
+        )
+        return
+
+    if not has_google_sub:
+        sync_connection.execute(text("ALTER TABLE users ADD COLUMN google_sub VARCHAR(255)"))
+    if password_required:
+        sync_connection.execute(text("ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL"))
+    sync_connection.execute(
+        text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_google_sub ON users (google_sub)")
+    )
+
+
 async def init_db() -> None:
     from src.models import orm as _orm  # noqa: F401
     from src.modules.auth import models as _auth_models  # noqa: F401
@@ -53,3 +131,4 @@ async def init_db() -> None:
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
         await connection.run_sync(_ensure_legacy_columns)
+        await connection.run_sync(_ensure_user_google_auth_schema)

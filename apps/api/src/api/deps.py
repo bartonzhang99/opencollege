@@ -2,7 +2,9 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.config import settings
 from src.db import get_session
+from src.integrations.google_auth.wrapper import GoogleAuthVerifier, GoogleAuthWrapper
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.errors import AuthError
 from src.modules.auth.orchestrator import AuthOrchestrator
@@ -70,11 +72,16 @@ def billing_service() -> BillingService:
     return BillingService()
 
 
+def google_auth_verifier() -> GoogleAuthVerifier:
+    return GoogleAuthWrapper(settings.google_client_id)
+
+
 def auth_service(
     users: UserRepository = Depends(user_repo),
     refresh_tokens: RefreshTokenRepository = Depends(refresh_token_repo),
+    google_auth: GoogleAuthVerifier = Depends(google_auth_verifier),
 ) -> AuthService:
-    return AuthService(users, refresh_tokens)
+    return AuthService(users, refresh_tokens, google_auth)
 
 
 def profile_service(
