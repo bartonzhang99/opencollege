@@ -74,10 +74,34 @@ class ProfileService:
     async def claim_anonymous_profile(self, profile_id: str, user_id: str) -> None:
         await self._profiles.claim_if_unattached(profile_id, user_id)
 
+    async def ensure_profile(
+        self,
+        profile: StudentProfile,
+        *,
+        user: UserDto | None,
+        profile_id: str | None,
+    ) -> SavedProfileResponse:
+        if profile_id:
+            existing = await self._profiles.get_by_id(profile_id)
+            if existing is not None:
+                return await self.get(profile_id, user=user)
+            created = await self._create_with_id(profile_id, profile, user_id=user.id if user else None)
+            return self._to_response(created)
+        return await self.save(profile, user=user, profile_id=None)
+
     async def _create(self, profile: StudentProfile, *, user_id: str | None) -> StudentProfileRecord:
+        return await self._create_with_id(new_uuid(), profile, user_id=user_id)
+
+    async def _create_with_id(
+        self,
+        profile_id: str,
+        profile: StudentProfile,
+        *,
+        user_id: str | None,
+    ) -> StudentProfileRecord:
         now = utcnow()
         record = StudentProfileRecord(
-            id=new_uuid(),
+            id=profile_id,
             user_id=user_id,
             payload=json.dumps(profile.model_dump(mode="json")),
             created_at=now,

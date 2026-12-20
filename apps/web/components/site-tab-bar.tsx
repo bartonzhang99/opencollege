@@ -7,6 +7,7 @@ import { useLanguage } from "@/features/language/language-provider";
 const tabs = [
   { href: "/explore", key: "explore", icon: ExploreIcon },
   { href: "/roadmap", key: "roadmap", icon: RoadmapIcon },
+  { href: "/transfer", key: "transfer", icon: TransferIcon },
   { href: "/counselor", key: "counselor", icon: CounselorIcon },
   { href: "/pricing", key: "pricing", icon: PricingIcon },
   { href: "/knowledge", key: "knowledge", icon: KnowledgeIcon },
@@ -22,7 +23,7 @@ export function SiteTabBar() {
       style={{ paddingBottom: "var(--safe-bottom)" }}
       aria-label="Primary"
     >
-      <div className="mx-auto grid max-w-6xl grid-cols-5">
+      <div className="mx-auto grid max-w-6xl grid-cols-6">
         {tabs.map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           const Icon = tab.icon;
@@ -91,6 +92,27 @@ function PricingIcon({ active }: { readonly active: boolean }) {
   );
 }
 
+function TransferIcon({ active }: { readonly active: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 8h10.5M12.5 5 16 8l-3.5 3"
+        stroke="currentColor"
+        strokeWidth={active ? 1.8 : 1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M19 16H8.5M11.5 13 8 16l3.5 3"
+        stroke="currentColor"
+        strokeWidth={active ? 1.8 : 1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function KnowledgeIcon({ active }: { readonly active: boolean }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -104,3 +126,4 @@ function KnowledgeIcon({ active }: { readonly active: boolean }) {
     </svg>
   );
 }
+

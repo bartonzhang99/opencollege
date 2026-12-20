@@ -26,6 +26,9 @@ from src.services.knowledge_retrieval import KnowledgeRetrievalService
 from src.services.profile import ProfileService
 from src.services.quota import CounselorQuotaService
 from src.services.roadmap import RoadmapService
+from src.modules.transfer_tracker.orchestrator import TransferTrackerOrchestrator
+from src.modules.transfer_tracker.repository import TransferPlanRepository
+from src.modules.transfer_tracker.service import TransferTrackerService
 from src.services.transfer_eligibility import TransferEligibilityService
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -135,6 +138,24 @@ def profile_orchestrator(
     profiles: ProfileService = Depends(profile_service),
 ) -> ProfileOrchestrator:
     return ProfileOrchestrator(session, profiles)
+
+
+def transfer_plan_repo(session: AsyncSession = Depends(get_session)) -> TransferPlanRepository:
+    return TransferPlanRepository(session)
+
+
+def transfer_tracker_service(
+    plans: TransferPlanRepository = Depends(transfer_plan_repo),
+) -> TransferTrackerService:
+    return TransferTrackerService(plans)
+
+
+def transfer_tracker_orchestrator(
+    session: AsyncSession = Depends(get_session),
+    tracker: TransferTrackerService = Depends(transfer_tracker_service),
+    profiles: ProfileService = Depends(profile_service),
+) -> TransferTrackerOrchestrator:
+    return TransferTrackerOrchestrator(session, tracker, profiles)
 
 
 async def get_optional_user(

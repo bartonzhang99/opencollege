@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routers import billing, counselor, health, institutions, kb, profiles, roadmap
 from src.modules.auth.controller import router as auth_router
+from src.modules.transfer_tracker.controller import router as transfer_tracker_router
 from src.config import settings
 from src import db
 from src.seed import seed_if_empty
@@ -34,3 +35,4 @@ app.include_router(billing.router)
 app.include_router(kb.router)
 app.include_router(auth_router)
 app.include_router(profiles.router)
+app.include_router(transfer_tracker_router)
