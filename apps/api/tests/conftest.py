@@ -9,9 +9,11 @@ from httpx import ASGITransport, AsyncClient
 async def client(tmp_path: Path) -> AsyncIterator[AsyncClient]:
     database_url = f"sqlite+aiosqlite:///{tmp_path / 'test.db'}"
 
+    from src.api.deps import counselor_rate_limit_service
     from src.db import Base, configure_engine, engine
     from src.main import app
 
+    counselor_rate_limit_service().reset()
     await engine.dispose()
     configure_engine(database_url)
 
@@ -25,4 +27,5 @@ async def client(tmp_path: Path) -> AsyncIterator[AsyncClient]:
         async with AsyncClient(transport=transport, base_url="http://test") as async_client:
             yield async_client
 
+    counselor_rate_limit_service().reset()
     await db_module.engine.dispose()

@@ -22,6 +22,13 @@ def test_postgres_scheme_alias_is_accepted() -> None:
     assert url.startswith("postgresql+asyncpg://")
 
 
+def test_render_postgres_url_uses_asyncpg() -> None:
+    url = normalize_database_url(
+        "postgres://opencollege:secret@dpg-example-a/opencollege"
+    )
+    assert url == "postgresql+asyncpg://opencollege:secret@dpg-example-a/opencollege"
+
+
 def test_cors_origins_split_on_commas() -> None:
     origins = parse_cors_origins(
         "http://localhost:3000, https://your-app.vercel.app/,https://your-app.vercel.app"

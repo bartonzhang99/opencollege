@@ -11,6 +11,9 @@ from src.modules.auth.orchestrator import AuthOrchestrator
 from src.modules.auth.repository import RefreshTokenRepository, UserRepository
 from src.modules.auth.service import AuthService
 from src.modules.auth.tokens import decode_access_token
+from src.modules.health.orchestrator import HealthOrchestrator
+from src.modules.health.repository import HealthRepository
+from src.modules.health.service import HealthService
 from src.orchestrators.counselor import CounselorOrchestrator
 from src.orchestrators.profile import ProfileOrchestrator
 from src.orchestrators.roadmap import RoadmapOrchestrator
@@ -25,6 +28,7 @@ from src.services.institution import InstitutionService
 from src.services.knowledge_retrieval import KnowledgeRetrievalService
 from src.services.profile import ProfileService
 from src.services.quota import CounselorQuotaService
+from src.services.rate_limit import CounselorRateLimitService
 from src.services.roadmap import RoadmapService
 from src.modules.transfer_tracker.orchestrator import TransferTrackerOrchestrator
 from src.modules.transfer_tracker.repository import TransferPlanRepository
@@ -32,6 +36,7 @@ from src.modules.transfer_tracker.service import TransferTrackerService
 from src.services.transfer_eligibility import TransferEligibilityService
 
 bearer_scheme = HTTPBearer(auto_error=False)
+_counselor_rate_limiter = CounselorRateLimitService()
 
 
 def institution_repo(session: AsyncSession = Depends(get_session)) -> InstitutionRepository:
@@ -44,6 +49,10 @@ def pathway_repo(session: AsyncSession = Depends(get_session)) -> PathwayReposit
 
 def kb_repo(session: AsyncSession = Depends(get_session)) -> KnowledgeRepository:
     return KnowledgeRepository(session)
+
+
+def health_repo(session: AsyncSession = Depends(get_session)) -> HealthRepository:
+    return HealthRepository(session)
 
 
 def user_repo(session: AsyncSession = Depends(get_session)) -> UserRepository:
@@ -100,6 +109,18 @@ def quota_service(
     return CounselorQuotaService(users, anonymous_usage)
 
 
+def counselor_rate_limit_service() -> CounselorRateLimitService:
+    return _counselor_rate_limiter
+
+
+def health_service(repository: HealthRepository = Depends(health_repo)) -> HealthService:
+    return HealthService(repository)
+
+
+def health_orchestrator(health: HealthService = Depends(health_service)) -> HealthOrchestrator:
+    return HealthOrchestrator(health)
+
+
 def roadmap_orchestrator(
     institutions: InstitutionRepository = Depends(institution_repo),
     pathways: PathwayRepository = Depends(pathway_repo),
@@ -116,12 +137,14 @@ def counselor_orchestrator(
     institutions: InstitutionRepository = Depends(institution_repo),
     pathways: PathwayRepository = Depends(pathway_repo),
     quota: CounselorQuotaService = Depends(quota_service),
+    rate_limit: CounselorRateLimitService = Depends(counselor_rate_limit_service),
 ) -> CounselorOrchestrator:
     return CounselorOrchestrator(
         KnowledgeRetrievalService(institutions, pathways),
         CounselorService(),
         quota,
         session,
+        rate_limit,
     )
 
 

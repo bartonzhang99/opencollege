@@ -18,10 +18,14 @@ def main() -> None:
         print(json.dumps([source.model_dump() for source in SOURCES], indent=2))
         return
 
+    store_path = Path(args.store)
+    store_root = store_path.parent if store_path.is_absolute() else Path.cwd()
+    fixture_dir = Path(args.fixtures).resolve() if args.fixtures else None
     report = run_pipeline(
-        store_path=Path(args.store),
-        fixture_dir=Path(args.fixtures) if args.fixtures else None,
+        store_path=store_path,
+        fixture_dir=fixture_dir,
         source_ids=args.sources,
+        store_root=store_root,
     )
     print(report.model_dump_json(indent=2))
 

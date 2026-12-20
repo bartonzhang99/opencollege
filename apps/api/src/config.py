@@ -21,6 +21,10 @@ def normalize_database_url(raw: str | None) -> str:
         url = "postgresql://" + url.removeprefix("postgres://")
     if url.startswith("postgresql://"):
         url = "postgresql+asyncpg://" + url.removeprefix("postgresql://")
+    elif url.startswith("postgresql+psycopg://"):
+        url = "postgresql+asyncpg://" + url.removeprefix("postgresql+psycopg://")
+    elif url.startswith("postgresql+psycopg2://"):
+        url = "postgresql+asyncpg://" + url.removeprefix("postgresql+psycopg2://")
     if not url.startswith("postgresql+asyncpg://"):
         return url
 
@@ -77,6 +81,20 @@ class Settings(BaseSettings):
     google_client_id: str = Field(
         default="",
         validation_alias=AliasChoices("GOOGLE_CLIENT_ID", "google_client_id"),
+    )
+    counselor_rate_limit_requests: int = Field(
+        default=30,
+        validation_alias=AliasChoices(
+            "COUNSELOR_RATE_LIMIT_REQUESTS",
+            "counselor_rate_limit_requests",
+        ),
+    )
+    counselor_rate_limit_window_seconds: int = Field(
+        default=60,
+        validation_alias=AliasChoices(
+            "COUNSELOR_RATE_LIMIT_WINDOW_SECONDS",
+            "counselor_rate_limit_window_seconds",
+        ),
     )
 
     @property

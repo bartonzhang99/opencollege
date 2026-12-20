@@ -1,13 +1,20 @@
+import math
 from contextlib import asynccontextmanager
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from src.api.routers import billing, counselor, health, institutions, kb, profiles, roadmap
+from src.api.routers import billing, counselor, institutions, kb, profiles, roadmap
 from src.modules.auth.controller import router as auth_router
+from src.modules.health.controller import router as health_router
 from src.modules.transfer_tracker.controller import router as transfer_tracker_router
 from src.config import settings
 from src import db
+from src.middleware.body_size import RequestBodySizeLimitMiddleware
 from src.seed import seed_if_empty
 
 
@@ -19,7 +26,33 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+def _json_safe(value: Any) -> Any:
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, tuple):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 app = FastAPI(title="OpenCollege API", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_exception_handler(
+    _request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"detail": _json_safe(jsonable_encoder(exc.errors()))},
+    )
+
+
+app.add_middleware(RequestBodySizeLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -27,7 +60,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(health.router)
+app.include_router(health_router)
 app.include_router(institutions.router)
 app.include_router(roadmap.router)
 app.include_router(counselor.router)
