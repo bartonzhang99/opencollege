@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from src.api.deps import anonymous_counselor_key, counselor_orchestrator, get_optional_user
-from src.models.orm import User
+from src.modules.auth.dtos.user import UserDto
 from src.orchestrators.counselor import CounselorOrchestrator
 from src.schemas.api import CounselorRequest, CounselorResponse
 from src.services.quota import CounselorQuotaExceeded
@@ -19,7 +19,7 @@ async def counselor_chat(
     payload: CounselorRequest,
     request: Request,
     orchestrator: CounselorOrchestrator = Depends(counselor_orchestrator),
-    user: User | None = Depends(get_optional_user),
+    user: UserDto | None = Depends(get_optional_user),
 ) -> CounselorResponse:
     try:
         return await orchestrator.chat(
@@ -37,7 +37,7 @@ async def counselor_stream(
     payload: CounselorRequest,
     request: Request,
     orchestrator: CounselorOrchestrator = Depends(counselor_orchestrator),
-    user: User | None = Depends(get_optional_user),
+    user: UserDto | None = Depends(get_optional_user),
 ) -> StreamingResponse:
     try:
         result = await orchestrator.chat(

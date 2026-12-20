@@ -1,7 +1,7 @@
 "use client";
 
 import { ApiError } from "@opencollege/api-client";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { loadProfile, loadProfileId, saveProfileId } from "@/lib/profile-store";
 import { useLanguage } from "@/features/language/language-provider";
@@ -11,6 +11,7 @@ export function AuthModal() {
   const { t, locale } = useLanguage();
   const { modalOpen, modalMode, closeAuth, setModalMode, refreshUser } = useAuth();
   const titleId = useId();
+  const emailRef = useRef<HTMLInputElement | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -21,8 +22,17 @@ export function AuthModal() {
     if (!modalOpen) {
       setError(null);
       setPending(false);
+      return;
     }
-  }, [modalOpen]);
+    emailRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeAuth();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen, closeAuth]);
 
   if (!modalOpen) {
     return null;
@@ -124,6 +134,7 @@ export function AuthModal() {
           <label className="block">
             <span className="mb-2 block text-[13px] text-mute">{t.auth.email}</span>
             <input
+              ref={emailRef}
               className="field"
               type="email"
               autoComplete="email"
@@ -157,7 +168,11 @@ export function AuthModal() {
               <span className="mt-2 block text-[12px] text-mute">{t.auth.passwordHint}</span>
             ) : null}
           </label>
-          {error ? <p className="text-[14px] leading-6 text-ink">{error}</p> : null}
+          {error ? (
+            <p className="text-[14px] leading-6 text-ink" role="alert">
+              {error}
+            </p>
+          ) : null}
           <button
             type="submit"
             disabled={pending}

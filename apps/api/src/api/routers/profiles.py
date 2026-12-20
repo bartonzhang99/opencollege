@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from src.api.deps import get_current_user, get_optional_user, profile_orchestrator
-from src.models.orm import User
+from src.modules.auth.dtos.user import UserDto
 from src.orchestrators.profile import ProfileOrchestrator
 from src.schemas.api import StudentProfile
 from src.schemas.auth import SavedProfileResponse
@@ -18,7 +18,7 @@ def _raise_profile(error: ProfileError) -> None:
 async def save_profile(
     profile: StudentProfile,
     orchestrator: ProfileOrchestrator = Depends(profile_orchestrator),
-    user: User | None = Depends(get_optional_user),
+    user: UserDto | None = Depends(get_optional_user),
     x_profile_id: str | None = Header(default=None, alias="X-Profile-Id"),
 ) -> SavedProfileResponse:
     try:
@@ -31,7 +31,7 @@ async def save_profile(
 @router.get("/api/profiles/me", response_model=SavedProfileResponse)
 async def my_profile(
     orchestrator: ProfileOrchestrator = Depends(profile_orchestrator),
-    user: User = Depends(get_current_user),
+    user: UserDto = Depends(get_current_user),
 ) -> SavedProfileResponse:
     saved = await orchestrator.get_for_user(user)
     if saved is None:
@@ -43,7 +43,7 @@ async def my_profile(
 async def get_profile(
     profile_id: str,
     orchestrator: ProfileOrchestrator = Depends(profile_orchestrator),
-    user: User | None = Depends(get_optional_user),
+    user: UserDto | None = Depends(get_optional_user),
 ) -> SavedProfileResponse:
     try:
         return await orchestrator.get(profile_id, user=user)

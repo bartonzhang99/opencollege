@@ -1,6 +1,7 @@
 import json
 
-from src.models.orm import StudentProfileRecord, User, new_uuid, utcnow
+from src.models.orm import StudentProfileRecord, new_uuid, utcnow
+from src.modules.auth.dtos.user import UserDto
 from src.repositories.student_profile import StudentProfileRepository
 from src.schemas.api import StudentProfile
 from src.schemas.auth import SavedProfileResponse
@@ -21,7 +22,7 @@ class ProfileService:
         self,
         profile: StudentProfile,
         *,
-        user: User | None,
+        user: UserDto | None,
         profile_id: str | None,
     ) -> SavedProfileResponse:
         if user is not None:
@@ -50,7 +51,7 @@ class ProfileService:
         created = await self._create(profile, user_id=None)
         return self._to_response(created)
 
-    async def get(self, profile_id: str, *, user: User | None) -> SavedProfileResponse:
+    async def get(self, profile_id: str, *, user: UserDto | None) -> SavedProfileResponse:
         record = await self._profiles.get_by_id(profile_id)
         if record is None:
             raise ProfileError(404, "Profile not found")
@@ -60,11 +61,18 @@ class ProfileService:
             raise ProfileError(404, "Profile not found")
         return self._to_response(record)
 
-    async def get_for_user(self, user: User) -> SavedProfileResponse | None:
+    async def get_for_user(self, user: UserDto) -> SavedProfileResponse | None:
         record = await self._profiles.get_latest_for_user(user.id)
         if record is None:
             return None
         return self._to_response(record)
+
+    async def find_latest_profile_id(self, user_id: str) -> str | None:
+        record = await self._profiles.get_latest_for_user(user_id)
+        return record.id if record is not None else None
+
+    async def claim_anonymous_profile(self, profile_id: str, user_id: str) -> None:
+        await self._profiles.claim_if_unattached(profile_id, user_id)
 
     async def _create(self, profile: StudentProfile, *, user_id: str | None) -> StudentProfileRecord:
         now = utcnow()

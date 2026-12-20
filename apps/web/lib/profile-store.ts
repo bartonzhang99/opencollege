@@ -33,6 +33,11 @@ export function clearProfileId(): void {
   window.localStorage.removeItem(PROFILE_ID_KEY);
 }
 
+export function clearProfile(): void {
+  window.localStorage.removeItem(PROFILE_KEY);
+  clearProfileId();
+}
+
 export function getAnonymousId(): string {
   const existing = window.localStorage.getItem(ANONYMOUS_ID_KEY);
   if (existing) {

@@ -13,7 +13,7 @@ import {
 } from "react";
 import { createLocalStorageTokenStorage } from "@opencollege/api-client";
 import { api } from "@/lib/api";
-import { saveProfile, saveProfileId } from "@/lib/profile-store";
+import { clearProfile, saveProfile, saveProfileId } from "@/lib/profile-store";
 
 type AuthMode = "signin" | "signup";
 
@@ -82,6 +82,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     try {
       await api().logout();
     } finally {
+      clearProfile();
       setUser(null);
     }
   }, []);

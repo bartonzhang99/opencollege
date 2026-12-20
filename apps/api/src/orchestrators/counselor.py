@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.orm import User
+from src.modules.auth.dtos.user import UserDto
 from src.schemas.api import CounselorRequest, CounselorResponse
 from src.services.counselor import CounselorService
 from src.services.knowledge_retrieval import KnowledgeRetrievalService
@@ -24,12 +24,12 @@ class CounselorOrchestrator:
         self,
         request: CounselorRequest,
         *,
-        user: User | None = None,
+        user: UserDto | None = None,
         anonymous_key: str = "anonymous",
     ) -> CounselorResponse:
         if self._quota is not None:
             try:
-                await self._quota.enforce_and_consume(user=user, anonymous_key=anonymous_key)
+                await self._quota.consume_counselor_quota(user=user, anonymous_key=anonymous_key)
                 if self._session is not None:
                     await self._session.commit()
             except CounselorQuotaExceeded:

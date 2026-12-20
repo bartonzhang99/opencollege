@@ -3,7 +3,7 @@ from httpx import AsyncClient
 from sqlalchemy import select, text
 
 from src import db as db_module
-from src.models.orm import User
+from src.modules.auth.models.user import User
 from src.schemas.auth import ANONYMOUS_COUNSELOR_QUOTA, FREE_COUNSELOR_QUOTA
 
 

@@ -30,7 +30,80 @@ pnpm --filter @opencollege/web dev
 
 The API uses SQLite by default and seeds itself on boot. Set `OPENAI_API_KEY` to enable the live counselor. Without a key, the counselor answers from the knowledge base.
 
+Set `JWT_SECRET` in production. Local development generates an ephemeral secret if it is unset. Optional: `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` (default `30`) and `JWT_REFRESH_TOKEN_EXPIRE_DAYS` (default `14`).
+
 For the free Vercel + Render POC, follow [DEPLOY.md](./DEPLOY.md).
+
+## Auth API
+
+Anonymous browsing stays open. Accounts are optional and used to save a profile across devices.
+
+| Method | Path | Auth | Result |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Optional `claim_profile_id` attaches an unclaimed profile. |
+| `POST` | `/api/auth/login` | none | `200` with the same session payload. `401` on invalid credentials. Optional `claim_profile_id`. |
+| `POST` | `/api/auth/refresh` | refresh token body | Rotates the refresh token and returns a new pair. |
+| `POST` | `/api/auth/logout` | refresh token body | Revokes the refresh token. `204`. |
+| `GET` | `/api/auth/me` | Bearer access token | Current user, `plan_tier`, counselor quota, and linked `profile_id`. |
+
+## Architecture & Coding Standards
+
+`apps/api/src/modules/auth/` is the reference backend module. Future agents should also follow [`AGENTS.md`](./AGENTS.md).
+
+### Per-module folder organization
+
+Each backend module owns focused subfolders under `apps/api/src/modules/<module>/`:
+
+- `models/` — SQLAlchemy ORM entities only. Never import these above repositories.
+- `dtos/` — internal typed data transfer objects passed between Repository, Service, Orchestrator, and Controller.
+- `requests/` — inbound HTTP Pydantic request schemas (`*Request`).
+- `responses/` — outbound HTTP Pydantic response schemas (`*Response`).
+- `mappers/` — pure converters: `to_dto`, `to_dtos`, `to_entity`, `to_response`.
+- `controller.py` (or `router.py`), `orchestrator.py`, `service.py`, `repository.py`.
+
+Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still use the original layout. They will be migrated to this per-module structure in a follow-up refactor PR.
+
+### Strict repository and entity boundary
+
+- Repositories are the only layer allowed to import ORM `models/` or build SQLAlchemy queries.
+- Repositories must map query results through `mappers/` before returning.
+- Never return raw ORM entities from repositories.
+- Never import ORM entities in controllers, orchestrators, or services.
+- `get_current_user` and `get_optional_user` return `UserDto`.
+
+### Unidirectional layering
+
+`Controller -> Orchestrator -> Service -> Repository`
+
+- Controllers handle HTTP parsing, auth dependency extraction, orchestrator calls, domain-error to HTTP mapping, and `*Response` returns.
+- Orchestrators handle cross-service workflows and transaction boundaries (`commit` / `rollback`). They never call repositories directly.
+- Services handle single-domain business rules and operate on DTOs.
+- Repositories handle single-entity persistence and mapper translation.
+
+### Readable method naming
+
+- Controllers: HTTP endpoint actions such as `register_user`, `login_user`, `refresh_session`, `logout_user`, `get_current_user`.
+- Orchestrators: workflow verbs such as `register_user_and_claim_profile`, `authenticate_user_session`, `rotate_user_session`, `generate_student_roadmap`.
+- Services: domain action verbs such as `create_user_account`, `verify_user_credentials`, `issue_token_pair`, `consume_counselor_quota`.
+- Repositories: persistence verbs such as `find_by_id`, `find_by_email`, `list_by_state`, `insert`, `update`, `revoke_by_id`, `delete_by_id`, `exists_by_email`.
+- Mappers: `to_dto`, `to_dtos`, `to_entity`, `to_response`.
+
+### External integrations — wrapper pattern
+
+Every third-party integration (OpenAI, Stripe, ASSIST.org scrapers, OAuth or email providers) must live behind a dedicated wrapper:
+
+- `apps/api/src/integrations/<provider>/wrapper.py`, or `client.py` + `mappers.py` + `dtos.py`.
+- Each wrapper exposes a narrow, provider-agnostic internal interface (`Protocol` / ABC) that accepts and returns internal DTOs and raises internal domain exceptions.
+- Never leak vendor SDK objects, raw HTTP responses, or vendor-specific error classes into Services, Orchestrators, or Controllers.
+- Name wrappers after the provider and role, for example `OpenAICounselorWrapper`, `StripeBillingWrapper`, and `AssistOrgWrapper`, so swapping or mocking a provider in tests is trivial.
+
+### Frontend (`pstack` / TypeScript and React)
+
+- Keep `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes`.
+- Use zero `any` and zero `@ts-ignore`.
+- Validate boundaries with Zod and derive TypeScript types via `z.infer`. Do not hand-duplicate schema types.
+- Keep effects minimal.
+- Interactive modals must be accessible.
 
 ## Tests
 

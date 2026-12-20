@@ -5,9 +5,7 @@ from src.models.orm import (
     Major,
     Pathway,
     PipelineRun,
-    RefreshToken,
     StudentProfileRecord,
-    User,
 )
 
 __all__ = [
@@ -17,7 +15,5 @@ __all__ = [
     "Major",
     "Pathway",
     "PipelineRun",
-    "RefreshToken",
     "StudentProfileRecord",
-    "User",
 ]

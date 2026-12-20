@@ -1,12 +1,14 @@
-from src.models.orm import User
+from dataclasses import replace
+
+from src.models.orm import utcnow
+from src.modules.auth.dtos.user import UserDto
+from src.modules.auth.mappers.user import as_plan_tier, quota_limit_for
+from src.modules.auth.repository import UserRepository
 from src.repositories.anonymous_usage import AnonymousCounselorUsageRepository
-from src.repositories.user import UserRepository
 from src.schemas.auth import (
     ANONYMOUS_COUNSELOR_QUOTA,
-    FREE_COUNSELOR_QUOTA,
     CounselorQuotaError,
 )
-from src.services.auth import as_plan_tier, quota_limit_for
 
 
 class CounselorQuotaExceeded(Exception):
@@ -24,13 +26,13 @@ class CounselorQuotaService:
         self._users = users
         self._anonymous_usage = anonymous_usage
 
-    async def enforce_and_consume(self, *, user: User | None, anonymous_key: str) -> None:
+    async def consume_counselor_quota(self, *, user: UserDto | None, anonymous_key: str) -> None:
         if user is not None:
             await self._consume_user(user)
             return
         await self._consume_anonymous(anonymous_key)
 
-    async def _consume_user(self, user: User) -> None:
+    async def _consume_user(self, user: UserDto) -> None:
         limit = quota_limit_for(user.plan_tier)
         if limit is None:
             return
@@ -43,7 +45,13 @@ class CounselorQuotaService:
                     counselor_quota_limit=limit,
                 )
             )
-        await self._users.increment_counselor_queries(user)
+        await self._users.update(
+            replace(
+                user,
+                counselor_queries_used=user.counselor_queries_used + 1,
+                updated_at=utcnow(),
+            )
+        )
 
     async def _consume_anonymous(self, anonymous_key: str) -> None:
         row = await self._anonymous_usage.get(anonymous_key)
@@ -58,12 +66,3 @@ class CounselorQuotaService:
                 )
             )
         await self._anonymous_usage.increment(anonymous_key)
-
-
-# Re-export for callers that only need the free-tier constant.
-__all__ = [
-    "ANONYMOUS_COUNSELOR_QUOTA",
-    "CounselorQuotaExceeded",
-    "CounselorQuotaService",
-    "FREE_COUNSELOR_QUOTA",
-]
