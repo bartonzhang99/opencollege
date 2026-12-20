@@ -1,5 +1,5 @@
 export { ApiError, OpenCollegeClient, createClient } from "./client";
-export type { ApiClientOptions, ExplorerQuery } from "./client";
+export type { ApiClientOptions, ExplorerQuery, TransferTrackerPlanQuery } from "./client";
 export {
   createLocalStorageTokenStorage,
   createMemoryTokenStorage,
@@ -20,8 +20,11 @@ export {
   pricingResponseSchema,
   roadmapSchema,
   savedProfileResponseSchema,
+  saveTransferProgressRequestSchema,
   tokenRefreshSchema,
   transferPathwaySchema,
+  transferTrackerOptionsSchema,
+  transferTrackerPlanSchema,
 } from "./schemas";
 export type {
   AuthSessionDto,
@@ -37,6 +40,14 @@ export type {
   PricingResponseDto,
   RoadmapDto,
   SavedProfileResponseDto,
+  SaveTransferProgressRequestDto,
   TokenRefreshDto,
   TransferPathwayDto,
+  TransferTrackerOptionsDto,
+  TransferTrackerPlanDto,
+  TransferCourseStatus,
+  TransferTagStatus,
+  MajorPrepItemDto,
+  CalGetcAreaProgressDto,
+  TagEvaluationDto,
 } from "./schemas";

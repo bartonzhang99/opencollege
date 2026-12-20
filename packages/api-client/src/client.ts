@@ -22,6 +22,9 @@ import {
   pricingResponseSchema,
   roadmapSchema,
   savedProfileResponseSchema,
+  saveTransferProgressRequestSchema,
+  transferTrackerOptionsSchema,
+  transferTrackerPlanSchema,
   type CounselorResponseDto,
   type ExplorerResponseDto,
   type GoogleLoginRequestDto,
@@ -31,8 +34,18 @@ import {
   type PricingResponseDto,
   type RoadmapDto,
   type SavedProfileResponseDto,
+  type SaveTransferProgressRequestDto,
+  type TransferTrackerOptionsDto,
+  type TransferTrackerPlanDto,
 } from "./schemas";
 import type { TokenStorage } from "./token-storage";
+
+export type TransferTrackerPlanQuery = {
+  readonly profileId?: string;
+  readonly ccId?: string;
+  readonly major?: string;
+  readonly targetSchools?: readonly string[];
+};
 
 export type ExplorerQuery = {
   readonly track?: "undergrad" | "cc_transfer";
@@ -67,7 +80,7 @@ export type ApiClientOptions = {
 };
 
 type RequestOptions = {
-  readonly method?: "GET" | "POST";
+  readonly method?: "GET" | "POST" | "PUT";
   readonly body?: unknown;
   readonly auth?: boolean;
   readonly retryOnUnauthorized?: boolean;
@@ -222,6 +235,33 @@ export class OpenCollegeClient {
 
   getMyProfile(): Promise<SavedProfileResponseDto> {
     return this.get("/api/profiles/me", savedProfileResponseSchema);
+  }
+
+  getTransferTrackerOptions(): Promise<TransferTrackerOptionsDto> {
+    return this.get("/api/transfer-tracker/options", transferTrackerOptionsSchema);
+  }
+
+  getTransferTrackerPlan(query: TransferTrackerPlanQuery = {}): Promise<TransferTrackerPlanDto> {
+    const params = new URLSearchParams();
+    if (query.profileId) params.set("profile_id", query.profileId);
+    if (query.ccId) params.set("cc_id", query.ccId);
+    if (query.major) params.set("major", query.major);
+    if (query.targetSchools && query.targetSchools.length > 0) {
+      params.set("target_schools", query.targetSchools.join(","));
+    }
+    const encoded = params.toString();
+    const suffix = encoded.length > 0 ? `?${encoded}` : "";
+    return this.get(`/api/transfer-tracker/plan${suffix}`, transferTrackerPlanSchema);
+  }
+
+  saveTransferTrackerProgress(
+    input: SaveTransferProgressRequestDto,
+  ): Promise<TransferTrackerPlanDto> {
+    const payload = saveTransferProgressRequestSchema.parse(input);
+    return this.request("/api/transfer-tracker/progress", transferTrackerPlanSchema, {
+      method: "PUT",
+      body: payload,
+    });
   }
 
   private async persistSession(session: AuthSession): Promise<void> {

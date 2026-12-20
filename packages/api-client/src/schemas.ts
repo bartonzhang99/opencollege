@@ -158,6 +158,148 @@ export const savedProfileResponseSchema = z.object({
   profile: studentProfileSchema,
 });
 
+export const transferCourseStatusSchema = z.enum(["not_started", "in_progress", "completed"]);
+export const transferTagStatusSchema = z.enum([
+  "eligible",
+  "on_track",
+  "at_risk",
+  "not_eligible",
+  "not_offered",
+]);
+export const transferUnitSystemSchema = z.enum(["semester", "quarter"]);
+export const transferPrioritySchema = z.enum(["required", "strongly_recommended"]);
+
+export const transferCitationSchema = sourceCitationSchema;
+
+export const transferCourseStatusValueSchema = z.object({
+  status: transferCourseStatusSchema,
+  grade: z.string().nullable().optional(),
+});
+
+export const transferCollegeOptionSchema = z.object({
+  id: z.string().min(1),
+  name: localizedTextSchema,
+  city: z.string().min(1),
+  unit_system: transferUnitSystemSchema,
+  citation: transferCitationSchema,
+});
+
+export const transferCampusOptionSchema = z.object({
+  id: z.string().min(1),
+  name: localizedTextSchema,
+  kind: z.enum(["uc", "csu"]),
+  tag_participates: z.boolean(),
+  citation: transferCitationSchema,
+});
+
+export const transferMajorOptionSchema = z.object({
+  slug: z.string().min(1),
+  name: localizedTextSchema,
+});
+
+export const transferCalGetcAreaMetaSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  title: localizedTextSchema,
+  semester_units: z.number(),
+  quarter_units: z.number(),
+  course_count: z.number().int(),
+  counts_toward_eleven: z.boolean(),
+  citation: transferCitationSchema,
+});
+
+export const transferTrackerOptionsSchema = z.object({
+  community_colleges: z.array(transferCollegeOptionSchema),
+  majors: z.array(transferMajorOptionSchema),
+  campuses: z.array(transferCampusOptionSchema),
+  cal_getc_areas: z.array(transferCalGetcAreaMetaSchema),
+  citations: z.array(transferCitationSchema),
+});
+
+export const articulatedCourseSchema = z.object({
+  code: z.string().min(1),
+  title: localizedTextSchema,
+  units: z.number(),
+});
+
+export const majorPrepItemSchema = z.object({
+  id: z.string().min(1),
+  title: localizedTextSchema,
+  priority: transferPrioritySchema,
+  courses: z.array(articulatedCourseSchema),
+  status: transferCourseStatusSchema,
+  grade: z.string().nullable(),
+  citation: transferCitationSchema,
+});
+
+export const calGetcAreaProgressSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  title: localizedTextSchema,
+  semester_units: z.number(),
+  quarter_units: z.number(),
+  status: transferCourseStatusSchema,
+  counts_toward_eleven: z.boolean(),
+  citation: transferCitationSchema,
+});
+
+export const tagReasonSchema = z.object({
+  code: z.string().min(1),
+  message: localizedTextSchema,
+});
+
+export const tagEvaluationSchema = z.object({
+  campus_id: z.string().min(1),
+  campus_name: localizedTextSchema,
+  status: transferTagStatusSchema,
+  gpa_floor: z.number().nullable(),
+  reasons: z.array(tagReasonSchema),
+  citation: transferCitationSchema,
+});
+
+export const transferProgressMetricsSchema = z.object({
+  transferable_units_completed: z.number(),
+  transferable_units_target: z.number(),
+  transferable_units_target_native: z.number(),
+  major_prep_completed: z.number().int(),
+  major_prep_total: z.number().int(),
+  cal_getc_completed: z.number().int(),
+  cal_getc_total: z.number().int(),
+  cal_getc_lab_completed: z.boolean(),
+});
+
+export const transferTrackerPlanSchema = z.object({
+  profile_id: z.string().nullable(),
+  cc_id: z.string().min(1),
+  major_slug: z.string().min(1),
+  target_school_ids: z.array(z.string().min(1)),
+  current_gpa: z.number(),
+  completed_transferable_units: z.number(),
+  unit_system: transferUnitSystemSchema,
+  english_completed_count: z.number().int(),
+  math_completed: z.boolean(),
+  course_statuses: z.record(transferCourseStatusValueSchema),
+  cal_getc_statuses: z.record(transferCourseStatusValueSchema),
+  metrics: transferProgressMetricsSchema,
+  major_prep: z.array(majorPrepItemSchema),
+  cal_getc: z.array(calGetcAreaProgressSchema),
+  tag_evaluations: z.array(tagEvaluationSchema),
+  citations: z.array(transferCitationSchema),
+});
+
+export const saveTransferProgressRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  cc_id: z.string().min(1),
+  major_slug: z.string().min(1),
+  target_school_ids: z.array(z.string().min(1)).min(1),
+  current_gpa: z.number().min(0).max(4),
+  completed_transferable_units: z.number().min(0).max(200),
+  english_completed_count: z.number().int().min(0).max(2).optional(),
+  math_completed: z.boolean().optional(),
+  course_statuses: z.record(transferCourseStatusValueSchema),
+  cal_getc_statuses: z.record(transferCourseStatusValueSchema),
+});
+
 export const googleLoginRequestSchema = z.object({
   id_token: z.string().min(1),
   claim_profile_id: z.string().min(1).max(36).optional(),
@@ -181,6 +323,14 @@ export type KbStatusResponseDto = z.infer<typeof kbStatusResponseSchema>;
 export type CounselorResponseDto = z.infer<typeof counselorResponseSchema>;
 export type MajorsResponseDto = z.infer<typeof majorsResponseSchema>;
 export type SavedProfileResponseDto = z.infer<typeof savedProfileResponseSchema>;
+export type TransferTrackerOptionsDto = z.infer<typeof transferTrackerOptionsSchema>;
+export type TransferTrackerPlanDto = z.infer<typeof transferTrackerPlanSchema>;
+export type SaveTransferProgressRequestDto = z.infer<typeof saveTransferProgressRequestSchema>;
+export type TransferCourseStatus = z.infer<typeof transferCourseStatusSchema>;
+export type TransferTagStatus = z.infer<typeof transferTagStatusSchema>;
+export type MajorPrepItemDto = z.infer<typeof majorPrepItemSchema>;
+export type CalGetcAreaProgressDto = z.infer<typeof calGetcAreaProgressSchema>;
+export type TagEvaluationDto = z.infer<typeof tagEvaluationSchema>;
 export type GoogleLoginRequestDto = z.infer<typeof googleLoginRequestSchema>;
 export type AuthSessionDto = z.infer<typeof authSessionSchema>;
 export type AuthUserDto = z.infer<typeof authUserSchema>;
