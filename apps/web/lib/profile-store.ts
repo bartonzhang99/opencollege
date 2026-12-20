@@ -1,13 +1,15 @@
 import { parseStudentProfile, type StudentProfile } from "@opencollege/shared";
 
-const KEY = "opencollege.profile";
+const PROFILE_KEY = "opencollege.profile";
+const PROFILE_ID_KEY = "opencollege.profile_id";
+const ANONYMOUS_ID_KEY = "opencollege.anonymous_id";
 
 export function saveProfile(profile: StudentProfile): void {
-  window.localStorage.setItem(KEY, JSON.stringify(profile));
+  window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
 }
 
 export function loadProfile(): StudentProfile | null {
-  const raw = window.localStorage.getItem(KEY);
+  const raw = window.localStorage.getItem(PROFILE_KEY);
   if (!raw) {
     return null;
   }
@@ -17,4 +19,26 @@ export function loadProfile(): StudentProfile | null {
   } catch {
     return null;
   }
+}
+
+export function saveProfileId(profileId: string): void {
+  window.localStorage.setItem(PROFILE_ID_KEY, profileId);
+}
+
+export function loadProfileId(): string | null {
+  return window.localStorage.getItem(PROFILE_ID_KEY);
+}
+
+export function clearProfileId(): void {
+  window.localStorage.removeItem(PROFILE_ID_KEY);
+}
+
+export function getAnonymousId(): string {
+  const existing = window.localStorage.getItem(ANONYMOUS_ID_KEY);
+  if (existing) {
+    return existing;
+  }
+  const created = crypto.randomUUID();
+  window.localStorage.setItem(ANONYMOUS_ID_KEY, created);
+  return created;
 }

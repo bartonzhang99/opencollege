@@ -1,0 +1,59 @@
+import json
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.models.orm import StudentProfileRecord, utcnow
+from src.schemas.api import StudentProfile
+
+
+class StudentProfileRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def get_by_id(self, profile_id: str) -> StudentProfileRecord | None:
+        result = await self._session.execute(
+            select(StudentProfileRecord).where(StudentProfileRecord.id == profile_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def get_latest_for_user(self, user_id: str) -> StudentProfileRecord | None:
+        result = await self._session.execute(
+            select(StudentProfileRecord)
+            .where(StudentProfileRecord.user_id == user_id)
+            .order_by(StudentProfileRecord.updated_at.desc())
+        )
+        return result.scalars().first()
+
+    async def add(self, record: StudentProfileRecord) -> StudentProfileRecord:
+        self._session.add(record)
+        await self._session.flush()
+        return record
+
+    async def save_payload(
+        self,
+        record: StudentProfileRecord,
+        profile: StudentProfile,
+        *,
+        user_id: str | None,
+    ) -> StudentProfileRecord:
+        record.payload = json.dumps(profile.model_dump(mode="json"))
+        record.user_id = user_id
+        record.updated_at = utcnow()
+        await self._session.flush()
+        return record
+
+    async def claim_if_unattached(self, profile_id: str, user_id: str) -> StudentProfileRecord | None:
+        record = await self.get_by_id(profile_id)
+        if record is None or record.user_id is not None:
+            return None
+        record.user_id = user_id
+        record.updated_at = utcnow()
+        await self._session.flush()
+        return record
+
+    def parse_profile(self, record: StudentProfileRecord) -> StudentProfile:
+        from pydantic import TypeAdapter
+
+        adapter: TypeAdapter[StudentProfile] = TypeAdapter(StudentProfile)
+        return adapter.validate_python(json.loads(record.payload))

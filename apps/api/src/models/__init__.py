@@ -1,3 +1,23 @@
-from src.models.orm import Institution, KbSource, Major, Pathway, PipelineRun
+from src.models.orm import (
+    AnonymousCounselorUsage,
+    Institution,
+    KbSource,
+    Major,
+    Pathway,
+    PipelineRun,
+    RefreshToken,
+    StudentProfileRecord,
+    User,
+)
 
-__all__ = ["Institution", "KbSource", "Major", "Pathway", "PipelineRun"]
+__all__ = [
+    "AnonymousCounselorUsage",
+    "Institution",
+    "KbSource",
+    "Major",
+    "Pathway",
+    "PipelineRun",
+    "RefreshToken",
+    "StudentProfileRecord",
+    "User",
+]

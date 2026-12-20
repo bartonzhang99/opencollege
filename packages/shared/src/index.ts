@@ -1,6 +1,10 @@
 export type {
   ApplicationPlan,
+  AuthSession,
+  AuthTokens,
+  AuthUser,
   CcTransferProfile,
+  CounselorQuotaError,
   CourseRequirement,
   Deadline,
   EligibilityFinding,
@@ -13,9 +17,11 @@ export type {
   KbSourceStatus,
   Locale,
   LocalizedText,
+  PlanTier,
   PricingPlan,
   PricingPlanId,
   Roadmap,
+  SavedStudentProfile,
   SchoolFit,
   SemesterPlan,
   SourceCitation,
@@ -37,14 +43,19 @@ export {
 } from "./gpa";
 export type { GradedCourse } from "./gpa";
 export {
+  authSessionSchema,
+  authUserSchema,
   ccTransferProfileSchema,
+  counselorQuotaErrorSchema,
   englishProficiencySchema,
   localeSchema,
   localizedTextSchema,
   parseLocale,
   parseStudentProfile,
+  planTierSchema,
   sourceCitationSchema,
   studentProfileSchema,
+  tokenRefreshSchema,
   undergradProfileSchema,
 } from "./validators";
 export type { ParsedStudentProfile } from "./validators";

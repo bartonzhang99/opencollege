@@ -1,18 +1,32 @@
-from fastapi import Depends
+from fastapi import Depends, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db import get_session
+from src.models.orm import User
+from src.orchestrators.auth import AuthOrchestrator
 from src.orchestrators.counselor import CounselorOrchestrator
+from src.orchestrators.profile import ProfileOrchestrator
 from src.orchestrators.roadmap import RoadmapOrchestrator
+from src.repositories.anonymous_usage import AnonymousCounselorUsageRepository
 from src.repositories.institution import InstitutionRepository
 from src.repositories.kb import KnowledgeRepository
 from src.repositories.pathway import PathwayRepository
+from src.repositories.refresh_token import RefreshTokenRepository
+from src.repositories.student_profile import StudentProfileRepository
+from src.repositories.user import UserRepository
+from src.services.auth import AuthError, AuthService
 from src.services.billing import BillingService
 from src.services.counselor import CounselorService
 from src.services.institution import InstitutionService
 from src.services.knowledge_retrieval import KnowledgeRetrievalService
+from src.services.profile import ProfileService
+from src.services.quota import CounselorQuotaService
 from src.services.roadmap import RoadmapService
+from src.services.tokens import decode_access_token
 from src.services.transfer_eligibility import TransferEligibilityService
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def institution_repo(session: AsyncSession = Depends(get_session)) -> InstitutionRepository:
@@ -27,6 +41,24 @@ def kb_repo(session: AsyncSession = Depends(get_session)) -> KnowledgeRepository
     return KnowledgeRepository(session)
 
 
+def user_repo(session: AsyncSession = Depends(get_session)) -> UserRepository:
+    return UserRepository(session)
+
+
+def refresh_token_repo(session: AsyncSession = Depends(get_session)) -> RefreshTokenRepository:
+    return RefreshTokenRepository(session)
+
+
+def student_profile_repo(session: AsyncSession = Depends(get_session)) -> StudentProfileRepository:
+    return StudentProfileRepository(session)
+
+
+def anonymous_usage_repo(
+    session: AsyncSession = Depends(get_session),
+) -> AnonymousCounselorUsageRepository:
+    return AnonymousCounselorUsageRepository(session)
+
+
 def institution_service(
     institutions: InstitutionRepository = Depends(institution_repo),
     pathways: PathwayRepository = Depends(pathway_repo),
@@ -36,6 +68,27 @@ def institution_service(
 
 def billing_service() -> BillingService:
     return BillingService()
+
+
+def auth_service(
+    users: UserRepository = Depends(user_repo),
+    refresh_tokens: RefreshTokenRepository = Depends(refresh_token_repo),
+    profiles: StudentProfileRepository = Depends(student_profile_repo),
+) -> AuthService:
+    return AuthService(users, refresh_tokens, profiles)
+
+
+def profile_service(
+    profiles: StudentProfileRepository = Depends(student_profile_repo),
+) -> ProfileService:
+    return ProfileService(profiles)
+
+
+def quota_service(
+    users: UserRepository = Depends(user_repo),
+    anonymous_usage: AnonymousCounselorUsageRepository = Depends(anonymous_usage_repo),
+) -> CounselorQuotaService:
+    return CounselorQuotaService(users, anonymous_usage)
 
 
 def roadmap_orchestrator(
@@ -50,10 +103,66 @@ def roadmap_orchestrator(
 
 
 def counselor_orchestrator(
+    session: AsyncSession = Depends(get_session),
     institutions: InstitutionRepository = Depends(institution_repo),
     pathways: PathwayRepository = Depends(pathway_repo),
+    quota: CounselorQuotaService = Depends(quota_service),
 ) -> CounselorOrchestrator:
     return CounselorOrchestrator(
         KnowledgeRetrievalService(institutions, pathways),
         CounselorService(),
+        quota,
+        session,
     )
+
+
+def auth_orchestrator(
+    session: AsyncSession = Depends(get_session),
+    auth: AuthService = Depends(auth_service),
+) -> AuthOrchestrator:
+    return AuthOrchestrator(session, auth)
+
+
+def profile_orchestrator(
+    session: AsyncSession = Depends(get_session),
+    profiles: ProfileService = Depends(profile_service),
+) -> ProfileOrchestrator:
+    return ProfileOrchestrator(session, profiles)
+
+
+async def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    auth: AuthService = Depends(auth_service),
+) -> User | None:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        return None
+    user_id = decode_access_token(credentials.credentials)
+    if user_id is None:
+        return None
+    try:
+        return await auth.get_user(user_id)
+    except AuthError:
+        return None
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    auth: AuthService = Depends(auth_service),
+) -> User:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="Authentication required")
+    user_id = decode_access_token(credentials.credentials)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    try:
+        return await auth.get_user(user_id)
+    except AuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+
+
+def anonymous_counselor_key(request: Request) -> str:
+    header = request.headers.get("x-anonymous-id", "").strip()
+    if header:
+        return f"anon:{header[:128]}"
+    host = request.client.host if request.client is not None else "unknown"
+    return f"ip:{host}"

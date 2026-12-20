@@ -1,4 +1,8 @@
-import { createClient } from "@opencollege/api-client";
+import {
+  createClient,
+  createLocalStorageTokenStorage,
+} from "@opencollege/api-client";
+import { getAnonymousId, loadProfileId } from "@/lib/profile-store";
 
 export function apiBaseUrl(): string {
   const publicUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -12,5 +16,12 @@ export function apiBaseUrl(): string {
 }
 
 export function api() {
-  return createClient(apiBaseUrl());
+  if (typeof window === "undefined") {
+    return createClient(apiBaseUrl());
+  }
+  return createClient(apiBaseUrl(), {
+    tokenStorage: createLocalStorageTokenStorage(window.localStorage),
+    getAnonymousId: () => getAnonymousId(),
+    getProfileId: () => loadProfileId(),
+  });
 }

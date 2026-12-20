@@ -1,3 +1,5 @@
+import logging
+import secrets
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from pydantic import AliasChoices, Field
@@ -5,6 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SQLITE_FALLBACK_URL = "sqlite+aiosqlite:///./opencollege.db"
 DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+logger = logging.getLogger(__name__)
 
 
 def normalize_database_url(raw: str | None) -> str:
@@ -53,6 +56,24 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
+    jwt_secret: str = Field(
+        default="",
+        validation_alias=AliasChoices("JWT_SECRET", "jwt_secret"),
+    )
+    jwt_access_token_expire_minutes: int = Field(
+        default=30,
+        validation_alias=AliasChoices(
+            "JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
+            "jwt_access_token_expire_minutes",
+        ),
+    )
+    jwt_refresh_token_expire_days: int = Field(
+        default=14,
+        validation_alias=AliasChoices(
+            "JWT_REFRESH_TOKEN_EXPIRE_DAYS",
+            "jwt_refresh_token_expire_days",
+        ),
+    )
 
     @property
     def sqlalchemy_database_url(self) -> str:
@@ -63,4 +84,14 @@ class Settings(BaseSettings):
         return parse_cors_origins(self.cors_origins_value)
 
 
-settings = Settings()
+def _with_jwt_secret(loaded: Settings) -> Settings:
+    if loaded.jwt_secret.strip():
+        return loaded
+    logger.warning(
+        "JWT_SECRET is unset; using an ephemeral development secret. "
+        "Set JWT_SECRET in production so tokens survive restarts."
+    )
+    return loaded.model_copy(update={"jwt_secret": secrets.token_urlsafe(48)})
+
+
+settings = _with_jwt_secret(Settings())

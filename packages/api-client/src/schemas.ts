@@ -1,7 +1,11 @@
 import {
+  authSessionSchema,
+  authUserSchema,
+  counselorQuotaErrorSchema,
   localizedTextSchema,
   sourceCitationSchema,
   studentProfileSchema,
+  tokenRefreshSchema,
 } from "@opencollege/shared";
 import { z } from "zod";
 
@@ -147,6 +151,19 @@ export const majorsResponseSchema = z.object({
   majors: z.array(majorSchema),
 });
 
+export const savedProfileResponseSchema = z.object({
+  id: z.string().min(1),
+  user_id: z.string().nullable(),
+  profile: studentProfileSchema,
+});
+
+export {
+  authSessionSchema,
+  authUserSchema,
+  counselorQuotaErrorSchema,
+  tokenRefreshSchema,
+};
+
 export type InstitutionSummaryDto = z.infer<typeof institutionSummarySchema>;
 export type InstitutionDetailDto = z.infer<typeof institutionDetailSchema>;
 export type ExplorerResponseDto = z.infer<typeof explorerResponseSchema>;
@@ -156,3 +173,8 @@ export type PricingResponseDto = z.infer<typeof pricingResponseSchema>;
 export type KbStatusResponseDto = z.infer<typeof kbStatusResponseSchema>;
 export type CounselorResponseDto = z.infer<typeof counselorResponseSchema>;
 export type MajorsResponseDto = z.infer<typeof majorsResponseSchema>;
+export type SavedProfileResponseDto = z.infer<typeof savedProfileResponseSchema>;
+export type AuthSessionDto = z.infer<typeof authSessionSchema>;
+export type AuthUserDto = z.infer<typeof authUserSchema>;
+export type TokenRefreshDto = z.infer<typeof tokenRefreshSchema>;
+export type CounselorQuotaErrorDto = z.infer<typeof counselorQuotaErrorSchema>;

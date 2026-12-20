@@ -2,6 +2,43 @@ import { z } from "zod";
 
 export const localeSchema = z.enum(["en", "zh-Hans"]);
 
+export const planTierSchema = z.enum(["free", "pro_monthly", "cycle_pass"]);
+
+export const authUserSchema = z.object({
+  id: z.string().min(1),
+  email: z.string().email(),
+  display_name: z.string().nullable(),
+  preferred_locale: localeSchema,
+  plan_tier: planTierSchema,
+  counselor_queries_used: z.number().int().min(0),
+  counselor_quota_limit: z.number().int().nullable(),
+  profile_id: z.string().nullable(),
+  is_active: z.boolean(),
+  created_at: z.string().min(1),
+});
+
+export const authSessionSchema = z.object({
+  user: authUserSchema,
+  access_token: z.string().min(1),
+  refresh_token: z.string().min(1),
+  token_type: z.literal("bearer"),
+});
+
+export const tokenRefreshSchema = z.object({
+  access_token: z.string().min(1),
+  refresh_token: z.string().min(1),
+  token_type: z.literal("bearer"),
+});
+
+export const counselorQuotaErrorSchema = z.object({
+  code: z.literal("counselor_quota_exceeded"),
+  message: z.string().min(1),
+  plan_tier: z.union([planTierSchema, z.literal("anonymous")]),
+  counselor_queries_used: z.number().int().min(0),
+  counselor_quota_limit: z.number().int().min(0),
+  upgrade_required: z.boolean(),
+});
+
 export const localizedTextSchema = z.object({
   en: z.string().min(1),
   "zh-Hans": z.string().min(1),
