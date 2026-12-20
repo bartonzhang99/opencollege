@@ -11,6 +11,7 @@ This is a free proof-of-concept path: Render Free for the FastAPI service, Verce
    - `CORS_ORIGINS`: comma-separated browser origins, for example `http://localhost:3000,https://your-app.vercel.app`
    - `DATABASE_URL`: leave unset for SQLite, or paste a Neon URL later
    - `OPENAI_API_KEY`: leave unset to keep the grounded counselor
+   - `JWT_SECRET`: generated automatically by the Blueprint (`generateValue: true`). Keep this value stable so signed-in sessions survive restarts.
 5. Deploy. Copy the service URL, for example `https://opencollege-api.onrender.com`.
 6. Check `https://opencollege-api.onrender.com/health`. It should return `{"status":"ok",...}` quickly.
 

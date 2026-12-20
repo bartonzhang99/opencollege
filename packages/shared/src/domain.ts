@@ -1,5 +1,47 @@
 export type Locale = "en" | "zh-Hans";
 
+export type PlanTier = "free" | "pro_monthly" | "cycle_pass";
+
+export type AuthUser = {
+  readonly id: string;
+  readonly email: string;
+  readonly display_name: string | null;
+  readonly preferred_locale: Locale;
+  readonly plan_tier: PlanTier;
+  readonly counselor_queries_used: number;
+  readonly counselor_quota_limit: number | null;
+  readonly profile_id: string | null;
+  readonly is_active: boolean;
+  readonly created_at: string;
+};
+
+export type AuthTokens = {
+  readonly accessToken: string;
+  readonly refreshToken: string;
+};
+
+export type AuthSession = {
+  readonly user: AuthUser;
+  readonly access_token: string;
+  readonly refresh_token: string;
+  readonly token_type: "bearer";
+};
+
+export type CounselorQuotaError = {
+  readonly code: "counselor_quota_exceeded";
+  readonly message: string;
+  readonly plan_tier: PlanTier | "anonymous";
+  readonly counselor_queries_used: number;
+  readonly counselor_quota_limit: number;
+  readonly upgrade_required: boolean;
+};
+
+export type SavedStudentProfile = {
+  readonly id: string;
+  readonly user_id: string | null;
+  readonly profile: StudentProfile;
+};
+
 export type Track = "undergrad" | "cc_transfer";
 
 export type InstitutionKind = "university" | "community_college";

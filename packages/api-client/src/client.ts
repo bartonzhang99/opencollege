@@ -1,4 +1,16 @@
-import type { Locale, StudentProfile } from "@opencollege/shared";
+import type {
+  AuthSession,
+  AuthUser,
+  CounselorQuotaError,
+  Locale,
+  StudentProfile,
+} from "@opencollege/shared";
+import {
+  authSessionSchema,
+  authUserSchema,
+  counselorQuotaErrorSchema,
+  tokenRefreshSchema,
+} from "@opencollege/shared";
 import { z } from "zod";
 import {
   counselorResponseSchema,
@@ -8,6 +20,7 @@ import {
   majorsResponseSchema,
   pricingResponseSchema,
   roadmapSchema,
+  savedProfileResponseSchema,
   type CounselorResponseDto,
   type ExplorerResponseDto,
   type InstitutionDetailDto,
@@ -15,7 +28,9 @@ import {
   type MajorsResponseDto,
   type PricingResponseDto,
   type RoadmapDto,
+  type SavedProfileResponseDto,
 } from "./schemas";
+import type { TokenStorage } from "./token-storage";
 
 export type ExplorerQuery = {
   readonly track?: "undergrad" | "cc_transfer";
@@ -28,26 +43,52 @@ export type ExplorerQuery = {
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly detail: unknown;
+  readonly quota: CounselorQuotaError | null;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, detail: unknown = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.detail = detail;
+    const parsed = counselorQuotaErrorSchema.safeParse(detail);
+    this.quota = parsed.success ? parsed.data : null;
   }
 }
 
 export type ApiClientOptions = {
   readonly baseUrl: string;
   readonly fetchImpl?: typeof fetch;
+  readonly tokenStorage?: TokenStorage;
+  readonly getAnonymousId?: () => string | null | Promise<string | null>;
+  readonly getProfileId?: () => string | null | Promise<string | null>;
+};
+
+type RequestOptions = {
+  readonly method?: "GET" | "POST";
+  readonly body?: unknown;
+  readonly auth?: boolean;
+  readonly retryOnUnauthorized?: boolean;
 };
 
 export class OpenCollegeClient {
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
+  private readonly tokenStorage: TokenStorage | undefined;
+  private readonly getAnonymousId:
+    | (() => string | null | Promise<string | null>)
+    | undefined;
+  private readonly getProfileId:
+    | (() => string | null | Promise<string | null>)
+    | undefined;
+  private refreshInFlight: Promise<boolean> | null = null;
 
   constructor(options: ApiClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
     this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis);
+    this.tokenStorage = options.tokenStorage;
+    this.getAnonymousId = options.getAnonymousId;
+    this.getProfileId = options.getProfileId;
   }
 
   explore(query: ExplorerQuery = {}): Promise<ExplorerResponseDto> {
@@ -91,11 +132,96 @@ export class OpenCollegeClient {
     return this.get("/api/kb/status", kbStatusResponseSchema);
   }
 
-  private async get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-    const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
-      headers: { Accept: "application/json" },
+  async register(input: {
+    readonly email: string;
+    readonly password: string;
+    readonly display_name?: string;
+    readonly preferred_locale?: Locale;
+    readonly claim_profile_id?: string;
+  }): Promise<AuthSession> {
+    const session = await this.request("/api/auth/register", authSessionSchema, {
+      method: "POST",
+      body: input,
+      auth: false,
+      retryOnUnauthorized: false,
     });
-    return this.parse(response, schema);
+    await this.persistSession(session);
+    return session;
+  }
+
+  async login(input: {
+    readonly email: string;
+    readonly password: string;
+    readonly claim_profile_id?: string;
+  }): Promise<AuthSession> {
+    const session = await this.request("/api/auth/login", authSessionSchema, {
+      method: "POST",
+      body: input,
+      auth: false,
+      retryOnUnauthorized: false,
+    });
+    await this.persistSession(session);
+    return session;
+  }
+
+  async refresh(): Promise<boolean> {
+    return this.refreshTokens();
+  }
+
+  async logout(): Promise<void> {
+    const refreshToken = this.tokenStorage
+      ? await this.tokenStorage.getRefreshToken()
+      : null;
+    try {
+      if (refreshToken) {
+        await this.request("/api/auth/logout", z.null(), {
+          method: "POST",
+          body: { refresh_token: refreshToken },
+          auth: false,
+          retryOnUnauthorized: false,
+        });
+      }
+    } finally {
+      if (this.tokenStorage) {
+        await this.tokenStorage.clear();
+      }
+    }
+  }
+
+  getMe(): Promise<AuthUser> {
+    return this.get("/api/auth/me", authUserSchema);
+  }
+
+  async saveProfile(profile: StudentProfile): Promise<SavedProfileResponseDto> {
+    return this.request("/api/profiles", savedProfileResponseSchema, {
+      method: "POST",
+      body: profile,
+    });
+  }
+
+  getProfile(profileId: string): Promise<SavedProfileResponseDto> {
+    return this.get(
+      `/api/profiles/${encodeURIComponent(profileId)}`,
+      savedProfileResponseSchema,
+    );
+  }
+
+  getMyProfile(): Promise<SavedProfileResponseDto> {
+    return this.get("/api/profiles/me", savedProfileResponseSchema);
+  }
+
+  private async persistSession(session: AuthSession): Promise<void> {
+    if (!this.tokenStorage) {
+      return;
+    }
+    await this.tokenStorage.setTokens({
+      accessToken: session.access_token,
+      refreshToken: session.refresh_token,
+    });
+  }
+
+  private async get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+    return this.request(path, schema, { method: "GET" });
   }
 
   private async post<T>(
@@ -103,26 +229,128 @@ export class OpenCollegeClient {
     body: unknown,
     schema: z.ZodType<T>,
   ): Promise<T> {
-    const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+    return this.request(path, schema, { method: "POST", body });
+  }
+
+  private async request<T>(
+    path: string,
+    schema: z.ZodType<T>,
+    options: RequestOptions = {},
+  ): Promise<T> {
+    const response = await this.send(path, options);
+    if (
+      response.status === 401 &&
+      options.retryOnUnauthorized !== false &&
+      this.tokenStorage
+    ) {
+      const refreshed = await this.refreshTokens();
+      if (refreshed) {
+        const retried = await this.send(path, options);
+        return this.parse(retried, schema);
+      }
+    }
     return this.parse(response, schema);
   }
 
+  private async send(path: string, options: RequestOptions): Promise<Response> {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (options.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+    }
+    if (options.auth !== false && this.tokenStorage) {
+      const accessToken = await this.tokenStorage.getAccessToken();
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`;
+      }
+    }
+    if (this.getAnonymousId) {
+      const anonymousId = await this.getAnonymousId();
+      if (anonymousId) {
+        headers["X-Anonymous-Id"] = anonymousId;
+      }
+    }
+    if (this.getProfileId && path === "/api/profiles") {
+      const profileId = await this.getProfileId();
+      if (profileId) {
+        headers["X-Profile-Id"] = profileId;
+      }
+    }
+    const init: RequestInit = {
+      method: options.method ?? "GET",
+      headers,
+    };
+    if (options.body !== undefined) {
+      init.body = JSON.stringify(options.body);
+    }
+    return this.fetchImpl(`${this.baseUrl}${path}`, init);
+  }
+
+  private async refreshTokens(): Promise<boolean> {
+    if (!this.tokenStorage) {
+      return false;
+    }
+    if (this.refreshInFlight) {
+      return this.refreshInFlight;
+    }
+    this.refreshInFlight = this.performRefresh().finally(() => {
+      this.refreshInFlight = null;
+    });
+    return this.refreshInFlight;
+  }
+
+  private async performRefresh(): Promise<boolean> {
+    if (!this.tokenStorage) {
+      return false;
+    }
+    const refreshToken = await this.tokenStorage.getRefreshToken();
+    if (!refreshToken) {
+      return false;
+    }
+    const response = await this.send("/api/auth/refresh", {
+      method: "POST",
+      body: { refresh_token: refreshToken },
+      auth: false,
+    });
+    if (!response.ok) {
+      await this.tokenStorage.clear();
+      return false;
+    }
+    const payload: unknown = await response.json().catch(() => null);
+    const parsed = tokenRefreshSchema.safeParse(payload);
+    if (!parsed.success) {
+      await this.tokenStorage.clear();
+      return false;
+    }
+    await this.tokenStorage.setTokens({
+      accessToken: parsed.data.access_token,
+      refreshToken: parsed.data.refresh_token,
+    });
+    return true;
+  }
+
   private async parse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+    if (response.status === 204) {
+      return schema.parse(null);
+    }
     const payload: unknown = await response.json().catch(() => null);
     if (!response.ok) {
-      throw new ApiError(response.status, `Request failed with ${response.status}`);
+      const detail =
+        payload && typeof payload === "object" && "detail" in payload
+          ? (payload as { detail: unknown }).detail
+          : payload;
+      throw new ApiError(
+        response.status,
+        `Request failed with ${response.status}`,
+        detail,
+      );
     }
     return schema.parse(payload);
   }
 }
 
-export function createClient(baseUrl: string): OpenCollegeClient {
-  return new OpenCollegeClient({ baseUrl });
+export function createClient(
+  baseUrl: string,
+  options: Omit<ApiClientOptions, "baseUrl"> = {},
+): OpenCollegeClient {
+  return new OpenCollegeClient({ baseUrl, ...options });
 }

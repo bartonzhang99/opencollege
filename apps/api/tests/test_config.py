@@ -35,3 +35,13 @@ def test_settings_read_cors_origins_and_empty_database_url(monkeypatch) -> None:
     loaded = Settings()
     assert loaded.cors_origins == ["http://localhost:3000", "https://opencollege.vercel.app"]
     assert loaded.sqlalchemy_database_url.startswith("sqlite")
+
+
+def test_settings_read_jwt_configuration(monkeypatch) -> None:
+    monkeypatch.setenv("JWT_SECRET", "unit-test-secret")
+    monkeypatch.setenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "15")
+    monkeypatch.setenv("JWT_REFRESH_TOKEN_EXPIRE_DAYS", "7")
+    loaded = Settings()
+    assert loaded.jwt_secret == "unit-test-secret"
+    assert loaded.jwt_access_token_expire_minutes == 15
+    assert loaded.jwt_refresh_token_expire_days == 7

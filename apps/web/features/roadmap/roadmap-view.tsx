@@ -5,31 +5,78 @@ import { localize } from "@opencollege/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CitationChip } from "@/components/citation-chip";
+import { SaveRoadmapBanner } from "@/features/auth/save-roadmap-banner";
+import { useAuth } from "@/features/auth/auth-provider";
 import { api } from "@/lib/api";
-import { loadProfile } from "@/lib/profile-store";
+import { loadProfile, saveProfile, saveProfileId } from "@/lib/profile-store";
 import { useLanguage } from "@/features/language/language-provider";
 
 export function RoadmapView() {
   const { t, locale } = useLanguage();
+  const { user } = useAuth();
   const [roadmap, setRoadmap] = useState<RoadmapDto | null>(null);
   const [schools, setSchools] = useState<InstitutionSummaryDto[]>([]);
   const [empty, setEmpty] = useState(false);
 
   useEffect(() => {
-    const profile = loadProfile();
-    if (!profile) {
-      setEmpty(true);
-      return;
-    }
-    api()
-      .explore()
-      .then((result) => setSchools(result.institutions))
-      .catch(() => setSchools([]));
-    api()
-      .roadmap(profile)
-      .then(setRoadmap)
-      .catch(() => setEmpty(true));
-  }, []);
+    let cancelled = false;
+
+    const load = async () => {
+      let profile = loadProfile();
+      if (!profile && user?.profile_id) {
+        try {
+          const saved = await api().getMyProfile();
+          saveProfile(saved.profile);
+          saveProfileId(saved.id);
+          profile = saved.profile;
+        } catch {
+          profile = null;
+        }
+      }
+      if (!profile) {
+        if (!cancelled) {
+          setEmpty(true);
+        }
+        return;
+      }
+      if (!cancelled) {
+        setEmpty(false);
+      }
+      api()
+        .explore()
+        .then((result) => {
+          if (!cancelled) {
+            setSchools(result.institutions);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setSchools([]);
+          }
+        });
+      api()
+        .roadmap(profile)
+        .then((result) => {
+          if (!cancelled) {
+            setRoadmap(result);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setEmpty(true);
+          }
+        });
+      api()
+        .saveProfile(profile)
+        .then((saved) => saveProfileId(saved.id))
+        .catch(() => undefined);
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const nameFor = (institutionId: string) => {
     const school = schools.find((item) => item.id === institutionId);
@@ -67,6 +114,7 @@ export function RoadmapView() {
 
   return (
     <div className="page fade-up">
+      <SaveRoadmapBanner />
       <h1 className="page-title">{t.roadmap.title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">
         {localize(roadmap.headline, locale)}

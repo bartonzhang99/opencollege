@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteTabBar } from "@/components/site-tab-bar";
+import { AuthModal } from "@/features/auth/auth-modal";
+import { AuthProvider } from "@/features/auth/auth-provider";
 import { LanguageProvider } from "@/features/language/language-provider";
 import "./globals.css";
 
@@ -23,10 +25,13 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
     <html lang="en">
       <body className="min-h-screen bg-paper font-sans text-ink antialiased">
         <LanguageProvider>
-          <SiteHeader />
-          <main>{children}</main>
-          <SiteFooter />
-          <SiteTabBar />
+          <AuthProvider>
+            <SiteHeader />
+            <main>{children}</main>
+            <SiteFooter />
+            <SiteTabBar />
+            <AuthModal />
+          </AuthProvider>
         </LanguageProvider>
       </body>
     </html>

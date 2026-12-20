@@ -1,7 +1,10 @@
-from sqlalchemy import Boolean, Float, String, Text
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.db import Base
+from src.models.ids import new_uuid, utcnow
 
 
 class Institution(Base):
@@ -53,3 +56,26 @@ class PipelineRun(Base):
     started_at: Mapped[str] = mapped_column(String(64))
     finished_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
     summary: Mapped[str] = mapped_column(Text, default="{}")
+
+
+class StudentProfileRecord(Base):
+    __tablename__ = "student_profiles"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("users.id"),
+        nullable=True,
+        index=True,
+    )
+    payload: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class AnonymousCounselorUsage(Base):
+    __tablename__ = "anonymous_counselor_usage"
+
+    id: Mapped[str] = mapped_column(String(160), primary_key=True)
+    queries_used: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

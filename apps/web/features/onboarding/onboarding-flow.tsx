@@ -10,7 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import { saveProfile } from "@/lib/profile-store";
+import { saveProfile, saveProfileId } from "@/lib/profile-store";
 import { useLanguage } from "@/features/language/language-provider";
 
 type Step = 1 | 2 | 3;
@@ -99,6 +99,12 @@ export function OnboardingFlow() {
     try {
       const profile = parseStudentProfile(raw);
       saveProfile(profile);
+      try {
+        const saved = await api().saveProfile(profile);
+        saveProfileId(saved.id);
+      } catch {
+        // Keep try-first local access even if profile persistence is unavailable.
+      }
       await api().roadmap(profile);
       router.push("/roadmap");
     } catch {

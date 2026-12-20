@@ -1,6 +1,10 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.modules.auth.dtos.user import UserDto
 from src.schemas.api import CounselorRequest, CounselorResponse
 from src.services.counselor import CounselorService
 from src.services.knowledge_retrieval import KnowledgeRetrievalService
+from src.services.quota import CounselorQuotaExceeded, CounselorQuotaService
 
 
 class CounselorOrchestrator:
@@ -8,11 +12,30 @@ class CounselorOrchestrator:
         self,
         retrieval: KnowledgeRetrievalService,
         counselor: CounselorService,
+        quota: CounselorQuotaService | None = None,
+        session: AsyncSession | None = None,
     ) -> None:
         self._retrieval = retrieval
         self._counselor = counselor
+        self._quota = quota
+        self._session = session
 
-    async def chat(self, request: CounselorRequest) -> CounselorResponse:
+    async def chat(
+        self,
+        request: CounselorRequest,
+        *,
+        user: UserDto | None = None,
+        anonymous_key: str = "anonymous",
+    ) -> CounselorResponse:
+        if self._quota is not None:
+            try:
+                await self._quota.consume_counselor_quota(user=user, anonymous_key=anonymous_key)
+                if self._session is not None:
+                    await self._session.commit()
+            except CounselorQuotaExceeded:
+                if self._session is not None:
+                    await self._session.rollback()
+                raise
         schools, pathways, citations = await self._retrieval.retrieve(request.message)
         return await self._counselor.answer(
             message=request.message,

@@ -1,0 +1,64 @@
+# OpenCollege agent standards
+
+Follow these rules on every change. `apps/api/src/modules/auth/` is the backend reference implementation.
+
+## Backend layering
+
+Use unidirectional flow only:
+
+`Controller -> Orchestrator -> Service -> Repository`
+
+- Controllers parse HTTP, extract auth dependencies, call orchestrators, map domain errors to status codes, and return `*Response` schemas.
+- Orchestrators own cross-service workflows and transaction boundaries (`commit` / `rollback`). They never call repositories directly.
+- Services own single-domain business rules and operate on DTOs.
+- Repositories own single-entity persistence and mapper translation.
+
+## Per-module layout
+
+New backend work lives in `apps/api/src/modules/<module>/`:
+
+- `models/` — SQLAlchemy ORM entities only. Never import these above repositories.
+- `dtos/` — internal typed objects passed between repository, service, orchestrator, and controller.
+- `requests/` — inbound HTTP Pydantic `*Request` schemas.
+- `responses/` — outbound HTTP Pydantic `*Response` schemas.
+- `mappers/` — pure `to_dto`, `to_dtos`, `to_entity`, and `to_response` converters.
+- `controller.py` (or `router.py`), `orchestrator.py`, `service.py`, `repository.py`.
+
+Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still use the original layout and will move in a follow-up refactor.
+
+## Repository and entity boundary
+
+- Repositories are the only layer allowed to import ORM `models/` or build SQLAlchemy queries.
+- Repositories must map query results through `mappers/` before returning.
+- Never return raw ORM entities from repositories.
+- Never import ORM entities in controllers, orchestrators, or services.
+- Auth dependencies return `UserDto`, not the `User` ORM entity.
+
+## Naming
+
+- Controllers: HTTP actions such as `register_user`, `login_user`, `refresh_session`, `logout_user`, `get_current_user`.
+- Orchestrators: use-case verbs such as `register_user_and_claim_profile`, `authenticate_user_session`, `rotate_user_session`, `generate_student_roadmap`.
+- Services: domain verbs such as `create_user_account`, `verify_user_credentials`, `issue_token_pair`, `consume_counselor_quota`.
+- Repositories: persistence verbs such as `find_by_id`, `find_by_email`, `list_by_state`, `insert`, `update`, `revoke_by_id`, `delete_by_id`, `exists_by_email`.
+- Mappers: `to_dto`, `to_dtos`, `to_entity`, `to_response`.
+
+## External integrations — wrapper pattern
+
+Every third-party integration (OpenAI, Stripe, ASSIST.org scrapers, OAuth or email providers) lives behind a dedicated wrapper:
+
+`apps/api/src/integrations/<provider>/wrapper.py`
+
+or `client.py` + `mappers.py` + `dtos.py`.
+
+- Each wrapper exposes a narrow, provider-agnostic Protocol or ABC.
+- Wrappers accept and return internal DTOs and raise internal domain exceptions.
+- Never leak vendor SDK objects, raw HTTP responses, or vendor error classes into services, orchestrators, or controllers.
+- Name wrappers after the provider and role, for example `OpenAICounselorWrapper`, `StripeBillingWrapper`, `AssistOrgWrapper`, so tests can swap or mock them.
+
+## Frontend
+
+- Keep TypeScript `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes`.
+- Use zero `any` and zero `@ts-ignore`.
+- Validate boundaries with Zod and derive TypeScript types via `z.infer`. Do not hand-duplicate schema types.
+- Keep effects minimal.
+- Interactive modals must be accessible: labelled dialog, Escape to close, initial focus, and `role="alert"` for errors.

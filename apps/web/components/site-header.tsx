@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AccountMenu } from "@/features/auth/account-menu";
 import { useLanguage } from "@/features/language/language-provider";
 
 export function SiteHeader() {
@@ -32,7 +33,7 @@ export function SiteHeader() {
             {t.nav.knowledge}
           </Link>
         </nav>
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
           <div className="flex rounded-full border border-line p-0.5 text-[12px]">
             <button
               type="button"
@@ -51,9 +52,10 @@ export function SiteHeader() {
               {t.language.zh}
             </button>
           </div>
+          <AccountMenu />
           <Link
             href="/start"
-            className="touch inline-flex items-center rounded-full bg-ink px-3 text-[13px] text-white sm:px-3.5"
+            className="touch hidden items-center rounded-full bg-ink px-3 text-[13px] text-white min-[400px]:inline-flex sm:px-3.5"
           >
             {t.nav.start}
           </Link>
