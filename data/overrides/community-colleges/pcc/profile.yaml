@@ -1,0 +1,58 @@
+# Stable identity for a California community college.
+ipeds_unitid: 121044
+slug: pcc
+name:
+  en: Pasadena City College
+  zh-Hans: 帕萨迪纳城市学院
+state: CA
+city: Pasadena
+system: ca_cc
+institution_type: community_college
+unit_system: semester
+calendar_system: semester
+official_urls:
+  homepage: https://pasadena.edu/
+  assist: https://assist.org/
+surfaces:
+  explore: false
+  transferTracker: true
+  applicationPlan: true
+explore: null
+applicationPlan:
+  id: pcc
+  citation:
+    sourceName: Pasadena City College
+    sourceUrl: https://pasadena.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Pasadena City College documents transfer agreements on ASSIST.
+  name:
+    en: Pasadena City College
+    zh_Hans: 帕萨迪纳城市学院
+transferTracker:
+  id: pcc
+  name:
+    en: Pasadena City College
+    zh_Hans: 帕萨迪纳城市学院
+  city: Pasadena
+  unit_system: semester
+  citation:
+    sourceName: Pasadena City College
+    sourceUrl: https://pasadena.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Pasadena City College uses the semester unit system and documents transfer
+      agreements on ASSIST.
+verified_at: '2026-12-15'
+stale_after_days: 365
+deadlines:
+- plan: UC
+  date: '2027-11-30'
+  source: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
+  citation:
+    sourceName: University of California Transfer Admissions
+    sourceUrl: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: California community college students apply to the University of California
+      during the fall filing period.

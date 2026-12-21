@@ -1,0 +1,45 @@
+# source: official admissions pages cited on each deadline.
+cycle: 2026-27
+cycle_year: Fall 2028
+deadlines:
+- plan: UC
+  date: '2027-11-30'
+  source: https://admissions.ucsc.edu/transfer-admission-guarantee-tag
+  citation:
+    sourceName: UC Santa Cruz Transfer Admission Guarantee
+    sourceUrl: https://admissions.ucsc.edu/transfer-admission-guarantee-tag
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: UC Santa Cruz participates in TAG. Confirm major exclusions on the campus
+      TAG page.
+acceptance_rate: null
+test_policy: null
+tuition_usd: null
+cost_of_attendance_usd: null
+essay_prompts: []
+sources:
+- source_name: UC Santa Cruz Transfer Admission Guarantee
+  source_url: https://admissions.ucsc.edu/transfer-admission-guarantee-tag
+  cycle_year: Fall 2028
+explore: null
+applicationPlan:
+  id: ucsc
+  kind: uc
+  pathways:
+  - direct_undergrad
+  - ca_cc_transfer
+  citation:
+    sourceName: UC Santa Cruz Transfer Admission Guarantee
+    sourceUrl: https://admissions.ucsc.edu/transfer-admission-guarantee-tag
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: UC Santa Cruz participates in TAG. Confirm major exclusions on the campus
+      TAG page.
+  early_plan: null
+  uses_common_app: false
+  uses_uc_app: true
+  name:
+    en: UC Santa Cruz
+    zh_Hans: 加州大学圣克鲁兹分校
+verified_at: '2026-12-15'
+stale_after_days: 365

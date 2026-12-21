@@ -128,8 +128,22 @@ pnpm typecheck
 pnpm --filter @opencollege/web build
 ```
 
+## School data
+
+University and California community college facts live in cycle-versioned YAML under [`data/overrides/`](./data/README.md). JSON Schema and Pydantic validators live in `data/schemas/`.
+
+```bash
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline validate
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) to add a school, a cycle override, a connector plugin, or a language.
+
 ## Knowledge pipeline
 
 ```bash
 PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline --fixtures services/kb-pipeline/fixtures --store /tmp/kb-store.json --source stanford
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline ingest --connector yaml_overrides --school stanford --dry-run
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline sync --school stanford --dry-run --fixtures services/kb-pipeline/fixtures --store /tmp/kb-store.json
 ```
+
+Read-only provenance APIs: `GET /api/v1/data-platform/releases/latest` and `GET /api/v1/data-platform/institutions/{slug}/provenance`.

@@ -1,0 +1,19 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 211440
+slug: cmu
+name:
+  en: Carnegie Mellon University
+  zh-Hans: 卡内基梅隆大学
+state: PA
+city: Pittsburgh
+system: private
+institution_type: university
+official_urls:
+  admissions: https://www.cmu.edu/admission/admission
+  homepage: https://www.cmu.edu/admission/admission
+surfaces:
+  explore: true
+  transferTracker: false
+  applicationPlan: true
+verified_at: '2026-12-15'
+stale_after_days: 365

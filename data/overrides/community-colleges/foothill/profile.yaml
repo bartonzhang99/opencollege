@@ -1,0 +1,58 @@
+# Stable identity for a California community college.
+ipeds_unitid: 114716
+slug: foothill
+name:
+  en: Foothill College
+  zh-Hans: 佛希尔学院
+state: CA
+city: Los Altos Hills
+system: ca_cc
+institution_type: community_college
+unit_system: quarter
+calendar_system: quarter
+official_urls:
+  homepage: https://foothill.edu/
+  assist: https://assist.org/
+surfaces:
+  explore: false
+  transferTracker: true
+  applicationPlan: true
+explore: null
+applicationPlan:
+  id: foothill
+  citation:
+    sourceName: Foothill College
+    sourceUrl: https://foothill.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Foothill College publishes UC transfer course agreements on ASSIST.
+  name:
+    en: Foothill College
+    zh_Hans: 佛希尔学院
+transferTracker:
+  id: foothill
+  name:
+    en: Foothill College
+    zh_Hans: 佛希尔学院
+  city: Los Altos Hills
+  unit_system: quarter
+  citation:
+    sourceName: Foothill College
+    sourceUrl: https://foothill.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Foothill College uses the quarter unit system and publishes UC transfer
+      course agreements on ASSIST.
+verified_at: '2026-12-15'
+stale_after_days: 365
+deadlines:
+- plan: UC
+  date: '2027-11-30'
+  source: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
+  citation:
+    sourceName: University of California Transfer Admissions
+    sourceUrl: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: California community college students apply to the University of California
+      during the fall filing period.

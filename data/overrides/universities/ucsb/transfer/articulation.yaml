@@ -1,0 +1,53 @@
+# source: https://assist.org/
+# UC/CSU transfer and TAG rules for this campus.
+tag_participates: true
+transferTracker:
+  campus:
+    id: ucsb
+    name:
+      en: UC Santa Barbara
+      zh_Hans: 加州大学圣塔芭芭拉分校
+    kind: uc
+    tag_participates: true
+    citation:
+      sourceName: UC Santa Barbara Transfer Admission Guarantee
+      sourceUrl: https://admissions.sa.ucsb.edu/applying/transfer/tag
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: UCSB participates in TAG with a 3.4 GPA floor. College of Engineering
+        majors, including Computer Science, do not offer TAG.
+  tagRule:
+    campus_id: ucsb
+    participates: true
+    default_gpa_floor: 3.4
+    major_gpa_floors:
+      computer-science: 3.4
+      data-science: 3.4
+      economics: 3.4
+      electrical-engineering: 3.4
+      mechanical-engineering: 3.4
+    excluded_majors:
+    - computer-science
+    - electrical-engineering
+    - mechanical-engineering
+    exclusion_notes:
+      computer-science:
+        en: UCSB College of Engineering majors, including Computer Science, do not
+          offer TAG.
+        zh_Hans: 加州大学圣塔芭芭拉分校工程学院专业（含计算机科学）不提供 TAG。
+      electrical-engineering:
+        en: UCSB College of Engineering majors do not offer TAG.
+        zh_Hans: 加州大学圣塔芭芭拉分校工程学院专业不提供 TAG。
+      mechanical-engineering:
+        en: UCSB College of Engineering majors do not offer TAG.
+        zh_Hans: 加州大学圣塔芭芭拉分校工程学院专业不提供 TAG。
+    citation:
+      sourceName: UC TAG matrix 2026–27
+      sourceUrl: https://admission.universityofcalifornia.edu/_assets/files/transfer-requirements/uc-tag-matrix_2026-2027.pdf
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: The UC TAG matrix lists campus GPA floors, excluded majors, and shared
+        unit and English/math rules.
+assist_url: https://assist.org/
+verified_at: '2026-12-15'
+stale_after_days: 365

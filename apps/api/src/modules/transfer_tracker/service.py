@@ -4,18 +4,18 @@ from src.models.ids import new_uuid, utcnow
 from src.modules.transfer_tracker.data.articulation_catalog import (
     CAL_GETC,
     CAL_GETC_AREAS,
-    CAMPUSES,
-    COMMUNITY_COLLEGES,
     DEFAULT_CC_ID,
     DEFAULT_MAJOR_SLUG,
     DEFAULT_TARGET_SCHOOL_IDS,
     MAJORS,
     TAG,
-    TAG_RULES,
     UC_TRANSFER,
+    tag_rules,
     articulation_for,
     campus_by_id,
     college_by_id,
+    list_campuses,
+    list_colleges,
     major_by_slug,
     native_unit_target,
     semester_units,
@@ -75,7 +75,7 @@ class TransferTrackerService:
                     unit_system=college["unit_system"],
                     citation=plan_mapper.citation_to_response(plan_mapper.citation_from_catalog(college["citation"])),
                 )
-                for college in COMMUNITY_COLLEGES
+                for college in list_colleges()
             ],
             majors=[
                 MajorOptionResponse(
@@ -92,7 +92,7 @@ class TransferTrackerService:
                     tag_participates=campus["tag_participates"],
                     citation=plan_mapper.citation_to_response(plan_mapper.citation_from_catalog(campus["citation"])),
                 )
-                for campus in CAMPUSES
+                for campus in list_campuses()
             ],
             cal_getc_areas=[
                 CalGetcAreaMetaResponse(
@@ -239,7 +239,7 @@ class TransferTrackerService:
         campus = campus_by_id(campus_id)
         if campus is None:
             raise TransferTrackerError(400, "Unknown target campus")
-        rule = TAG_RULES.get(campus_id)
+        rule = tag_rules().get(campus_id)
         citation = plan_mapper.citation_from_catalog(rule["citation"] if rule else TAG)
         campus_name = plan_mapper.localized_from_catalog(campus["name"])
 

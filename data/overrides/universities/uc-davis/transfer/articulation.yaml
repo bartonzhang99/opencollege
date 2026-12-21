@@ -1,0 +1,50 @@
+# source: https://assist.org/
+# UC/CSU transfer and TAG rules for this campus.
+tag_participates: true
+transferTracker:
+  campus:
+    id: uc-davis
+    name:
+      en: UC Davis
+      zh_Hans: 加州大学戴维斯分校
+    kind: uc
+    tag_participates: true
+    citation:
+      sourceName: UC Davis Transfer Admission Guarantee
+      sourceUrl: https://www.ucdavis.edu/admissions/undergraduate/transfer/transfer-admission-guarantee/requirements
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: UC Davis participates in TAG. Computer Science and Data Science are
+        not available through TAG.
+  tagRule:
+    campus_id: uc-davis
+    participates: true
+    default_gpa_floor: 3.2
+    major_gpa_floors:
+      computer-science: 3.5
+      data-science: 3.2
+      economics: 3.2
+      electrical-engineering: 3.5
+      mechanical-engineering: 3.5
+    excluded_majors:
+    - computer-science
+    - data-science
+    exclusion_notes:
+      computer-science:
+        en: UC Davis Computer Science is not available through TAG. Apply in the regular
+          UC filing period.
+        zh_Hans: 加州大学戴维斯分校计算机科学不参加 TAG。请在常规 UC 申请期内递交。
+      data-science:
+        en: UC Davis Data Science is not available through TAG. Apply in the regular
+          UC filing period.
+        zh_Hans: 加州大学戴维斯分校数据科学不参加 TAG。请在常规 UC 申请期内递交。
+    citation:
+      sourceName: UC TAG matrix 2026–27
+      sourceUrl: https://admission.universityofcalifornia.edu/_assets/files/transfer-requirements/uc-tag-matrix_2026-2027.pdf
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: The UC TAG matrix lists campus GPA floors, excluded majors, and shared
+        unit and English/math rules.
+assist_url: https://assist.org/
+verified_at: '2026-12-15'
+stale_after_days: 365

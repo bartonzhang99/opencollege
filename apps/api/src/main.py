@@ -11,6 +11,10 @@ from fastapi.responses import JSONResponse
 from src.api.routers import billing, counselor, institutions, kb, profiles, roadmap
 from src.modules.application_plan.controller import router as application_plan_router
 from src.modules.auth.controller import router as auth_router
+from src.modules.data_platform.controller import router as data_platform_router
+from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
+from src.modules.data_platform.repository import DataPlatformRepository
+from src.modules.data_platform.service import DataPlatformService
 from src.modules.health.controller import router as health_router
 from src.modules.transfer_tracker.controller import router as transfer_tracker_router
 from src.config import settings
@@ -24,6 +28,8 @@ async def lifespan(_app: FastAPI):
     await db.init_db()
     async with db.SessionLocal() as session:
         await seed_if_empty(session)
+        platform = DataPlatformOrchestrator(session, DataPlatformService(DataPlatformRepository(session)))
+        await platform.sync_gold_release_from_overrides()
     yield
 
 
@@ -71,3 +77,4 @@ app.include_router(auth_router)
 app.include_router(profiles.router)
 app.include_router(transfer_tracker_router)
 app.include_router(application_plan_router)
+app.include_router(data_platform_router)

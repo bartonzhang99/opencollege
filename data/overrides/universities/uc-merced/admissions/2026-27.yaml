@@ -1,0 +1,45 @@
+# source: official admissions pages cited on each deadline.
+cycle: 2026-27
+cycle_year: Fall 2028
+deadlines:
+- plan: UC
+  date: '2027-11-30'
+  source: https://admissions.ucmerced.edu/transfer/tag
+  citation:
+    sourceName: UC Merced Transfer Admission Guarantee
+    sourceUrl: https://admissions.ucmerced.edu/transfer/tag
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: UC Merced participates in TAG for eligible California community college
+      students.
+acceptance_rate: null
+test_policy: null
+tuition_usd: null
+cost_of_attendance_usd: null
+essay_prompts: []
+sources:
+- source_name: UC Merced Transfer Admission Guarantee
+  source_url: https://admissions.ucmerced.edu/transfer/tag
+  cycle_year: Fall 2028
+explore: null
+applicationPlan:
+  id: uc-merced
+  kind: uc
+  pathways:
+  - direct_undergrad
+  - ca_cc_transfer
+  citation:
+    sourceName: UC Merced Transfer Admission Guarantee
+    sourceUrl: https://admissions.ucmerced.edu/transfer/tag
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: UC Merced participates in TAG for eligible California community college
+      students.
+  early_plan: null
+  uses_common_app: false
+  uses_uc_app: true
+  name:
+    en: UC Merced
+    zh_Hans: 加州大学默塞德分校
+verified_at: '2026-12-15'
+stale_after_days: 365

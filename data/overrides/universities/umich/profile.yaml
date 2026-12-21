@@ -1,0 +1,19 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 170976
+slug: umich
+name:
+  en: University of Michigan
+  zh-Hans: 密歇根大学安娜堡分校
+state: MI
+city: Ann Arbor
+system: public
+institution_type: university
+official_urls:
+  admissions: https://admissions.umich.edu/apply
+  homepage: https://admissions.umich.edu/apply
+surfaces:
+  explore: true
+  transferTracker: false
+  applicationPlan: true
+verified_at: '2026-12-15'
+stale_after_days: 365

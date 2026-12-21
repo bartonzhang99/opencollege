@@ -1,0 +1,44 @@
+# source: https://assist.org/
+# UC/CSU transfer and TAG rules for this campus.
+tag_participates: true
+transferTracker:
+  campus:
+    id: ucsc
+    name:
+      en: UC Santa Cruz
+      zh_Hans: 加州大学圣克鲁兹分校
+    kind: uc
+    tag_participates: true
+    citation:
+      sourceName: UC Santa Cruz Transfer Admission Guarantee
+      sourceUrl: https://admissions.ucsc.edu/transfer-admission-guarantee-tag
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: UC Santa Cruz participates in TAG with a 3.0 GPA floor. Computer Science
+        B.A. and B.S. do not offer TAG.
+  tagRule:
+    campus_id: ucsc
+    participates: true
+    default_gpa_floor: 3.0
+    major_gpa_floors:
+      computer-science: 3.0
+      data-science: 3.0
+      economics: 3.0
+      electrical-engineering: 3.0
+      mechanical-engineering: 3.0
+    excluded_majors:
+    - computer-science
+    exclusion_notes:
+      computer-science:
+        en: UC Santa Cruz Computer Science B.A. and B.S. do not offer TAG.
+        zh_Hans: 加州大学圣克鲁兹分校计算机科学学士（B.A. 与 B.S.）不提供 TAG。
+    citation:
+      sourceName: UC TAG matrix 2026–27
+      sourceUrl: https://admission.universityofcalifornia.edu/_assets/files/transfer-requirements/uc-tag-matrix_2026-2027.pdf
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: The UC TAG matrix lists campus GPA floors, excluded majors, and shared
+        unit and English/math rules.
+assist_url: https://assist.org/
+verified_at: '2026-12-15'
+stale_after_days: 365

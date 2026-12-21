@@ -3,17 +3,19 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PYTHONPATH=/app
+    PYTHONPATH=/app \
+    OPENCOLLEGE_DATA_DIR=/app/data
 
 WORKDIR /app
 
 RUN useradd --create-home --shell /usr/sbin/nologin appuser
 
-COPY requirements-prod.txt /app/requirements-prod.txt
+COPY apps/api/requirements-prod.txt /app/requirements-prod.txt
 RUN pip install --upgrade pip \
     && pip install -r /app/requirements-prod.txt
 
-COPY src /app/src
+COPY apps/api/src /app/src
+COPY data /app/data
 RUN chown -R appuser:appuser /app
 
 USER appuser

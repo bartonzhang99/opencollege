@@ -1,0 +1,183 @@
+# source: official admissions pages cited on each deadline.
+cycle: 2026-27
+cycle_year: Fall 2028
+deadlines:
+- plan: UC
+  date: '2027-11-30'
+  source: https://admissions.berkeley.edu/apply-to-berkeley/
+  citation:
+    sourceName: UC Berkeley Office of Undergraduate Admissions
+    sourceUrl: https://admissions.berkeley.edu/apply-to-berkeley/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: First-year and transfer applicants apply to UC Berkeley through the University
+      of California application.
+acceptance_rate: null
+test_policy: null
+tuition_usd: 50328.0
+cost_of_attendance_usd: null
+essay_prompts: []
+sources:
+- source_name: UC Berkeley Office of Undergraduate Admissions
+  source_url: https://admissions.berkeley.edu/apply-to-berkeley/
+  cycle_year: Fall 2028
+explore:
+  id: uc-berkeley
+  slug: uc-berkeley
+  kind: university
+  tracks:
+  - undergrad
+  - cc_transfer
+  overview:
+    en: Public research university. International first-year and transfer applicants
+      use the UC application.
+    zh-Hans: 公立研究型大学。国际本科与转学生通过 UC 申请系统递交。
+  aidNote:
+    en: Need-based aid for international students is limited. Plan for nonresident
+      tuition.
+    zh-Hans: 国际学生基于需求的奖助有限，需按非本州学费规划。
+  requirements:
+  - id: gpa
+    title:
+      en: Academic record
+      zh-Hans: 学业成绩
+    detail:
+      en: UC campuses review GPA in A-G courses. Competitive Berkeley applicants typically
+        present a strong unweighted record.
+      zh-Hans: UC 审核 A-G 课程 GPA。伯克利竞争激烈，通常需要很强的成绩。
+    citation:
+      sourceName: UC Berkeley Office of Undergraduate Admissions
+      sourceUrl: https://admissions.berkeley.edu/apply-to-berkeley/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: First-year and transfer applicants apply to UC Berkeley through the
+        University of California application.
+  - id: english
+    title:
+      en: English proficiency
+      zh-Hans: 英语能力
+    detail:
+      en: International applicants must meet UC English proficiency by exam or qualifying
+        coursework.
+      zh-Hans: 国际申请者须通过考试或合格课程满足 UC 英语要求。
+    citation:
+      sourceName: University of California Admissions
+      sourceUrl: https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: The University of California application for fall admission is submitted
+        in October and November.
+  visaChecklist:
+  - id: i20
+    title:
+      en: Receive Form I-20
+      zh-Hans: 领取 I-20 表
+    detail:
+      en: The school issues Form I-20 after you accept admission and show funding.
+      zh-Hans: The school issues Form I-20 after you accept admission and show funding.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: sevis
+    title:
+      en: Pay the SEVIS I-901 fee
+      zh-Hans: 缴纳 SEVIS I-901 费用
+    detail:
+      en: Pay the I-901 SEVIS fee before the visa interview.
+      zh-Hans: Pay the I-901 SEVIS fee before the visa interview.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: ds160
+    title:
+      en: Complete DS-160
+      zh-Hans: 填写 DS-160
+    detail:
+      en: Submit the DS-160 nonimmigrant visa application.
+      zh-Hans: Submit the DS-160 nonimmigrant visa application.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: interview
+    title:
+      en: Attend the visa interview
+      zh-Hans: 参加签证面谈
+    detail:
+      en: Bring the I-20, passport, SEVIS receipt, and financial documents.
+      zh-Hans: Bring the I-20, passport, SEVIS receipt, and financial documents.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: travel
+    title:
+      en: Enter the United States
+      zh-Hans: 入境美国
+    detail:
+      en: F-1 students may enter up to 30 days before the program start date on the
+        I-20.
+      zh-Hans: F-1 students may enter up to 30 days before the program start date
+        on the I-20.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  pathways: []
+  citations:
+  - sourceName: UC Berkeley Office of Undergraduate Admissions
+    sourceUrl: https://admissions.berkeley.edu/apply-to-berkeley/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: First-year and transfer applicants apply to UC Berkeley through the University
+      of California application.
+  - sourceName: University of California Admissions
+    sourceUrl: https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: The University of California application for fall admission is submitted
+      in October and November.
+  - sourceName: Study in the States
+    sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+      before travel.
+applicationPlan:
+  id: uc-berkeley
+  kind: uc
+  pathways:
+  - direct_undergrad
+  - ca_cc_transfer
+  citation:
+    sourceName: UC Berkeley Office of Undergraduate Admissions
+    sourceUrl: https://admissions.berkeley.edu/apply-to-berkeley/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: First-year and transfer applicants apply to UC Berkeley through the University
+      of California application.
+  early_plan: null
+  uses_common_app: false
+  uses_uc_app: true
+  name:
+    en: UC Berkeley
+    zh_Hans: 加州大学伯克利分校
+verified_at: '2026-12-15'
+stale_after_days: 365

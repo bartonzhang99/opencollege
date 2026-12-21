@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencollege.local/schemas/profile.schema.json",
+  "title": "Institution profile override",
+  "type": "object",
+  "required": ["ipeds_unitid", "slug", "name", "state", "city", "system", "institution_type", "official_urls", "verified_at", "stale_after_days"],
+  "properties": {
+    "ipeds_unitid": { "type": "integer", "minimum": 100000, "maximum": 999999 },
+    "slug": { "$ref": "defs.schema.json#/$defs/slug" },
+    "name": { "$ref": "defs.schema.json#/$defs/localizedText" },
+    "state": { "type": "string", "minLength": 2, "maxLength": 2 },
+    "city": { "type": "string", "minLength": 1 },
+    "system": { "type": "string", "minLength": 1 },
+    "institution_type": { "enum": ["university", "community_college"] },
+    "unit_system": { "enum": ["semester", "quarter"] },
+    "calendar_system": { "enum": ["semester", "quarter"] },
+    "official_urls": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "defs.schema.json#/$defs/citationUrl" }
+    },
+    "surfaces": { "$ref": "defs.schema.json#/$defs/surfaces" },
+    "explore": { "type": ["object", "null"] },
+    "applicationPlan": { "type": ["object", "null"] },
+    "transferTracker": { "type": ["object", "null"] },
+    "verified_at": { "$ref": "defs.schema.json#/$defs/isoDate" },
+    "stale_after_days": { "type": "integer", "minimum": 1 },
+    "deadlines": { "type": "array" }
+  }
+}

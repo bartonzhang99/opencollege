@@ -1,0 +1,110 @@
+{
+  "cycleYear": "Fall 2028",
+  "lastVerified": "2026-12-15",
+  "entryTerms": [
+    "Fall 2027",
+    "Fall 2028"
+  ],
+  "citations": {
+    "UC_APPLY": {
+      "sourceName": "University of California Admissions",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "The University of California application for fall admission is submitted in October and November."
+    },
+    "UC_TRANSFER": {
+      "sourceName": "University of California Transfer Admissions",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "California community college students apply to the University of California during the fall filing period."
+    },
+    "CAL_GETC": {
+      "sourceName": "UC Cal-GETC",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Cal-GETC is the unified general education pathway for California community college transfer to UC and CSU."
+    },
+    "TAG": {
+      "sourceName": "UC Transfer Admission Guarantee",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "TAG is filed in September at participating UC campuses. UC Berkeley, UCLA, and UC San Diego do not participate."
+    },
+    "ASSIST": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    },
+    "F1": {
+      "sourceName": "Study in the States",
+      "sourceUrl": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview before travel."
+    },
+    "COMMON_APP": {
+      "sourceName": "Common Application",
+      "sourceUrl": "https://www.commonapp.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Many private universities receive first-year applications through the Common Application."
+    },
+    "TOEFL": {
+      "sourceName": "ETS TOEFL",
+      "sourceUrl": "https://www.ets.org/toefl.html",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "International applicants use TOEFL iBT or another accepted exam to document English proficiency."
+    },
+    "CSU_APPLY": {
+      "sourceName": "Cal State Apply",
+      "sourceUrl": "https://www.calstate.edu/apply",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "California State University campuses receive applications through Cal State Apply."
+    }
+  },
+  "majors": [
+    {
+      "slug": "computer-science",
+      "name": {
+        "en": "Computer Science",
+        "zh_Hans": "计算机科学"
+      }
+    },
+    {
+      "slug": "data-science",
+      "name": {
+        "en": "Data Science",
+        "zh_Hans": "数据科学"
+      }
+    },
+    {
+      "slug": "economics",
+      "name": {
+        "en": "Economics",
+        "zh_Hans": "经济学"
+      }
+    },
+    {
+      "slug": "electrical-engineering",
+      "name": {
+        "en": "Electrical Engineering",
+        "zh_Hans": "电气工程"
+      }
+    },
+    {
+      "slug": "mechanical-engineering",
+      "name": {
+        "en": "Mechanical Engineering",
+        "zh_Hans": "机械工程"
+      }
+    }
+  ]
+}

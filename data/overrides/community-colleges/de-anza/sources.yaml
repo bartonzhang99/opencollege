@@ -1,0 +1,14 @@
+# Connector bindings and official source URLs for automated sync.
+connectors:
+- connector_id: yaml_overrides
+  source_tier: human_override
+- connector_id: assist_org
+  source_tier: assist_org
+- connector_id: official_web
+  source_tier: web_scraper
+kbSources:
+- id: deanza
+  name: De Anza College
+  url: https://www.deanza.edu/
+  cycleYear: Fall 2028
+  kind: admissions

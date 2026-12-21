@@ -1,0 +1,165 @@
+# source: official admissions pages cited on each deadline.
+cycle: 2026-27
+cycle_year: Fall 2028
+deadlines:
+- plan: UC
+  date: '2027-11-30'
+  source: https://admissions.ucsd.edu/
+  citation:
+    sourceName: UC San Diego Admissions
+    sourceUrl: https://admissions.ucsd.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: UC San Diego first-year and transfer applicants apply through the University
+      of California application.
+acceptance_rate: null
+test_policy: null
+tuition_usd: 49647.0
+cost_of_attendance_usd: null
+essay_prompts: []
+sources:
+- source_name: UC San Diego Admissions
+  source_url: https://admissions.ucsd.edu/
+  cycle_year: Fall 2028
+explore:
+  id: ucsd
+  slug: ucsd
+  kind: university
+  tracks:
+  - undergrad
+  - cc_transfer
+  overview:
+    en: Public research university. Strong engineering and data science transfer demand.
+    zh-Hans: 公立研究型大学。工程与数据科学转学竞争激烈。
+  aidNote:
+    en: Nonresident tuition applies to international students.
+    zh-Hans: 国际学生适用非本州学费。
+  requirements:
+  - id: major
+    title:
+      en: Major preparation
+      zh-Hans: 专业准备
+    detail:
+      en: Selective majors expect completed major preparation before transfer.
+      zh-Hans: 热门专业通常要求转学前完成专业先修课。
+    citation:
+      sourceName: University of California Transfer Admissions
+      sourceUrl: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: California community college students apply to the University of California
+        during the fall filing period.
+  visaChecklist:
+  - id: i20
+    title:
+      en: Receive Form I-20
+      zh-Hans: 领取 I-20 表
+    detail:
+      en: The school issues Form I-20 after you accept admission and show funding.
+      zh-Hans: The school issues Form I-20 after you accept admission and show funding.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: sevis
+    title:
+      en: Pay the SEVIS I-901 fee
+      zh-Hans: 缴纳 SEVIS I-901 费用
+    detail:
+      en: Pay the I-901 SEVIS fee before the visa interview.
+      zh-Hans: Pay the I-901 SEVIS fee before the visa interview.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: ds160
+    title:
+      en: Complete DS-160
+      zh-Hans: 填写 DS-160
+    detail:
+      en: Submit the DS-160 nonimmigrant visa application.
+      zh-Hans: Submit the DS-160 nonimmigrant visa application.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: interview
+    title:
+      en: Attend the visa interview
+      zh-Hans: 参加签证面谈
+    detail:
+      en: Bring the I-20, passport, SEVIS receipt, and financial documents.
+      zh-Hans: Bring the I-20, passport, SEVIS receipt, and financial documents.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: travel
+    title:
+      en: Enter the United States
+      zh-Hans: 入境美国
+    detail:
+      en: F-1 students may enter up to 30 days before the program start date on the
+        I-20.
+      zh-Hans: F-1 students may enter up to 30 days before the program start date
+        on the I-20.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  pathways: []
+  citations:
+  - sourceName: UC San Diego Admissions
+    sourceUrl: https://admissions.ucsd.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: UC San Diego first-year and transfer applicants apply through the University
+      of California application.
+  - sourceName: University of California Admissions
+    sourceUrl: https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: The University of California application for fall admission is submitted
+      in October and November.
+  - sourceName: Study in the States
+    sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+      before travel.
+applicationPlan:
+  id: ucsd
+  kind: uc
+  pathways:
+  - direct_undergrad
+  - ca_cc_transfer
+  citation:
+    sourceName: UC San Diego Admissions
+    sourceUrl: https://admissions.ucsd.edu/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: UC San Diego first-year and transfer applicants apply through the University
+      of California application.
+  early_plan: null
+  uses_common_app: false
+  uses_uc_app: true
+  name:
+    en: UC San Diego
+    zh_Hans: 加州大学圣地亚哥分校
+verified_at: '2026-12-15'
+stale_after_days: 365

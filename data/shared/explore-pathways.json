@@ -1,0 +1,1578 @@
+[
+  {
+    "id": "de-anza__uc-berkeley__computer-science",
+    "collegeId": "de-anza",
+    "universityId": "uc-berkeley",
+    "majorId": "computer-science",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.85,
+    "requiredCourses": [
+      {
+        "code": "CIS 22A",
+        "title": {
+          "en": "Beginning Programming Methodologies in C++",
+          "zh-Hans": "C++ 程序设计入门"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22B",
+        "title": {
+          "en": "Intermediate Programming Methodologies in C++",
+          "zh-Hans": "C++ 中级程序设计"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22C",
+        "title": {
+          "en": "Data Abstraction and Structures",
+          "zh-Hans": "数据结构"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1A",
+        "title": {
+          "en": "Calculus I",
+          "zh-Hans": "微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1B",
+        "title": {
+          "en": "Calculus II",
+          "zh-Hans": "微积分 II"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1C",
+        "title": {
+          "en": "Calculus III",
+          "zh-Hans": "微积分 III"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "PHYS 4A",
+        "title": {
+          "en": "Physics for Scientists and Engineers I",
+          "zh-Hans": "理工物理 I"
+        },
+        "units": 6.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "de-anza__ucla__computer-science",
+    "collegeId": "de-anza",
+    "universityId": "ucla",
+    "majorId": "computer-science",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.8,
+    "requiredCourses": [
+      {
+        "code": "CIS 22A",
+        "title": {
+          "en": "Beginning Programming Methodologies in C++",
+          "zh-Hans": "C++ 程序设计入门"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22B",
+        "title": {
+          "en": "Intermediate Programming Methodologies in C++",
+          "zh-Hans": "C++ 中级程序设计"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22C",
+        "title": {
+          "en": "Data Abstraction and Structures",
+          "zh-Hans": "数据结构"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1A",
+        "title": {
+          "en": "Calculus I",
+          "zh-Hans": "微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1B",
+        "title": {
+          "en": "Calculus II",
+          "zh-Hans": "微积分 II"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1C",
+        "title": {
+          "en": "Calculus III",
+          "zh-Hans": "微积分 III"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "PHYS 4A",
+        "title": {
+          "en": "Physics for Scientists and Engineers I",
+          "zh-Hans": "理工物理 I"
+        },
+        "units": 6.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "de-anza__ucsd__computer-science",
+    "collegeId": "de-anza",
+    "universityId": "ucsd",
+    "majorId": "computer-science",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.7,
+    "requiredCourses": [
+      {
+        "code": "CIS 22A",
+        "title": {
+          "en": "Beginning Programming Methodologies in C++",
+          "zh-Hans": "C++ 程序设计入门"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22B",
+        "title": {
+          "en": "Intermediate Programming Methodologies in C++",
+          "zh-Hans": "C++ 中级程序设计"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22C",
+        "title": {
+          "en": "Data Abstraction and Structures",
+          "zh-Hans": "数据结构"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1A",
+        "title": {
+          "en": "Calculus I",
+          "zh-Hans": "微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1B",
+        "title": {
+          "en": "Calculus II",
+          "zh-Hans": "微积分 II"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1C",
+        "title": {
+          "en": "Calculus III",
+          "zh-Hans": "微积分 III"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "PHYS 4A",
+        "title": {
+          "en": "Physics for Scientists and Engineers I",
+          "zh-Hans": "理工物理 I"
+        },
+        "units": 6.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "de-anza__uc-davis__computer-science",
+    "collegeId": "de-anza",
+    "universityId": "uc-davis",
+    "majorId": "computer-science",
+    "tagEligible": true,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.4,
+    "requiredCourses": [
+      {
+        "code": "CIS 22A",
+        "title": {
+          "en": "Beginning Programming Methodologies in C++",
+          "zh-Hans": "C++ 程序设计入门"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22B",
+        "title": {
+          "en": "Intermediate Programming Methodologies in C++",
+          "zh-Hans": "C++ 中级程序设计"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CIS 22C",
+        "title": {
+          "en": "Data Abstraction and Structures",
+          "zh-Hans": "数据结构"
+        },
+        "units": 4.5,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1A",
+        "title": {
+          "en": "Calculus I",
+          "zh-Hans": "微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1B",
+        "title": {
+          "en": "Calculus II",
+          "zh-Hans": "微积分 II"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 1C",
+        "title": {
+          "en": "Calculus III",
+          "zh-Hans": "微积分 III"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "PHYS 4A",
+        "title": {
+          "en": "Physics for Scientists and Engineers I",
+          "zh-Hans": "理工物理 I"
+        },
+        "units": 6.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "smc__ucla__economics",
+    "collegeId": "smc",
+    "universityId": "ucla",
+    "majorId": "economics",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.7,
+    "requiredCourses": [
+      {
+        "code": "ECON 1",
+        "title": {
+          "en": "Principles of Microeconomics",
+          "zh-Hans": "微观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ECON 2",
+        "title": {
+          "en": "Principles of Macroeconomics",
+          "zh-Hans": "宏观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 7",
+        "title": {
+          "en": "Calculus 1",
+          "zh-Hans": "微积分 1"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 2",
+        "title": {
+          "en": "Precalculus",
+          "zh-Hans": "预备微积分"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "smc__uc-berkeley__economics",
+    "collegeId": "smc",
+    "universityId": "uc-berkeley",
+    "majorId": "economics",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.75,
+    "requiredCourses": [
+      {
+        "code": "ECON 1",
+        "title": {
+          "en": "Principles of Microeconomics",
+          "zh-Hans": "微观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ECON 2",
+        "title": {
+          "en": "Principles of Macroeconomics",
+          "zh-Hans": "宏观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 7",
+        "title": {
+          "en": "Calculus 1",
+          "zh-Hans": "微积分 1"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 2",
+        "title": {
+          "en": "Precalculus",
+          "zh-Hans": "预备微积分"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "smc__ucsd__data-science",
+    "collegeId": "smc",
+    "universityId": "ucsd",
+    "majorId": "data-science",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.6,
+    "requiredCourses": [
+      {
+        "code": "MATH 7",
+        "title": {
+          "en": "Calculus 1",
+          "zh-Hans": "微积分 1"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 8",
+        "title": {
+          "en": "Calculus 2",
+          "zh-Hans": "微积分 2"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "CS 17",
+        "title": {
+          "en": "C++ Programming",
+          "zh-Hans": "C++ 程序设计"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "STAT 50",
+        "title": {
+          "en": "Elementary Statistics",
+          "zh-Hans": "初等统计"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "smc__uc-davis__economics",
+    "collegeId": "smc",
+    "universityId": "uc-davis",
+    "majorId": "economics",
+    "tagEligible": true,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.3,
+    "requiredCourses": [
+      {
+        "code": "ECON 1",
+        "title": {
+          "en": "Principles of Microeconomics",
+          "zh-Hans": "微观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ECON 2",
+        "title": {
+          "en": "Principles of Macroeconomics",
+          "zh-Hans": "宏观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 7",
+        "title": {
+          "en": "Calculus 1",
+          "zh-Hans": "微积分 1"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 2",
+        "title": {
+          "en": "Precalculus",
+          "zh-Hans": "预备微积分"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "dvc__ucsd__data-science",
+    "collegeId": "dvc",
+    "universityId": "ucsd",
+    "majorId": "data-science",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.55,
+    "requiredCourses": [
+      {
+        "code": "MATH 192",
+        "title": {
+          "en": "Analytic Geometry and Calculus I",
+          "zh-Hans": "解析几何与微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 193",
+        "title": {
+          "en": "Analytic Geometry and Calculus II",
+          "zh-Hans": "解析几何与微积分 II"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "COMSC 110",
+        "title": {
+          "en": "Introduction to Programming",
+          "zh-Hans": "程序设计导论"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "STAT 140",
+        "title": {
+          "en": "Elementary Statistics",
+          "zh-Hans": "初等统计"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "dvc__ucla__computer-science",
+    "collegeId": "dvc",
+    "universityId": "ucla",
+    "majorId": "computer-science",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.8,
+    "requiredCourses": [
+      {
+        "code": "COMSC 110",
+        "title": {
+          "en": "Introduction to Programming",
+          "zh-Hans": "程序设计导论"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "COMSC 165",
+        "title": {
+          "en": "Advanced Programming with C++",
+          "zh-Hans": "C++ 高级程序设计"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "COMSC 210",
+        "title": {
+          "en": "Program Design and Data Structures",
+          "zh-Hans": "程序设计与数据结构"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 192",
+        "title": {
+          "en": "Analytic Geometry and Calculus I",
+          "zh-Hans": "解析几何与微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 193",
+        "title": {
+          "en": "Analytic Geometry and Calculus II",
+          "zh-Hans": "解析几何与微积分 II"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "PHYS 130",
+        "title": {
+          "en": "Physics for Scientists and Engineers A",
+          "zh-Hans": "理工物理 A"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "dvc__uc-davis__economics",
+    "collegeId": "dvc",
+    "universityId": "uc-davis",
+    "majorId": "economics",
+    "tagEligible": true,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.25,
+    "requiredCourses": [
+      {
+        "code": "ECON 220",
+        "title": {
+          "en": "Principles of Microeconomics",
+          "zh-Hans": "微观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ECON 221",
+        "title": {
+          "en": "Principles of Macroeconomics",
+          "zh-Hans": "宏观经济学原理"
+        },
+        "units": 3.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 192",
+        "title": {
+          "en": "Analytic Geometry and Calculus I",
+          "zh-Hans": "解析几何与微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  },
+  {
+    "id": "dvc__uc-berkeley__data-science",
+    "collegeId": "dvc",
+    "universityId": "uc-berkeley",
+    "majorId": "data-science",
+    "tagEligible": false,
+    "minTransferGpa": 2.8,
+    "competitiveMajorGpa": 3.8,
+    "requiredCourses": [
+      {
+        "code": "MATH 192",
+        "title": {
+          "en": "Analytic Geometry and Calculus I",
+          "zh-Hans": "解析几何与微积分 I"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "MATH 193",
+        "title": {
+          "en": "Analytic Geometry and Calculus II",
+          "zh-Hans": "解析几何与微积分 II"
+        },
+        "units": 5.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "COMSC 110",
+        "title": {
+          "en": "Introduction to Programming",
+          "zh-Hans": "程序设计导论"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "STAT 140",
+        "title": {
+          "en": "Elementary Statistics",
+          "zh-Hans": "初等统计"
+        },
+        "units": 4.0,
+        "area": "major",
+        "citation": {
+          "sourceName": "ASSIST.org",
+          "sourceUrl": "https://assist.org/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+        }
+      },
+      {
+        "code": "ENGL 1A",
+        "title": {
+          "en": "English Composition",
+          "zh-Hans": "英文写作"
+        },
+        "units": 3.0,
+        "area": "1A",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      },
+      {
+        "code": "ENGL 2",
+        "title": {
+          "en": "Critical Thinking",
+          "zh-Hans": "批判性思维"
+        },
+        "units": 3.0,
+        "area": "1B",
+        "citation": {
+          "sourceName": "UC Cal-GETC",
+          "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+          "cycleYear": "Fall 2028",
+          "lastVerified": "2026-12-15",
+          "snippet": "Cal-GETC is the singular general education pathway for California community college transfer to UC and CSU."
+        }
+      }
+    ],
+    "citation": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    }
+  }
+]

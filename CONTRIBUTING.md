@@ -1,0 +1,74 @@
+# Contributing to OpenCollege
+
+Thanks for helping keep school facts accurate. Canonical data lives in cycle-versioned YAML overrides under `data/overrides/`. The ingestion pipeline turns those files, plus official connectors, into Bronze snapshots, Silver claims, and a Gold release.
+
+## Setup
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r apps/api/requirements.txt -r services/kb-pipeline/requirements.txt
+pnpm install
+```
+
+## How to add a new university or cycle override
+
+1. Copy `data/overrides/universities/stanford/` to `data/overrides/universities/<slug>/`.
+2. Edit `profile.yaml` with `ipeds_unitid`, bilingual `name`, `city`, `state`, `system`, and official URLs.
+3. Add or update `admissions/2026-27.yaml` (or a new `YYYY-YY.yaml`) with deadlines, tuition, and `# source:` comments plus structured `sources`.
+4. Update `transfer/articulation.yaml` if the campus has TAG or transfer rules.
+5. Bind connectors in `sources.yaml` and write bilingual `notes.en.md` / `notes.zh-Hans.md`.
+6. If the school should appear in Explore, Transfer, or My Plan, add the slug to `data/shared/order.json`.
+7. Run validation and tests:
+
+```bash
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline validate
+.venv/bin/python -m pytest apps/api/tests -q
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipeline/tests -q
+```
+
+## How to add or fix a CA CC articulation
+
+1. Open `data/overrides/community-colleges/<slug>/transfer/articulation.yaml`.
+2. Keep ASSIST citations on every agreement (`https://assist.org/`).
+3. Update `profile.yaml` if the unit system or official URL changed.
+4. Run `validate` and `pytest`.
+
+## How to write a SourceConnector plugin
+
+1. Implement `connector_id`, `source_tier`, `discover()`, `fetch()`, `extract()`, and `emit_claims()` in `services/kb-pipeline/src/kb_pipeline/connectors/`.
+2. Register the connector in `default_registry()`.
+3. Keep official hosts on the allowlist and reuse the existing SSRF / redirect / path-traversal guards.
+4. Add fixture-backed tests so CI does not need live network access.
+
+## Bronze, Silver, Gold, and quality gates
+
+- **Bronze** `source_snapshots` stores immutable, content-hashed raw payloads.
+- **Silver** `institution_claims` stores field-level observations with source tier and citation URL.
+- **Gold** resolves claims by precedence: `human_override > official_cds > ipeds_scorecard > assist_org > web_scraper`, then confidence, then recency.
+- Quality gates quarantine claims for invalid IPEDS IDs, null core fields, or acceptance-rate swings greater than 15 points without a human override.
+
+Inspect a published release:
+
+```bash
+curl http://localhost:8000/api/v1/data-platform/releases/latest
+curl http://localhost:8000/api/v1/data-platform/institutions/uc-berkeley/provenance
+```
+
+## How to add a new language in `packages/i18n`
+
+1. Add the locale id to `Locale` in `packages/shared/src/domain.ts`.
+2. Copy `packages/i18n/src/en.ts` to a new catalog file.
+3. Translate every key and export the catalog from `packages/i18n/src/index.ts`.
+4. Run `pnpm typecheck` and `pnpm --filter @opencollege/shared test`.
+
+## Validate and test locally
+
+```bash
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline validate
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline ingest --connector yaml_overrides --school stanford --dry-run
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline sync --school stanford --dry-run --fixtures services/kb-pipeline/fixtures --store /tmp/kb-store.json
+.venv/bin/python -m pytest apps/api/tests -q
+PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipeline/tests -q
+pnpm typecheck
+pnpm --filter @opencollege/shared test
+```

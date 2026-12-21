@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from kb_pipeline.extractor import Extractor
 from kb_pipeline.fetcher import Fetcher
 from kb_pipeline.hasher import diff_status
 from kb_pipeline.models import DiffResult, PipelineReport, VerifiedFact
+from kb_pipeline.parsers.registry import parser_for
 from kb_pipeline.registry import SOURCES
 from kb_pipeline.store import KnowledgeStore
 from kb_pipeline.verifier import Verifier
@@ -15,10 +15,10 @@ def run_pipeline(
     fixture_dir: Path | None = None,
     source_ids: list[str] | None = None,
     store_root: Path | None = None,
+    dry_run: bool = False,
 ) -> PipelineReport:
-    store = KnowledgeStore(store_path, root=store_root)
+    store = None if dry_run else KnowledgeStore(store_path, root=store_root)
     fetcher = Fetcher(fixture_dir=fixture_dir)
-    extractor = Extractor()
     verifier = Verifier()
     selected = [source for source in SOURCES if source_ids is None or source.id in source_ids]
 
@@ -29,7 +29,7 @@ def run_pipeline(
     for source in selected:
         fetched = fetcher.fetch(source)
         fetched_count += 1
-        previous = store.previous_hash(source.id)
+        previous = None if store is None else store.previous_hash(source.id)
         status = diff_status(
             previous,
             fetched.content_hash or None,
@@ -45,13 +45,15 @@ def run_pipeline(
             continue
         changed_count += 1
         source_facts: list[VerifiedFact] = []
-        for fact in extractor.extract(source, fetched):
+        parser = parser_for(source.id)
+        for fact in parser.extract(source, fetched):
             checked = verifier.verify(fact)
             source_facts.append(checked)
-            if checked.publish_state != "rejected":
+            if store is not None and checked.publish_state != "rejected":
                 store.upsert(checked)
         # Persist the hash only after facts are written so a failed write retries.
-        store.remember_hash(source.id, fetched.content_hash)
+        if store is not None:
+            store.remember_hash(source.id, fetched.content_hash)
         verified.extend(source_facts)
 
     return PipelineReport(

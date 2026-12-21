@@ -1,0 +1,169 @@
+# source: official admissions pages cited on each deadline.
+cycle: 2026-27
+cycle_year: Fall 2028
+deadlines:
+- plan: EA
+  date: '2027-11-01'
+  source: https://admissions.umich.edu/apply
+  citation:
+    sourceName: University of Michigan Office of Undergraduate Admissions
+    sourceUrl: https://admissions.umich.edu/apply
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
+- plan: RD
+  date: '2028-02-01'
+  source: https://admissions.umich.edu/apply
+  citation:
+    sourceName: University of Michigan Office of Undergraduate Admissions
+    sourceUrl: https://admissions.umich.edu/apply
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
+acceptance_rate: null
+test_policy: null
+tuition_usd: 63200.0
+cost_of_attendance_usd: null
+essay_prompts: []
+sources:
+- source_name: University of Michigan Office of Undergraduate Admissions
+  source_url: https://admissions.umich.edu/apply
+  cycle_year: Fall 2028
+explore:
+  id: umich
+  slug: umich
+  kind: university
+  tracks:
+  - undergrad
+  overview:
+    en: Public research university. First-year applicants may use Early Action or
+      Regular Decision.
+    zh-Hans: 公立研究型大学。本科可申请 Early Action 或常规申请。
+  aidNote:
+    en: Out-of-state and international students pay nonresident tuition. Aid is limited.
+    zh-Hans: 外州与国际学生缴纳非本州学费，奖助有限。
+  requirements:
+  - id: essays
+    title:
+      en: Essays
+      zh-Hans: 文书
+    detail:
+      en: Michigan requires the Common Application essay and Michigan-specific short
+        answers.
+      zh-Hans: 密歇根要求 Common App 主文书及学校短文书。
+    citation:
+      sourceName: University of Michigan Office of Undergraduate Admissions
+      sourceUrl: https://admissions.umich.edu/apply
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
+  visaChecklist:
+  - id: i20
+    title:
+      en: Receive Form I-20
+      zh-Hans: 领取 I-20 表
+    detail:
+      en: The school issues Form I-20 after you accept admission and show funding.
+      zh-Hans: The school issues Form I-20 after you accept admission and show funding.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: sevis
+    title:
+      en: Pay the SEVIS I-901 fee
+      zh-Hans: 缴纳 SEVIS I-901 费用
+    detail:
+      en: Pay the I-901 SEVIS fee before the visa interview.
+      zh-Hans: Pay the I-901 SEVIS fee before the visa interview.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: ds160
+    title:
+      en: Complete DS-160
+      zh-Hans: 填写 DS-160
+    detail:
+      en: Submit the DS-160 nonimmigrant visa application.
+      zh-Hans: Submit the DS-160 nonimmigrant visa application.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: interview
+    title:
+      en: Attend the visa interview
+      zh-Hans: 参加签证面谈
+    detail:
+      en: Bring the I-20, passport, SEVIS receipt, and financial documents.
+      zh-Hans: Bring the I-20, passport, SEVIS receipt, and financial documents.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  - id: travel
+    title:
+      en: Enter the United States
+      zh-Hans: 入境美国
+    detail:
+      en: F-1 students may enter up to 30 days before the program start date on the
+        I-20.
+      zh-Hans: F-1 students may enter up to 30 days before the program start date
+        on the I-20.
+    citation:
+      sourceName: Study in the States
+      sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+        before travel.
+  pathways: []
+  citations:
+  - sourceName: University of Michigan Office of Undergraduate Admissions
+    sourceUrl: https://admissions.umich.edu/apply
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
+  - sourceName: University of Michigan Office of Undergraduate Admissions
+    sourceUrl: https://admissions.umich.edu/apply
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
+  - sourceName: Study in the States
+    sourceUrl: https://studyinthestates.dhs.gov/students/get-started/international-students
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: F-1 students need a Form I-20, a SEVIS fee payment, and a visa interview
+      before travel.
+applicationPlan:
+  id: umich
+  kind: private
+  pathways:
+  - direct_undergrad
+  citation:
+    sourceName: University of Michigan Office of Undergraduate Admissions
+    sourceUrl: https://admissions.umich.edu/apply
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
+  early_plan: EA
+  uses_common_app: true
+  uses_uc_app: false
+  name:
+    en: University of Michigan
+    zh_Hans: 密歇根大学安娜堡分校
+verified_at: '2026-12-15'
+stale_after_days: 365

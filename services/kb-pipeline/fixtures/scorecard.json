@@ -1,0 +1,19 @@
+{
+  "metadata": { "page": 0, "total": 2, "per_page": 20 },
+  "results": [
+    {
+      "id": 110635,
+      "school.name": "University of California-Berkeley",
+      "school.state": "CA",
+      "latest.admissions.admission_rate.overall": 0.11,
+      "latest.cost.tuition.out_of_state": 50328
+    },
+    {
+      "id": 243744,
+      "school.name": "Stanford University",
+      "school.state": "CA",
+      "latest.admissions.admission_rate.overall": 0.04,
+      "latest.cost.tuition.out_of_state": 65127
+    }
+  ]
+}

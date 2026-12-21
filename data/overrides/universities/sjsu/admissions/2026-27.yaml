@@ -1,0 +1,44 @@
+# source: official admissions pages cited on each deadline.
+cycle: 2026-27
+cycle_year: Fall 2028
+deadlines:
+- plan: RD
+  date: '2027-11-30'
+  source: https://www.sjsu.edu/admissions/
+  citation:
+    sourceName: San José State University Admissions
+    sourceUrl: https://www.sjsu.edu/admissions/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: SJSU is a California State University campus. Transfer applicants use
+      Cal State Apply.
+acceptance_rate: null
+test_policy: null
+tuition_usd: null
+cost_of_attendance_usd: null
+essay_prompts: []
+sources:
+- source_name: San José State University Admissions
+  source_url: https://www.sjsu.edu/admissions/
+  cycle_year: Fall 2028
+explore: null
+applicationPlan:
+  id: sjsu
+  kind: csu
+  pathways:
+  - ca_cc_transfer
+  citation:
+    sourceName: San José State University Admissions
+    sourceUrl: https://www.sjsu.edu/admissions/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: SJSU is a California State University campus. Transfer applicants use
+      Cal State Apply.
+  early_plan: null
+  uses_common_app: false
+  uses_uc_app: false
+  name:
+    en: San José State University
+    zh_Hans: 圣何塞州立大学
+verified_at: '2026-12-15'
+stale_after_days: 365

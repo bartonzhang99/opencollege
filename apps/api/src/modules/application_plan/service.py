@@ -6,12 +6,12 @@ from src.modules.application_plan.data.plan_catalog import (
     ASSIST,
     CAL_GETC,
     COMMON_APP,
-    COMMUNITY_COLLEGES,
     CSU_APPLY,
     ENTRY_TERMS,
     F1,
     MAJORS,
-    SCHOOLS,
+    list_colleges,
+    list_schools,
     TAG,
     TOEFL,
     UC_APPLY,
@@ -118,7 +118,7 @@ class ApplicationPlanService:
                     pathways=tuple(item["pathways"]),
                     citation=plan_mapper.citation_from_catalog(item["citation"]),
                 )
-                for item in SCHOOLS
+                for item in list_schools()
             ],
             community_colleges=[
                 CollegeOptionDto(
@@ -126,7 +126,7 @@ class ApplicationPlanService:
                     name=plan_mapper.localized_from_catalog(item["name"]),
                     citation=plan_mapper.citation_from_catalog(item["citation"]),
                 )
-                for item in COMMUNITY_COLLEGES
+                for item in list_colleges()
             ],
         )
 

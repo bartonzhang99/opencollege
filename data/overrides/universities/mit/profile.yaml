@@ -1,0 +1,19 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 166683
+slug: mit
+name:
+  en: Massachusetts Institute of Technology
+  zh-Hans: 麻省理工学院
+state: MA
+city: Cambridge
+system: private
+institution_type: university
+official_urls:
+  admissions: https://mitadmissions.org/apply/
+  homepage: https://mitadmissions.org/apply/
+surfaces:
+  explore: true
+  transferTracker: false
+  applicationPlan: true
+verified_at: '2026-12-15'
+stale_after_days: 365

@@ -1,0 +1,19 @@
+# Stable identity. Cycle-specific facts live in admissions/ and transfer/.
+ipeds_unitid: 193900
+slug: nyu
+name:
+  en: New York University
+  zh-Hans: 纽约大学
+state: NY
+city: New York
+system: private
+institution_type: university
+official_urls:
+  admissions: https://www.nyu.edu/admissions/undergraduate-admissions.html
+  homepage: https://www.nyu.edu/admissions/undergraduate-admissions.html
+surfaces:
+  explore: true
+  transferTracker: false
+  applicationPlan: true
+verified_at: '2026-12-15'
+stale_after_days: 365

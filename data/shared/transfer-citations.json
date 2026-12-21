@@ -1,0 +1,329 @@
+{
+  "cycleYear": "Fall 2028",
+  "lastVerified": "2026-12-15",
+  "urls": {
+    "ASSIST_URL": "https://assist.org/",
+    "CAL_GETC_URL": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+    "TAG_URL": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+    "TAG_MATRIX_URL": "https://admission.universityofcalifornia.edu/_assets/files/transfer-requirements/uc-tag-matrix_2026-2027.pdf",
+    "UC_TRANSFER_URL": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/"
+  },
+  "citations": {
+    "ASSIST": {
+      "sourceName": "ASSIST.org",
+      "sourceUrl": "https://assist.org/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "ASSIST is the official repository of articulation agreements between California community colleges and UC or CSU."
+    },
+    "CAL_GETC": {
+      "sourceName": "UC Cal-GETC",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+    },
+    "TAG": {
+      "sourceName": "UC Transfer Admission Guarantee",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "TAG is available at six UC campuses. UC Berkeley, UCLA, and UC San Diego do not participate in TAG."
+    },
+    "TAG_MATRIX": {
+      "sourceName": "UC TAG matrix 2026–27",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/_assets/files/transfer-requirements/uc-tag-matrix_2026-2027.pdf",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "The UC TAG matrix lists campus GPA floors, excluded majors, and shared unit and English/math rules."
+    },
+    "UC_TRANSFER": {
+      "sourceName": "University of California Transfer Admissions",
+      "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/",
+      "cycleYear": "Fall 2028",
+      "lastVerified": "2026-12-15",
+      "snippet": "California community college students apply to the University of California during the fall filing period and need 60 semester units of UC-transferable credit."
+    }
+  },
+  "defaults": {
+    "DEFAULT_CC_ID": "de-anza",
+    "DEFAULT_MAJOR_SLUG": "computer-science",
+    "DEFAULT_TARGET_SCHOOL_IDS": [
+      "uc-berkeley",
+      "ucla",
+      "ucsd",
+      "uc-davis",
+      "uc-irvine",
+      "ucsb",
+      "ucsc",
+      "uc-riverside"
+    ]
+  },
+  "majors": [
+    {
+      "slug": "computer-science",
+      "name": {
+        "en": "Computer Science",
+        "zh_Hans": "计算机科学"
+      }
+    },
+    {
+      "slug": "data-science",
+      "name": {
+        "en": "Data Science",
+        "zh_Hans": "数据科学"
+      }
+    },
+    {
+      "slug": "economics",
+      "name": {
+        "en": "Economics / Business Economics",
+        "zh_Hans": "经济学 / 商业经济学"
+      }
+    },
+    {
+      "slug": "electrical-engineering",
+      "name": {
+        "en": "Electrical Engineering",
+        "zh_Hans": "电气工程"
+      }
+    },
+    {
+      "slug": "mechanical-engineering",
+      "name": {
+        "en": "Mechanical Engineering",
+        "zh_Hans": "机械工程"
+      }
+    }
+  ],
+  "calGetcAreas": [
+    {
+      "id": "1A",
+      "code": "1A",
+      "title": {
+        "en": "English Composition",
+        "zh_Hans": "英文写作"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "1B",
+      "code": "1B",
+      "title": {
+        "en": "Critical Thinking and Composition",
+        "zh_Hans": "批判性思维与写作"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "1C",
+      "code": "1C",
+      "title": {
+        "en": "Oral Communication",
+        "zh_Hans": "口语交流"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "2",
+      "code": "2",
+      "title": {
+        "en": "Mathematical Concepts and Quantitative Reasoning",
+        "zh_Hans": "数学概念与定量推理"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "3A",
+      "code": "3A",
+      "title": {
+        "en": "Arts",
+        "zh_Hans": "艺术"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "3B",
+      "code": "3B",
+      "title": {
+        "en": "Humanities",
+        "zh_Hans": "人文学科"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "4A",
+      "code": "4",
+      "title": {
+        "en": "Social and Behavioral Sciences (course 1)",
+        "zh_Hans": "社会与行为科学（第一门）"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "4B",
+      "code": "4",
+      "title": {
+        "en": "Social and Behavioral Sciences (course 2)",
+        "zh_Hans": "社会与行为科学（第二门）"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "5A",
+      "code": "5A",
+      "title": {
+        "en": "Physical Science",
+        "zh_Hans": "物理科学"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "5B",
+      "code": "5B",
+      "title": {
+        "en": "Biological Science",
+        "zh_Hans": "生物科学"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "5C",
+      "code": "5C",
+      "title": {
+        "en": "Laboratory",
+        "zh_Hans": "实验"
+      },
+      "semester_units": 1,
+      "quarter_units": 1,
+      "course_count": 0,
+      "counts_toward_eleven": false,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    },
+    {
+      "id": "6",
+      "code": "6",
+      "title": {
+        "en": "Ethnic Studies",
+        "zh_Hans": "族裔研究"
+      },
+      "semester_units": 3,
+      "quarter_units": 4,
+      "course_count": 1,
+      "counts_toward_eleven": true,
+      "citation": {
+        "sourceName": "UC Cal-GETC",
+        "sourceUrl": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/preparing-to-transfer/general-education-igetc/cal-getc/",
+        "cycleYear": "Fall 2028",
+        "lastVerified": "2026-12-15",
+        "snippet": "Cal-GETC is the unified 11-course, 34-semester-unit general education pattern for California community college transfer to UC and CSU beginning fall 2025."
+      }
+    }
+  ]
+}

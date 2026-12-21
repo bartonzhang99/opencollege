@@ -1,0 +1,40 @@
+# source: https://assist.org/
+# UC/CSU transfer and TAG rules for this campus.
+tag_participates: true
+transferTracker:
+  campus:
+    id: uc-riverside
+    name:
+      en: UC Riverside
+      zh_Hans: 加州大学河滨分校
+    kind: uc
+    tag_participates: true
+    citation:
+      sourceName: UC Riverside Transfer Admission Guarantee
+      sourceUrl: https://admissions.ucr.edu/transfer/transfer-admission-guarantee
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: UC Riverside participates in TAG. Computer Science requires a 3.6 UC
+        GPA on the published TAG matrix.
+  tagRule:
+    campus_id: uc-riverside
+    participates: true
+    default_gpa_floor: 2.8
+    major_gpa_floors:
+      computer-science: 3.6
+      data-science: 3.0
+      economics: 2.8
+      electrical-engineering: 3.0
+      mechanical-engineering: 3.1
+    excluded_majors: []
+    exclusion_notes: {}
+    citation:
+      sourceName: UC TAG matrix 2026–27
+      sourceUrl: https://admission.universityofcalifornia.edu/_assets/files/transfer-requirements/uc-tag-matrix_2026-2027.pdf
+      cycleYear: Fall 2028
+      lastVerified: '2026-12-15'
+      snippet: The UC TAG matrix lists campus GPA floors, excluded majors, and shared
+        unit and English/math rules.
+assist_url: https://assist.org/
+verified_at: '2026-12-15'
+stale_after_days: 365

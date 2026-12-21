@@ -1,0 +1,110 @@
+[
+  {
+    "id": "uc-apply",
+    "name": "UC freshman application",
+    "url": "https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-freshman/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "uc-transfer",
+    "name": "UC transfer requirements",
+    "url": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "cal-getc",
+    "name": "Cal-GETC",
+    "url": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/cal-getc/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "tag",
+    "name": "UC TAG",
+    "url": "https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/uc-transfer-programs/transfer-admission-guarantee-tag.html",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "assist",
+    "name": "ASSIST.org",
+    "url": "https://assist.org/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "berkeley",
+    "name": "UC Berkeley admissions",
+    "url": "https://admissions.berkeley.edu/apply-to-berkeley/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "ucla",
+    "name": "UCLA admission",
+    "url": "https://admission.ucla.edu/apply",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "ucsd",
+    "name": "UC San Diego admissions",
+    "url": "https://admissions.ucsd.edu/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "ucdavis",
+    "name": "UC Davis admissions",
+    "url": "https://www.ucdavis.edu/admissions",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "stanford",
+    "name": "Stanford admission",
+    "url": "https://admission.stanford.edu/apply/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "mit",
+    "name": "MIT admissions",
+    "url": "https://mitadmissions.org/apply/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "cmu",
+    "name": "CMU admission",
+    "url": "https://www.cmu.edu/admission/admission",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "nyu",
+    "name": "NYU admissions",
+    "url": "https://www.nyu.edu/admissions/undergraduate-admissions.html",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "umich",
+    "name": "Michigan admissions",
+    "url": "https://admissions.umich.edu/apply",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "deanza",
+    "name": "De Anza College",
+    "url": "https://www.deanza.edu/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "smc",
+    "name": "Santa Monica College",
+    "url": "https://www.smc.edu/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "dvc",
+    "name": "Diablo Valley College",
+    "url": "https://www.dvc.edu/",
+    "cycleYear": "Fall 2028"
+  },
+  {
+    "id": "f1",
+    "name": "Study in the States",
+    "url": "https://studyinthestates.dhs.gov/students/get-started/international-students",
+    "cycleYear": "Fall 2028"
+  }
+]
