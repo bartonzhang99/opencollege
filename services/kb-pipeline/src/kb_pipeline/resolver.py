@@ -35,4 +35,6 @@ class ResolverEngine:
         current_rank = TIER_RANK.get(current.source_tier, 99)
         if candidate_rank != current_rank:
             return candidate_rank < current_rank
-        return candidate.confidence >= current.confidence
+        if candidate.confidence != current.confidence:
+            return candidate.confidence > current.confidence
+        return True

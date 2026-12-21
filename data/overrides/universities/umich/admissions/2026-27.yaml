@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -26,7 +25,6 @@ test_policy: null
 tuition_usd: 63200.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: University of Michigan Office of Undergraduate Admissions
   source_url: https://admissions.umich.edu/apply
@@ -34,40 +32,16 @@ sources:
 explore:
   id: umich
   slug: umich
-  name:
-    en: University of Michigan
-    zh-Hans: 密歇根大学安娜堡分校
   kind: university
-  city: Ann Arbor
-  state: MI
   tracks:
   - undergrad
-  tagParticipates: false
   overview:
     en: Public research university. First-year applicants may use Early Action or
       Regular Decision.
     zh-Hans: 公立研究型大学。本科可申请 Early Action 或常规申请。
-  internationalTuitionUsd: 63200.0
   aidNote:
     en: Out-of-state and international students pay nonresident tuition. Aid is limited.
     zh-Hans: 外州与国际学生缴纳非本州学费，奖助有限。
-  deadlines:
-  - plan: EA
-    date: '2027-11-01'
-    citation:
-      sourceName: University of Michigan Office of Undergraduate Admissions
-      sourceUrl: https://admissions.umich.edu/apply
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
-  - plan: RD
-    date: '2028-02-01'
-    citation:
-      sourceName: University of Michigan Office of Undergraduate Admissions
-      sourceUrl: https://admissions.umich.edu/apply
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
   requirements:
   - id: essays
     title:
@@ -176,11 +150,7 @@ explore:
       before travel.
 applicationPlan:
   id: umich
-  name:
-    en: University of Michigan
-    zh_Hans: 密歇根大学安娜堡分校
   kind: private
-  tag_participates: false
   pathways:
   - direct_undergrad
   citation:
@@ -190,9 +160,10 @@ applicationPlan:
     lastVerified: '2026-12-15'
     snippet: Michigan first-year applicants may apply Early Action or Regular Decision.
   early_plan: EA
-  early_month: 11
-  early_day: 1
-  regular_month: 2
-  regular_day: 1
   uses_common_app: true
   uses_uc_app: false
+  name:
+    en: University of Michigan
+    zh_Hans: 密歇根大学安娜堡分校
+verified_at: '2026-12-15'
+stale_after_days: 365

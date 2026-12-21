@@ -26,13 +26,13 @@ class QualityGateRunner:
     ) -> tuple[list[Claim], QualityReport]:
         report = QualityReport()
         updated: list[Claim] = []
-        slugs = {claim.institution_slug for claim in claims}
+        slugs = [claim.institution_slug for claim in claims if claim.field_key == "name"]
         unitids = [claim.ipeds_unitid for claim in claims if claim.field_key == "ipeds_unitid" and claim.ipeds_unitid]
         if len(unitids) != len(set(unitids)):
             report.flagged.append("duplicate ipeds_unitid values")
         else:
             report.passed.append("ipeds_unitid uniqueness")
-        if len(slugs) != len({slug for slug in slugs}):
+        if len(slugs) != len(set(slugs)):
             report.flagged.append("duplicate slugs")
         else:
             report.passed.append("unique slugs")

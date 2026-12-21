@@ -114,6 +114,9 @@ def _run_resolve(argv: list[str]) -> int:
     store = PlatformStore(Path(args.database) if args.database else None)
     try:
         resolved, report = run_resolve(release_tag=args.release_tag, dry_run=args.dry_run, store=store)
+    except RuntimeError as error:
+        print(str(error), file=sys.stderr)
+        return 1
     finally:
         store.close()
     print(json.dumps({"institutions": len(resolved), "flagged": report.flagged, "passed": report.passed}, indent=2))

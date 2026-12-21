@@ -45,8 +45,18 @@ class InstitutionClaim(Base):
     confidence: Mapped[float] = mapped_column(Float)
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     verified_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    verified_at: Mapped[str | None] = mapped_column(String(32), nullable=True)
     quarantined: Mapped[bool] = mapped_column(Boolean, default=False)
     quarantine_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    __table_args__ = (
+        UniqueConstraint(
+            "snapshot_id",
+            "institution_slug",
+            "domain",
+            "field_key",
+            name="uq_institution_claims_snapshot_field",
+        ),
+    )
 
 
 class DataRelease(Base):
@@ -59,6 +69,7 @@ class DataRelease(Base):
     claim_count: Mapped[int] = mapped_column(Integer, default=0)
     quarantined_count: Mapped[int] = mapped_column(Integer, default=0)
     quality_report_json: Mapped[str] = mapped_column(Text, default="{}")
+    content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 

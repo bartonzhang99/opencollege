@@ -29,7 +29,7 @@ async def lifespan(_app: FastAPI):
     async with db.SessionLocal() as session:
         await seed_if_empty(session)
         platform = DataPlatformOrchestrator(session, DataPlatformService(DataPlatformRepository(session)))
-        await platform.seed_gold_release_from_overrides()
+        await platform.sync_gold_release_from_overrides()
     yield
 
 

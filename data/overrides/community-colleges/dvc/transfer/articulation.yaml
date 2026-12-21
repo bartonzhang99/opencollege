@@ -1,5 +1,4 @@
-# source: https://assist.org/
-# Structured CA CC to UC/CSU articulation agreements.
+# Curated transfer overrides. Cite assist.org on each agreement.
 assist_url: https://assist.org/
 unit_system: semester
 articulation:
@@ -863,3 +862,5 @@ articulation:
       lastVerified: '2026-12-15'
       snippet: ASSIST is the official repository of articulation agreements between
         California community colleges and UC or CSU.
+verified_at: '2026-12-15'
+stale_after_days: 365

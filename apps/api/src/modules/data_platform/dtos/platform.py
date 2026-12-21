@@ -31,6 +31,7 @@ class InstitutionClaimDto:
     confidence: float
     observed_at: datetime
     verified_by: str | None
+    verified_at: str | None
     quarantined: bool
     quarantine_reason: str | None
 
@@ -44,6 +45,7 @@ class DataReleaseDto:
     claim_count: int
     quarantined_count: int
     quality_report: dict[str, Any]
+    content_hash: str | None
     published_at: str | None
 
 
@@ -59,6 +61,14 @@ class FieldProvenanceDto:
     cycle_year: str | None
     quarantined: bool
     quarantine_reason: str | None
+
+
+@dataclass(frozen=True)
+class CanonicalInstitutionDto:
+    release_id: str
+    slug: str
+    ipeds_unitid: int | None
+    payload_json: str
 
 
 @dataclass(frozen=True)

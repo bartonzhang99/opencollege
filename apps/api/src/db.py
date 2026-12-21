@@ -125,6 +125,19 @@ def _ensure_user_google_auth_schema(sync_connection: Connection) -> None:
     )
 
 
+def _ensure_data_platform_columns(sync_connection: Connection) -> None:
+    inspector = inspect(sync_connection)
+    tables = set(inspector.get_table_names())
+    if "data_releases" in tables:
+        columns = {column["name"] for column in inspector.get_columns("data_releases")}
+        if "content_hash" not in columns:
+            sync_connection.execute(text("ALTER TABLE data_releases ADD COLUMN content_hash VARCHAR(64)"))
+    if "institution_claims" in tables:
+        columns = {column["name"] for column in inspector.get_columns("institution_claims")}
+        if "verified_at" not in columns:
+            sync_connection.execute(text("ALTER TABLE institution_claims ADD COLUMN verified_at VARCHAR(32)"))
+
+
 async def init_db() -> None:
     from src.models import orm as _orm  # noqa: F401
     from src.modules.application_plan import models as _application_plan_models  # noqa: F401
@@ -136,3 +149,4 @@ async def init_db() -> None:
         await connection.run_sync(Base.metadata.create_all)
         await connection.run_sync(_ensure_legacy_columns)
         await connection.run_sync(_ensure_user_google_auth_schema)
+        await connection.run_sync(_ensure_data_platform_columns)

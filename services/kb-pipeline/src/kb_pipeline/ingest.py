@@ -4,6 +4,7 @@ from pathlib import Path
 
 from kb_pipeline.connectors.base import Claim, ConnectorResult
 from kb_pipeline.connectors.registry import ConnectorRegistry, default_registry
+from kb_pipeline.connectors.scorecard import ScorecardMismatchError
 from kb_pipeline.platform_store import PlatformStore
 from kb_pipeline.quality import QualityGateRunner, QualityReport
 from kb_pipeline.resolver import ResolverEngine
@@ -23,8 +24,11 @@ def run_ingest(
     for connector in connectors:
         for item in connector.discover(school):
             fetched = connector.fetch(item)
-            extracted = connector.extract(fetched)
-            claims = connector.emit_claims(extracted)
+            try:
+                extracted = connector.extract(fetched)
+                claims = connector.emit_claims(extracted)
+            except ScorecardMismatchError:
+                continue
             result.snapshots.append(fetched)
             result.claims.extend(claims)
             if store is not None and not dry_run and fetched.http_status < 400:
@@ -42,19 +46,25 @@ def run_resolve(
     claims: list[Claim] | None = None,
     previous: dict | None = None,
 ) -> tuple[dict, QualityReport]:
-    claims = claims if claims is not None else (store.list_claims() if store is not None else [])
+    claims = claims if claims is not None else (store.list_all_claims() if store is not None else [])
+    if previous is None and store is not None:
+        previous = store.latest_resolved()
     resolver = ResolverEngine()
     resolved = resolver.resolve(claims)
     gated, report = QualityGateRunner().evaluate(claims, resolved, previous)
     resolved = resolver.resolve(gated)
+    blocking = bool(report.flagged)
     if store is not None and not dry_run:
         store.publish_release(
-            version_tag=release_tag,
+            version_tag=release_tag if not blocking else f"{release_tag}-blocked",
             resolved=resolved,
             claim_count=len(gated),
             quarantined_count=sum(1 for claim in gated if claim.quarantined),
             quality_report={"passed": report.passed, "flagged": report.flagged},
+            status="failed" if blocking else "published",
         )
+        if blocking:
+            raise RuntimeError("quality gates blocked Gold publication: " + "; ".join(report.flagged))
     return resolved, report
 
 

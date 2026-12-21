@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, TypedDict, cast
 
+from src.data.gold_cache import gold_list
 from src.data.loader import load_shared, ordered_colleges, ordered_universities
 from src.modules.application_plan.dtos.plan import Pathway, SchoolKind
 
@@ -85,23 +86,35 @@ ENTRY_TERMS: tuple[str, ...] = tuple(_PLAN["entryTerms"])
 
 MAJORS: list[MajorRecord] = [cast(MajorRecord, item) for item in _PLAN["majors"]]
 
-SCHOOLS: list[SchoolRecord] = [
+_YAML_SCHOOLS: list[SchoolRecord] = [
     cast(SchoolRecord, record["applicationPlan"])
     for record in ordered_universities("planSchools")
 ]
 
-COMMUNITY_COLLEGES: list[CollegeRecord] = [
+_YAML_COLLEGES: list[CollegeRecord] = [
     cast(CollegeRecord, record["applicationPlan"])
     for record in ordered_colleges("planColleges")
 ]
 
 
+def list_schools() -> list[SchoolRecord]:
+    return [cast(SchoolRecord, item) for item in gold_list("plan_schools", _YAML_SCHOOLS)]
+
+
+def list_colleges() -> list[CollegeRecord]:
+    return [cast(CollegeRecord, item) for item in gold_list("plan_colleges", _YAML_COLLEGES)]
+
+
+SCHOOLS = _YAML_SCHOOLS
+COMMUNITY_COLLEGES = _YAML_COLLEGES
+
+
 def school_by_id(school_id: str) -> SchoolRecord | None:
-    return next((item for item in SCHOOLS if item["id"] == school_id), None)
+    return next((item for item in list_schools() if item["id"] == school_id), None)
 
 
 def college_by_id(college_id: str) -> CollegeRecord | None:
-    return next((item for item in COMMUNITY_COLLEGES if item["id"] == college_id), None)
+    return next((item for item in list_colleges() if item["id"] == college_id), None)
 
 
 def major_by_slug(slug: str) -> MajorRecord | None:
@@ -109,4 +122,4 @@ def major_by_slug(slug: str) -> MajorRecord | None:
 
 
 def schools_for_pathway(pathway: Pathway) -> list[SchoolRecord]:
-    return [item for item in SCHOOLS if pathway in item["pathways"]]
+    return [item for item in list_schools() if pathway in item["pathways"]]

@@ -3,12 +3,14 @@
   "$id": "https://opencollege.local/schemas/transfer_articulation.schema.json",
   "title": "Transfer and articulation override",
   "type": "object",
-  "required": ["assist_url"],
+  "required": ["assist_url", "verified_at", "stale_after_days"],
   "properties": {
     "assist_url": { "const": "https://assist.org/" },
     "tag_participates": { "type": ["boolean", "null"] },
     "unit_system": { "enum": ["semester", "quarter"] },
     "transferTracker": { "type": ["object", "null"] },
+    "verified_at": { "$ref": "defs.schema.json#/$defs/isoDate" },
+    "stale_after_days": { "type": "integer", "minimum": 1 },
     "articulation": {
       "type": "object",
       "additionalProperties": {

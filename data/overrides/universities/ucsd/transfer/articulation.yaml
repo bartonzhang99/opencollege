@@ -31,3 +31,5 @@ transferTracker:
       snippet: TAG is available at six UC campuses. UC Berkeley, UCLA, and UC San
         Diego do not participate in TAG.
 assist_url: https://assist.org/
+verified_at: '2026-12-15'
+stale_after_days: 365

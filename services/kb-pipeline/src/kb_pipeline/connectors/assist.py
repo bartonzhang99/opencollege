@@ -5,10 +5,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from kb_pipeline.connectors.base import Claim, DiscoveredItem, ExtractedRecord, FetchedPayload
 from kb_pipeline.paths import resolve_data_root
+from kb_pipeline.safety import assert_safe_fetch_url
+
+import httpx
 
 
 def _sha256(text: str) -> str:
@@ -16,12 +17,23 @@ def _sha256(text: str) -> str:
 
 
 class AssistOrgConnector:
+    """Fetch live or fixture ASSIST snapshots. Local YAML is not labeled assist_org."""
+
     connector_id = "assist_org"
     source_tier = "assist_org"
 
-    def __init__(self, *, data_root: Path | None = None, fixture_dir: Path | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        data_root: Path | None = None,
+        fixture_dir: Path | None = None,
+        client: httpx.Client | None = None,
+        allow_live: bool = False,
+    ) -> None:
         self._root = data_root or resolve_data_root()
         self._fixture_dir = fixture_dir
+        self._client = client
+        self._allow_live = allow_live
 
     def discover(self, school: str | None = None) -> list[DiscoveredItem]:
         items: list[DiscoveredItem] = []
@@ -45,19 +57,36 @@ class AssistOrgConnector:
             if fixture.is_file():
                 body = fixture.read_text(encoding="utf-8")
                 return FetchedPayload(item=item, http_status=200, body=body, content_sha256=_sha256(body))
-        path = self._root / "overrides" / "community-colleges" / item.external_id / "transfer" / "articulation.yaml"
-        body = path.read_text(encoding="utf-8")
-        return FetchedPayload(item=item, http_status=200, body=body, content_sha256=_sha256(body))
+            return FetchedPayload(item=item, http_status=599, body="", content_sha256="")
+        if not self._allow_live:
+            return FetchedPayload(item=item, http_status=599, body="", content_sha256="")
+        assert_safe_fetch_url(item.source_url)
+        client = self._client or httpx.Client(timeout=20, follow_redirects=False)
+        close = self._client is None
+        try:
+            response = client.get(item.source_url, follow_redirects=False)
+            body = response.text
+            return FetchedPayload(
+                item=item,
+                http_status=response.status_code,
+                body=body,
+                content_sha256=_sha256(body) if response.status_code < 400 else "",
+            )
+        except httpx.HTTPError:
+            return FetchedPayload(item=item, http_status=599, body="", content_sha256="")
+        finally:
+            if close:
+                client.close()
 
     def extract(self, fetched: FetchedPayload) -> ExtractedRecord:
-        try:
-            payload = json.loads(fetched.body)
-        except json.JSONDecodeError:
-            loaded = yaml.safe_load(fetched.body) or {}
-            payload = loaded if isinstance(loaded, dict) else {}
+        if not fetched.body:
+            return ExtractedRecord(item=fetched.item, payload={})
+        payload = json.loads(fetched.body)
         return ExtractedRecord(item=fetched.item, payload=payload if isinstance(payload, dict) else {})
 
     def emit_claims(self, extracted: ExtractedRecord) -> list[Claim]:
+        if not extracted.payload:
+            return []
         slug = extracted.item.institution_slug or extracted.item.external_id
         articulation = extracted.payload.get("articulation") or extracted.payload.get("agreements") or {}
         return [

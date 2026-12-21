@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -18,7 +17,6 @@ test_policy: null
 tuition_usd: 49826.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: UCLA Undergraduate Admission
   source_url: https://admission.ucla.edu/apply
@@ -26,35 +24,18 @@ sources:
 explore:
   id: ucla
   slug: ucla
-  name:
-    en: University of California, Los Angeles
-    zh-Hans: 加州大学洛杉矶分校
   kind: university
-  city: Los Angeles
-  state: CA
   tracks:
   - undergrad
   - cc_transfer
-  tagParticipates: false
   overview:
     en: Public research university in Los Angeles. First-year and transfer admission
       use the UC application.
     zh-Hans: 位于洛杉矶的公立研究型大学。本科与转学均使用 UC 申请。
-  internationalTuitionUsd: 49826.0
   aidNote:
     en: International students should budget for nonresident tuition. Campus scholarships
       are limited.
     zh-Hans: 国际学生需按非本州学费做预算，校内奖学金有限。
-  deadlines:
-  - plan: UC
-    date: '2027-11-30'
-    citation:
-      sourceName: UCLA Undergraduate Admission
-      sourceUrl: https://admission.ucla.edu/apply
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: UCLA first-year and transfer applicants apply through the University
-        of California application.
   requirements:
   - id: piq
     title:
@@ -166,11 +147,7 @@ explore:
       before travel.
 applicationPlan:
   id: ucla
-  name:
-    en: UCLA
-    zh_Hans: 加州大学洛杉矶分校
   kind: uc
-  tag_participates: false
   pathways:
   - direct_undergrad
   - ca_cc_transfer
@@ -182,9 +159,10 @@ applicationPlan:
     snippet: UCLA first-year and transfer applicants apply through the University
       of California application.
   early_plan: null
-  early_month: null
-  early_day: null
-  regular_month: 11
-  regular_day: 30
   uses_common_app: false
   uses_uc_app: true
+  name:
+    en: UCLA
+    zh_Hans: 加州大学洛杉矶分校
+verified_at: '2026-12-15'
+stale_after_days: 365

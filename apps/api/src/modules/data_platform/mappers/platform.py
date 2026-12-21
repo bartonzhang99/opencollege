@@ -33,6 +33,7 @@ def to_release_dto(entity: DataRelease) -> DataReleaseDto:
         claim_count=entity.claim_count,
         quarantined_count=entity.quarantined_count,
         quality_report=report if isinstance(report, dict) else {},
+        content_hash=entity.content_hash,
         published_at=_iso(entity.published_at),
     )
 
@@ -80,6 +81,7 @@ def to_claim_dto(entity: InstitutionClaim) -> InstitutionClaimDto:
         confidence=entity.confidence,
         observed_at=entity.observed_at,
         verified_by=entity.verified_by,
+        verified_at=entity.verified_at,
         quarantined=entity.quarantined,
         quarantine_reason=entity.quarantine_reason,
     )
@@ -100,6 +102,7 @@ def to_claim_entity(dto: InstitutionClaimDto) -> InstitutionClaim:
         confidence=dto.confidence,
         observed_at=dto.observed_at,
         verified_by=dto.verified_by,
+        verified_at=dto.verified_at,
         quarantined=dto.quarantined,
         quarantine_reason=dto.quarantine_reason,
     )
@@ -145,6 +148,7 @@ def to_release_response(dto: DataReleaseDto) -> DataReleaseResponse:
         claim_count=dto.claim_count,
         quarantined_count=dto.quarantined_count,
         quality_report=dto.quality_report,
+        content_hash=dto.content_hash,
         published_at=dto.published_at,
     )
 

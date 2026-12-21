@@ -3,7 +3,7 @@
   "$id": "https://opencollege.local/schemas/profile.schema.json",
   "title": "Institution profile override",
   "type": "object",
-  "required": ["ipeds_unitid", "slug", "name", "state", "city", "system", "institution_type", "official_urls"],
+  "required": ["ipeds_unitid", "slug", "name", "state", "city", "system", "institution_type", "official_urls", "verified_at", "stale_after_days"],
   "properties": {
     "ipeds_unitid": { "type": "integer", "minimum": 100000, "maximum": 999999 },
     "slug": { "$ref": "defs.schema.json#/$defs/slug" },
@@ -22,6 +22,9 @@
     "surfaces": { "$ref": "defs.schema.json#/$defs/surfaces" },
     "explore": { "type": ["object", "null"] },
     "applicationPlan": { "type": ["object", "null"] },
-    "transferTracker": { "type": ["object", "null"] }
+    "transferTracker": { "type": ["object", "null"] },
+    "verified_at": { "$ref": "defs.schema.json#/$defs/isoDate" },
+    "stale_after_days": { "type": "integer", "minimum": 1 },
+    "deadlines": { "type": "array" }
   }
 }

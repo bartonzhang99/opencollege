@@ -11,6 +11,7 @@ class DataReleaseResponse(BaseModel):
     claim_count: int
     quarantined_count: int
     quality_report: dict[str, Any]
+    content_hash: str | None = None
     published_at: str | None
 
 

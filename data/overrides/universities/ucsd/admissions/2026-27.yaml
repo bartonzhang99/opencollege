@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -18,7 +17,6 @@ test_policy: null
 tuition_usd: 49647.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: UC San Diego Admissions
   source_url: https://admissions.ucsd.edu/
@@ -26,33 +24,16 @@ sources:
 explore:
   id: ucsd
   slug: ucsd
-  name:
-    en: University of California, San Diego
-    zh-Hans: 加州大学圣地亚哥分校
   kind: university
-  city: San Diego
-  state: CA
   tracks:
   - undergrad
   - cc_transfer
-  tagParticipates: false
   overview:
     en: Public research university. Strong engineering and data science transfer demand.
     zh-Hans: 公立研究型大学。工程与数据科学转学竞争激烈。
-  internationalTuitionUsd: 49647.0
   aidNote:
     en: Nonresident tuition applies to international students.
     zh-Hans: 国际学生适用非本州学费。
-  deadlines:
-  - plan: UC
-    date: '2027-11-30'
-    citation:
-      sourceName: UC San Diego Admissions
-      sourceUrl: https://admissions.ucsd.edu/
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: UC San Diego first-year and transfer applicants apply through the University
-        of California application.
   requirements:
   - id: major
     title:
@@ -163,11 +144,7 @@ explore:
       before travel.
 applicationPlan:
   id: ucsd
-  name:
-    en: UC San Diego
-    zh_Hans: 加州大学圣地亚哥分校
   kind: uc
-  tag_participates: false
   pathways:
   - direct_undergrad
   - ca_cc_transfer
@@ -179,9 +156,10 @@ applicationPlan:
     snippet: UC San Diego first-year and transfer applicants apply through the University
       of California application.
   early_plan: null
-  early_month: null
-  early_day: null
-  regular_month: 11
-  regular_day: 30
   uses_common_app: false
   uses_uc_app: true
+  name:
+    en: UC San Diego
+    zh_Hans: 加州大学圣地亚哥分校
+verified_at: '2026-12-15'
+stale_after_days: 365

@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -18,7 +17,6 @@ test_policy: null
 tuition_usd: null
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: true
 sources:
 - source_name: UC Irvine Transfer Admission Guarantee
   source_url: https://www.admissions.uci.edu/apply/transfer-students/guaranteed-admissions.php
@@ -26,11 +24,7 @@ sources:
 explore: null
 applicationPlan:
   id: uc-irvine
-  name:
-    en: UC Irvine
-    zh_Hans: 加州大学欧文分校
   kind: uc
-  tag_participates: true
   pathways:
   - direct_undergrad
   - ca_cc_transfer
@@ -42,9 +36,10 @@ applicationPlan:
     snippet: UC Irvine participates in TAG. Confirm major exclusions on the campus
       TAG page.
   early_plan: null
-  early_month: null
-  early_day: null
-  regular_month: 11
-  regular_day: 30
   uses_common_app: false
   uses_uc_app: true
+  name:
+    en: UC Irvine
+    zh_Hans: 加州大学欧文分校
+verified_at: '2026-12-15'
+stale_after_days: 365

@@ -3,7 +3,7 @@
   "$id": "https://opencollege.local/schemas/admissions_cycle.schema.json",
   "title": "Cycle-scoped admissions override",
   "type": "object",
-  "required": ["cycle", "cycle_year", "deadlines", "sources"],
+  "required": ["cycle", "cycle_year", "deadlines", "sources", "verified_at", "stale_after_days"],
   "properties": {
     "cycle": { "type": "string", "pattern": "^20[0-9]{2}-[0-9]{2}$" },
     "cycle_year": { "$ref": "defs.schema.json#/$defs/cycleYear" },
@@ -26,7 +26,8 @@
     "tuition_usd": { "type": ["number", "null"] },
     "cost_of_attendance_usd": { "type": ["number", "null"] },
     "essay_prompts": { "type": "array" },
-    "tag_participates": { "type": ["boolean", "null"] },
+    "verified_at": { "$ref": "defs.schema.json#/$defs/isoDate" },
+    "stale_after_days": { "type": "integer", "minimum": 1 },
     "sources": {
       "type": "array",
       "minItems": 1,
@@ -40,7 +41,23 @@
         }
       }
     },
-    "explore": { "type": ["object", "null"] },
-    "applicationPlan": { "type": ["object", "null"] }
+    "explore": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "not": { "anyOf": [{ "required": ["deadlines"] }, { "required": ["internationalTuitionUsd"] }, { "required": ["tagParticipates"] }] }
+        }
+      ]
+    },
+    "applicationPlan": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "not": { "anyOf": [{ "required": ["regular_month"] }, { "required": ["regular_day"] }, { "required": ["early_month"] }, { "required": ["early_day"] }] }
+        }
+      ]
+    }
   }
 }

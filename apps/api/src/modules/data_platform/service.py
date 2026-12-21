@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from src.data.loader import load_community_colleges, load_universities
+from src.data.loader import load_community_colleges, load_universities, override_content_hash
 from src.data.root import resolve_data_root
 from src.models.ids import new_uuid
 from src.modules.data_platform.dtos.platform import (
@@ -19,7 +19,7 @@ from src.modules.data_platform.errors import DataPlatformError
 from src.modules.data_platform.mappers.platform import dump_json, to_provenance_dto
 from src.modules.data_platform.repository import DataPlatformRepository
 
-PARSER_VERSION = "overrides-1"
+PARSER_VERSION = "overrides-2"
 TIER_RANK = {
     "human_override": 0,
     "official_cds": 1,
@@ -35,6 +35,16 @@ def _sha256_text(text: str) -> str:
 
 def _now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
+
+
+def _is_stale(verified_at: str | None, stale_after_days: int | None) -> bool:
+    if not verified_at or not stale_after_days:
+        return False
+    try:
+        verified = date.fromisoformat(verified_at)
+    except ValueError:
+        return True
+    return (date.today() - verified).days > stale_after_days
 
 
 class DataPlatformService:
@@ -55,12 +65,64 @@ class DataPlatformService:
         ipeds = next((claim.ipeds_unitid for claim in claims if claim.ipeds_unitid is not None), None)
         return to_provenance_dto(slug=slug, ipeds_unitid=ipeds, release=release, claims=claims)
 
-    async def seed_gold_release_from_overrides(self) -> DataReleaseDto | None:
-        existing = await self._repository.find_published_release()
+    async def serving_snapshot(self) -> dict[str, Any]:
+        release = await self.get_latest_published_release()
+        rows = await self._repository.list_canonical_institutions(release.release_id)
+        explore: list[dict[str, Any]] = []
+        plan_schools: list[dict[str, Any]] = []
+        plan_colleges: list[dict[str, Any]] = []
+        transfer_colleges: list[dict[str, Any]] = []
+        transfer_campuses: list[dict[str, Any]] = []
+        tag_rules: dict[str, Any] = {}
+        articulation: dict[str, Any] = {}
+        by_slug = {row.slug: json.loads(row.payload_json) for row in rows}
+        from src.data.loader import load_order
+
+        order = load_order()
+        for slug in order.get("exploreUniversities", []) + order.get("exploreColleges", []):
+            payload = by_slug.get(slug) or {}
+            if payload.get("explore"):
+                explore.append(payload["explore"])
+        for slug in order.get("planSchools", []):
+            payload = by_slug.get(slug) or {}
+            if payload.get("applicationPlan"):
+                plan_schools.append(payload["applicationPlan"])
+        for slug in order.get("planColleges", []):
+            payload = by_slug.get(slug) or {}
+            if payload.get("applicationPlan"):
+                plan_colleges.append(payload["applicationPlan"])
+        for slug in order.get("transferColleges", []):
+            payload = by_slug.get(slug) or {}
+            if payload.get("transferTracker"):
+                transfer_colleges.append(payload["transferTracker"])
+        for slug in order.get("transferCampuses", []):
+            payload = by_slug.get(slug) or {}
+            campus = (payload.get("transferTracker") or {}).get("campus") if isinstance(payload.get("transferTracker"), dict) else None
+            if campus:
+                transfer_campuses.append(campus)
+            rule = (payload.get("transferTracker") or {}).get("tagRule") if isinstance(payload.get("transferTracker"), dict) else None
+            if rule:
+                tag_rules[slug] = rule
+        for slug, payload in by_slug.items():
+            for major, requirements in (payload.get("articulation") or {}).items():
+                articulation[f"{slug}::{major}"] = requirements
+        return {
+            "explore": explore,
+            "plan_schools": plan_schools,
+            "plan_colleges": plan_colleges,
+            "transfer_colleges": transfer_colleges,
+            "transfer_campuses": transfer_campuses,
+            "tag_rules": tag_rules,
+            "articulation": articulation,
+        }
+
+    async def sync_gold_release_from_overrides(self) -> DataReleaseDto:
+        content_hash = override_content_hash()
+        existing = await self._repository.find_published_release_by_hash(content_hash)
         if existing is not None:
             return existing
         await self._ingest_yaml_overrides()
-        return await self._publish_gold_release("seed-overrides")
+        return await self._publish_gold_release(f"overrides-{content_hash[:12]}", content_hash)
 
     async def _ingest_yaml_overrides(self) -> None:
         root = resolve_data_root() / "overrides"
@@ -86,7 +148,7 @@ class DataPlatformService:
                     id=new_uuid(),
                     connector_id="yaml_overrides",
                     external_id=relative,
-                    source_url=f"file://{relative}",
+                    source_url=relative,
                     content_sha256=digest,
                     http_status=200,
                     parser_version=PARSER_VERSION,
@@ -94,16 +156,8 @@ class DataPlatformService:
                     raw_payload=json.dumps({"path": relative, "text": raw}, ensure_ascii=False),
                 )
             )
-        source_url = str(record.get("officialUrl") or record.get("assistUrl") or f"file://{relative}")
-        claims = self._claims_for_file(slug, record, path, snapshot.id, source_url)
-        existing_keys = {
-            (claim.snapshot_id, claim.field_key, claim.domain)
-            for claim in await self._repository.list_claims_by_slug(slug)
-        }
+        claims = self._claims_for_file(slug, record, path, snapshot.id, relative)
         for claim in claims:
-            key = (claim.snapshot_id, claim.field_key, claim.domain)
-            if key in existing_keys:
-                continue
             await self._repository.insert_claim(claim)
 
     def _claims_for_file(
@@ -112,13 +166,22 @@ class DataPlatformService:
         record: dict[str, Any],
         path: Path,
         snapshot_id: str,
-        source_url: str,
+        override_path: str,
     ) -> list[InstitutionClaimDto]:
         now = _now()
         ipeds = record.get("ipeds_unitid")
+        verified_at = str(record.get("verified_at") or "")
+        stale_after = record.get("stale_after_days")
+        stale = _is_stale(verified_at or None, int(stale_after) if stale_after else None)
         claims: list[InstitutionClaimDto] = []
 
-        def add(domain: str, field_key: str, value: Any, cycle_year: str | None = None) -> None:
+        def add(
+            domain: str,
+            field_key: str,
+            value: Any,
+            cycle_year: str | None = None,
+            cited_url: str | None = None,
+        ) -> None:
             claims.append(
                 InstitutionClaimDto(
                     id=new_uuid(),
@@ -130,36 +193,60 @@ class DataPlatformService:
                     field_key=field_key,
                     value_json=dump_json(value),
                     source_tier="human_override",
-                    source_url=source_url,
-                    confidence=1.0,
+                    source_url=cited_url or override_path,
+                    confidence=0.7 if stale else 1.0,
                     observed_at=now,
-                    verified_by="yaml_overrides",
-                    quarantined=False,
-                    quarantine_reason=None,
+                    verified_by=override_path,
+                    verified_at=verified_at or None,
+                    quarantined=stale,
+                    quarantine_reason="human override is stale" if stale else None,
                 )
             )
 
         name = path.name
+        cited = None
+        sources = record.get("sources") or {}
+        kb_sources = sources.get("kbSources") if isinstance(sources, dict) else None
+        if isinstance(kb_sources, list) and kb_sources:
+            cited = str(kb_sources[0].get("url") or "") or None
         if name == "profile.yaml":
-            add("profile", "name", record.get("name"))
-            add("profile", "city", record.get("city"))
-            add("profile", "state", record.get("state"))
-            add("profile", "ipeds_unitid", ipeds)
+            add("profile", "name", record.get("name"), cited_url=override_path)
+            add("profile", "city", record.get("city"), cited_url=override_path)
+            add("profile", "state", record.get("state"), cited_url=override_path)
+            add("profile", "ipeds_unitid", ipeds, cited_url=override_path)
         elif name.endswith(".yaml") and path.parent.name == "admissions":
             admissions = record.get("admissions") or {}
-            add("admissions", "deadlines", admissions.get("deadlines") or record.get("deadlines"), "Fall 2028")
-            add("admissions", "tuition_usd", admissions.get("tuition_usd"), "Fall 2028")
-            add("admissions", "acceptance_rate", admissions.get("acceptance_rate"), "Fall 2028")
-            add("admissions", "essay_prompts", admissions.get("essay_prompts") or [], "Fall 2028")
+            deadline_cite = None
+            deadlines = admissions.get("deadlines") or []
+            if deadlines:
+                deadline_cite = str((deadlines[0].get("citation") or {}).get("sourceUrl") or deadlines[0].get("source") or "") or None
+            add("admissions", "deadlines", deadlines, "Fall 2028", deadline_cite or override_path)
+            add("admissions", "tuition_usd", admissions.get("tuition_usd"), "Fall 2028", override_path)
+            add("admissions", "acceptance_rate", admissions.get("acceptance_rate"), "Fall 2028", override_path)
+            add("admissions", "essay_prompts", admissions.get("essay_prompts") or [], "Fall 2028", override_path)
         elif name == "articulation.yaml":
             transfer = record.get("transfer") or {}
-            add("transfer", "tag_participates", record.get("tagParticipates") or transfer.get("tag_participates"))
-            add("transfer", "articulation", record.get("articulation") or transfer.get("articulation") or {})
+            add("transfer", "tag_participates", record.get("tagParticipates") or transfer.get("tag_participates"), cited_url=override_path)
+            add("transfer", "articulation", record.get("articulation") or transfer.get("articulation") or {}, cited_url="https://assist.org/")
         return claims
 
-    async def _publish_gold_release(self, version_tag: str) -> DataReleaseDto:
-        claims = [claim for claim in await self._repository.list_claims() if not claim.quarantined]
+    async def _publish_gold_release(self, version_tag: str, content_hash: str) -> DataReleaseDto:
+        claims = [claim for claim in await self._repository.list_all_claims_for_resolve() if not claim.quarantined]
         resolved = self._resolve_claims(claims)
+        previous = await self._repository.find_published_release()
+        flags = self._quality_flags(claims, resolved, previous)
+        if flags:
+            await self._repository.insert_release(
+                release_id=new_uuid(),
+                version_tag=f"{version_tag}-blocked",
+                status="failed",
+                institution_count=0,
+                claim_count=len(claims),
+                quarantined_count=sum(1 for claim in claims if claim.quarantined),
+                quality_report_json=dump_json({"status": "fail", "flagged": flags}),
+                content_hash=content_hash,
+            )
+            raise DataPlatformError("Quality gates blocked Gold publication: " + "; ".join(flags), 409)
         release = await self._repository.insert_release(
             release_id=new_uuid(),
             version_tag=version_tag,
@@ -168,12 +255,13 @@ class DataPlatformService:
             claim_count=len(claims),
             quarantined_count=0,
             quality_report_json="{}",
+            content_hash=content_hash,
         )
         universities = load_universities()
         colleges = load_community_colleges()
         institutions = {**universities, **colleges}
         for slug, record in institutions.items():
-            fields = resolved.get(slug, {})
+            kind = "community_college" if slug in colleges else "university"
             await self._repository.insert_canonical_institution(
                 row_id=new_uuid(),
                 release_id=release.release_id,
@@ -182,10 +270,16 @@ class DataPlatformService:
                 payload_json=dump_json(
                     {
                         "slug": slug,
-                        "name": fields.get("profile.name", record.get("name")),
-                        "city": fields.get("profile.city", record.get("city")),
-                        "state": fields.get("profile.state", record.get("state")),
+                        "kind": kind,
+                        "name": record.get("name"),
+                        "city": record.get("city"),
+                        "state": record.get("state"),
                         "ipeds_unitid": record.get("ipeds_unitid"),
+                        "explore": record.get("explore"),
+                        "applicationPlan": record.get("applicationPlan"),
+                        "transferTracker": record.get("transferTracker"),
+                        "articulation": record.get("articulation") or {},
+                        "resolved": resolved.get(slug, {}),
                     }
                 ),
             )
@@ -232,9 +326,26 @@ class DataPlatformService:
         return await self._repository.publish_release(
             release.release_id,
             institution_count=len(institutions),
-            quality_report_json=dump_json({"status": "pass", "source": "yaml_overrides"}),
+            quality_report_json=dump_json({"status": "pass", "source": "yaml_overrides", "content_hash": content_hash}),
             published_at=_now(),
         )
+
+    def _quality_flags(
+        self,
+        claims: list[InstitutionClaimDto],
+        resolved: dict[str, dict[str, Any]],
+        previous: DataReleaseDto | None,
+    ) -> list[str]:
+        flags: list[str] = []
+        slugs = [claim.institution_slug for claim in claims]
+        if len(set(slugs)) == 0:
+            flags.append("no claims to publish")
+        if previous and previous.institution_count and len(resolved) < previous.institution_count * 0.95:
+            flags.append("institution count dropped by more than 5%")
+        for claim in claims:
+            if claim.field_key in {"name", "city", "state"} and json.loads(claim.value_json) in (None, "", {}):
+                flags.append(f"{claim.institution_slug}.{claim.field_key} is null")
+        return flags
 
     def _resolve_claims(self, claims: list[InstitutionClaimDto]) -> dict[str, dict[str, Any]]:
         winners: dict[tuple[str, str, str], InstitutionClaimDto] = {}
@@ -249,6 +360,10 @@ class DataPlatformService:
         return resolved
 
     def _beats(self, candidate: InstitutionClaimDto, current: InstitutionClaimDto) -> bool:
+        candidate_stale = candidate.quarantined or candidate.confidence < 1.0 and candidate.source_tier == "human_override"
+        current_stale = current.quarantined or current.confidence < 1.0 and current.source_tier == "human_override"
+        if candidate_stale != current_stale:
+            return not candidate_stale
         candidate_rank = TIER_RANK.get(candidate.source_tier, 99)
         current_rank = TIER_RANK.get(current.source_tier, 99)
         if candidate_rank != current_rank:

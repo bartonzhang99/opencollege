@@ -20,34 +20,17 @@ surfaces:
 explore:
   id: dvc
   slug: dvc
-  name:
-    en: Diablo Valley College
-    zh-Hans: 迪亚波罗谷学院
   kind: community_college
-  city: Pleasant Hill
-  state: CA
   tracks:
   - cc_transfer
-  tagParticipates: false
   overview:
     en: Diablo Valley College is a California community college with UC transfer pathways
       documented on ASSIST.
     zh-Hans: 迪亚波罗谷学院 是加州社区大学，UC 转学路径可在 ASSIST 查阅。
-  internationalTuitionUsd: null
   aidNote:
     en: International students pay nonresident community college tuition. Confirm
       current per-unit rates with the college.
     zh-Hans: 国际学生缴纳社区大学非居民学费。请向学校确认当季每学分费用。
-  deadlines:
-  - plan: UC
-    date: '2027-11-30'
-    citation:
-      sourceName: University of California Transfer Admissions
-      sourceUrl: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: California community college students apply to the University of California
-        during the fall filing period.
   requirements:
   - id: calgetc
     title:
@@ -180,9 +163,6 @@ explore:
       UC San Diego do not participate in TAG.
 applicationPlan:
   id: dvc
-  name:
-    en: Diablo Valley College
-    zh_Hans: 迪亚波罗谷学院
   citation:
     sourceName: Diablo Valley College
     sourceUrl: https://www.dvc.edu/
@@ -190,6 +170,9 @@ applicationPlan:
     lastVerified: '2026-12-15'
     snippet: Diablo Valley College publishes transfer counseling resources for UC
       and CSU pathways.
+  name:
+    en: Diablo Valley College
+    zh_Hans: 迪亚波罗谷学院
 transferTracker:
   id: dvc
   name:
@@ -204,3 +187,16 @@ transferTracker:
     lastVerified: '2026-12-15'
     snippet: Diablo Valley College uses the semester unit system and publishes UC
       and CSU articulation on ASSIST.
+verified_at: '2026-12-15'
+stale_after_days: 365
+deadlines:
+- plan: UC
+  date: '2027-11-30'
+  source: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
+  citation:
+    sourceName: University of California Transfer Admissions
+    sourceUrl: https://admission.universityofcalifornia.edu/admission-requirements/transfer-requirements/
+    cycleYear: Fall 2028
+    lastVerified: '2026-12-15'
+    snippet: California community college students apply to the University of California
+      during the fall filing period.

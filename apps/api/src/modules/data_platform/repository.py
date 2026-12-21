@@ -1,7 +1,12 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.data_platform.dtos.platform import DataReleaseDto, InstitutionClaimDto, SourceSnapshotDto
+from src.modules.data_platform.dtos.platform import (
+    CanonicalInstitutionDto,
+    DataReleaseDto,
+    InstitutionClaimDto,
+    SourceSnapshotDto,
+)
 from src.modules.data_platform.mappers.platform import (
     to_claim_dto,
     to_claim_entity,
@@ -47,15 +52,63 @@ class DataPlatformRepository:
         await self._session.flush()
         return to_snapshot_dto(entity)
 
+    async def find_claim(
+        self,
+        snapshot_id: str,
+        institution_slug: str,
+        domain: str,
+        field_key: str,
+    ) -> InstitutionClaimDto | None:
+        result = await self._session.execute(
+            select(InstitutionClaim).where(
+                InstitutionClaim.snapshot_id == snapshot_id,
+                InstitutionClaim.institution_slug == institution_slug,
+                InstitutionClaim.domain == domain,
+                InstitutionClaim.field_key == field_key,
+            )
+        )
+        entity = result.scalar_one_or_none()
+        return to_claim_dto(entity) if entity is not None else None
+
     async def insert_claim(self, claim: InstitutionClaimDto) -> InstitutionClaimDto:
+        existing = await self.find_claim(claim.snapshot_id, claim.institution_slug, claim.domain, claim.field_key)
+        if existing is not None:
+            return existing
         entity = to_claim_entity(claim)
         self._session.add(entity)
         await self._session.flush()
         return to_claim_dto(entity)
 
-    async def list_claims(self) -> list[InstitutionClaimDto]:
-        result = await self._session.execute(select(InstitutionClaim))
+    async def list_claims(
+        self,
+        *,
+        institution_slug: str | None = None,
+        domain: str | None = None,
+        field_key: str | None = None,
+        limit: int = 500,
+        offset: int = 0,
+    ) -> list[InstitutionClaimDto]:
+        query = select(InstitutionClaim)
+        if institution_slug:
+            query = query.where(InstitutionClaim.institution_slug == institution_slug)
+        if domain:
+            query = query.where(InstitutionClaim.domain == domain)
+        if field_key:
+            query = query.where(InstitutionClaim.field_key == field_key)
+        query = query.order_by(InstitutionClaim.institution_slug, InstitutionClaim.domain, InstitutionClaim.field_key)
+        query = query.offset(offset).limit(limit)
+        result = await self._session.execute(query)
         return [to_claim_dto(entity) for entity in result.scalars().all()]
+
+    async def list_all_claims_for_resolve(self) -> list[InstitutionClaimDto]:
+        claims: list[InstitutionClaimDto] = []
+        offset = 0
+        while True:
+            batch = await self.list_claims(limit=500, offset=offset)
+            claims.extend(batch)
+            if len(batch) < 500:
+                return claims
+            offset += 500
 
     async def list_claims_by_slug(self, slug: str) -> list[InstitutionClaimDto]:
         result = await self._session.execute(
@@ -74,6 +127,50 @@ class DataPlatformRepository:
         entity = result.scalars().first()
         return to_release_dto(entity) if entity is not None else None
 
+    async def find_published_release_by_hash(self, content_hash: str) -> DataReleaseDto | None:
+        result = await self._session.execute(
+            select(DataRelease).where(
+                DataRelease.status == "published",
+                DataRelease.content_hash == content_hash,
+            )
+        )
+        entity = result.scalars().first()
+        return to_release_dto(entity) if entity is not None else None
+
+    async def list_canonical_institutions(self, release_id: str) -> list[CanonicalInstitutionDto]:
+        result = await self._session.execute(
+            select(CanonicalInstitution).where(CanonicalInstitution.release_id == release_id)
+        )
+        return [
+            CanonicalInstitutionDto(
+                release_id=entity.release_id,
+                slug=entity.slug,
+                ipeds_unitid=entity.ipeds_unitid,
+                payload_json=entity.payload_json,
+            )
+            for entity in result.scalars().all()
+        ]
+
+    async def find_canonical_institution_payload(self, slug: str) -> CanonicalInstitutionDto | None:
+        release = await self.find_published_release()
+        if release is None:
+            return None
+        result = await self._session.execute(
+            select(CanonicalInstitution).where(
+                CanonicalInstitution.release_id == release.release_id,
+                CanonicalInstitution.slug == slug,
+            )
+        )
+        entity = result.scalar_one_or_none()
+        if entity is None:
+            return None
+        return CanonicalInstitutionDto(
+            release_id=entity.release_id,
+            slug=entity.slug,
+            ipeds_unitid=entity.ipeds_unitid,
+            payload_json=entity.payload_json,
+        )
+
     async def insert_release(
         self,
         *,
@@ -84,6 +181,7 @@ class DataPlatformRepository:
         claim_count: int,
         quarantined_count: int,
         quality_report_json: str,
+        content_hash: str | None = None,
     ) -> DataReleaseDto:
         entity = DataRelease(
             release_id=release_id,
@@ -93,6 +191,7 @@ class DataPlatformRepository:
             claim_count=claim_count,
             quarantined_count=quarantined_count,
             quality_report_json=quality_report_json,
+            content_hash=content_hash,
             published_at=None,
         )
         self._session.add(entity)

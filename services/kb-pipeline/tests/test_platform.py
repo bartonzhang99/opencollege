@@ -30,6 +30,24 @@ def test_scorecard_connector_reads_offline_fixture() -> None:
     rate = next(claim for claim in claims if claim.field_key == "acceptance_rate")
     assert rate.value == 0.11
     assert rate.source_tier == "ipeds_scorecard"
+    assert connector.discover("uc-davis")
+
+
+def test_scorecard_rejects_unitid_mismatch() -> None:
+    connector = CollegeScorecardConnector(fixture_path=FIXTURES / "scorecard.json")
+    item = connector.discover("uc-berkeley")[0]
+    mismatched = item.__class__(
+        connector_id=item.connector_id,
+        external_id="999999",
+        source_url=item.source_url,
+        institution_slug=item.institution_slug,
+    )
+    fetched = connector.fetch(mismatched)
+    try:
+        connector.extract(fetched)
+        raise AssertionError("expected UNITID mismatch")
+    except Exception as error:
+        assert "UNITID mismatch" in str(error)
 
 
 def test_assist_connector_reads_fixture() -> None:
@@ -38,6 +56,14 @@ def test_assist_connector_reads_fixture() -> None:
     claims = connector.emit_claims(connector.extract(connector.fetch(item)))
     assert claims[0].source_tier == "assist_org"
     assert claims[0].source_url == "https://assist.org/"
+
+
+def test_assist_connector_does_not_label_local_yaml() -> None:
+    connector = AssistOrgConnector()
+    item = connector.discover("de-anza")[0]
+    fetched = connector.fetch(item)
+    assert fetched.http_status == 599
+    assert connector.emit_claims(connector.extract(fetched)) == []
 
 
 def test_resolver_prefers_human_override_over_scorecard() -> None:
@@ -70,5 +96,45 @@ def test_ingest_resolve_and_sqlite_export(tmp_path: Path) -> None:
     assert report.passed
     output = tmp_path / "export.db"
     export_dataset(fmt="sqlite", output=output, store=store)
+    first_count = store.count_claims()
+    run_ingest(connector_name="yaml_overrides", school="stanford", store=store, registry=registry)
+    assert store.count_claims() == first_count
     store.close()
     assert output.is_file()
+
+
+def test_resolve_blocks_publish_on_drift(tmp_path: Path) -> None:
+    store = PlatformStore(tmp_path / "platform.db")
+    previous = {"stanford": {"admissions.acceptance_rate": 0.04}}
+    claims = [
+        Claim(
+            "stanford",
+            243744,
+            "Fall 2028",
+            "admissions",
+            "acceptance_rate",
+            0.40,
+            "ipeds_scorecard",
+            "https://collegescorecard.ed.gov/",
+            0.9,
+        )
+    ]
+    try:
+        run_resolve(release_tag="drift", store=store, claims=claims, previous=previous)
+        raise AssertionError("expected drift gate to block publication")
+    except RuntimeError as error:
+        assert "blocked" in str(error)
+    latest = store.latest_release()
+    assert latest is None
+    store.close()
+
+
+def test_pipeline_database_url_normalizes_postgres_and_sqlite() -> None:
+    from kb_pipeline.db import normalize_pipeline_database_url
+
+    assert normalize_pipeline_database_url("sqlite+aiosqlite:///./opencollege.db") == "sqlite:///./opencollege.db"
+    neon = normalize_pipeline_database_url("postgres://user:pass@ep-demo.neon.tech/neondb")
+    assert neon.startswith("postgresql://")
+    assert "sslmode=require" in neon
+    asyncpg = normalize_pipeline_database_url("postgresql+asyncpg://user:pass@localhost/opencollege")
+    assert asyncpg.startswith("postgresql://")

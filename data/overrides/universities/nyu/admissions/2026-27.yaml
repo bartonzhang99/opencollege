@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -26,7 +25,6 @@ test_policy: null
 tuition_usd: 62996.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: NYU Undergraduate Admissions
   source_url: https://www.nyu.edu/admissions/undergraduate-admissions.html
@@ -34,40 +32,16 @@ sources:
 explore:
   id: nyu
   slug: nyu
-  name:
-    en: New York University
-    zh-Hans: 纽约大学
   kind: university
-  city: New York
-  state: NY
   tracks:
   - undergrad
-  tagParticipates: false
   overview:
     en: Private university with Early Decision I, Early Decision II, and Regular Decision.
     zh-Hans: 私立大学，设 ED I、ED II 与常规申请。
-  internationalTuitionUsd: 62996.0
   aidNote:
     en: Need-based aid for international students is limited. Review the NYU aid pages
       for the cycle.
     zh-Hans: 国际学生基于需求的奖助有限，请查阅当季 NYU 奖助页面。
-  deadlines:
-  - plan: ED
-    date: '2027-11-01'
-    citation:
-      sourceName: NYU Undergraduate Admissions
-      sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
-  - plan: RD
-    date: '2028-01-05'
-    citation:
-      sourceName: NYU Undergraduate Admissions
-      sourceUrl: https://www.nyu.edu/admissions/undergraduate-admissions.html
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
   requirements:
   - id: school
     title:
@@ -176,11 +150,7 @@ explore:
       before travel.
 applicationPlan:
   id: nyu
-  name:
-    en: New York University
-    zh_Hans: 纽约大学
   kind: private
-  tag_participates: false
   pathways:
   - direct_undergrad
   citation:
@@ -190,9 +160,10 @@ applicationPlan:
     lastVerified: '2026-12-15'
     snippet: NYU offers Early Decision I, Early Decision II, and Regular Decision.
   early_plan: ED
-  early_month: 11
-  early_day: 1
-  regular_month: 1
-  regular_day: 5
   uses_common_app: true
   uses_uc_app: false
+  name:
+    en: New York University
+    zh_Hans: 纽约大学
+verified_at: '2026-12-15'
+stale_after_days: 365

@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -18,7 +17,6 @@ test_policy: null
 tuition_usd: 50328.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: UC Berkeley Office of Undergraduate Admissions
   source_url: https://admissions.berkeley.edu/apply-to-berkeley/
@@ -26,35 +24,18 @@ sources:
 explore:
   id: uc-berkeley
   slug: uc-berkeley
-  name:
-    en: University of California, Berkeley
-    zh-Hans: 加州大学伯克利分校
   kind: university
-  city: Berkeley
-  state: CA
   tracks:
   - undergrad
   - cc_transfer
-  tagParticipates: false
   overview:
     en: Public research university. International first-year and transfer applicants
       use the UC application.
     zh-Hans: 公立研究型大学。国际本科与转学生通过 UC 申请系统递交。
-  internationalTuitionUsd: 50328.0
   aidNote:
     en: Need-based aid for international students is limited. Plan for nonresident
       tuition.
     zh-Hans: 国际学生基于需求的奖助有限，需按非本州学费规划。
-  deadlines:
-  - plan: UC
-    date: '2027-11-30'
-    citation:
-      sourceName: UC Berkeley Office of Undergraduate Admissions
-      sourceUrl: https://admissions.berkeley.edu/apply-to-berkeley/
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: First-year and transfer applicants apply to UC Berkeley through the
-        University of California application.
   requirements:
   - id: gpa
     title:
@@ -181,11 +162,7 @@ explore:
       before travel.
 applicationPlan:
   id: uc-berkeley
-  name:
-    en: UC Berkeley
-    zh_Hans: 加州大学伯克利分校
   kind: uc
-  tag_participates: false
   pathways:
   - direct_undergrad
   - ca_cc_transfer
@@ -197,9 +174,10 @@ applicationPlan:
     snippet: First-year and transfer applicants apply to UC Berkeley through the University
       of California application.
   early_plan: null
-  early_month: null
-  early_day: null
-  regular_month: 11
-  regular_day: 30
   uses_common_app: false
   uses_uc_app: true
+  name:
+    en: UC Berkeley
+    zh_Hans: 加州大学伯克利分校
+verified_at: '2026-12-15'
+stale_after_days: 365

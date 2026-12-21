@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -18,7 +17,6 @@ test_policy: null
 tuition_usd: 49724.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: true
 sources:
 - source_name: UC Davis Undergraduate Admissions
   source_url: https://www.ucdavis.edu/admissions
@@ -26,35 +24,18 @@ sources:
 explore:
   id: uc-davis
   slug: uc-davis
-  name:
-    en: University of California, Davis
-    zh-Hans: 加州大学戴维斯分校
   kind: university
-  city: Davis
-  state: CA
   tracks:
   - undergrad
   - cc_transfer
-  tagParticipates: true
   overview:
     en: Public research university and a TAG campus for eligible California community
       college students.
     zh-Hans: 公立研究型大学，符合条件的加州社区大学学生可申请 TAG。
-  internationalTuitionUsd: 49724.0
   aidNote:
     en: Nonresident tuition applies. TAG does not guarantee a specific major at every
       college.
     zh-Hans: 适用非本州学费。TAG 并不保证进入每一个学院的特定专业。
-  deadlines:
-  - plan: UC
-    date: '2027-11-30'
-    citation:
-      sourceName: UC Davis Undergraduate Admissions
-      sourceUrl: https://www.ucdavis.edu/admissions
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: UC Davis participates in the Transfer Admission Guarantee for eligible
-        California community college students.
   requirements:
   - id: tag
     title:
@@ -166,11 +147,7 @@ explore:
       before travel.
 applicationPlan:
   id: uc-davis
-  name:
-    en: UC Davis
-    zh_Hans: 加州大学戴维斯分校
   kind: uc
-  tag_participates: true
   pathways:
   - direct_undergrad
   - ca_cc_transfer
@@ -182,9 +159,10 @@ applicationPlan:
     snippet: UC Davis participates in the Transfer Admission Guarantee for eligible
       California community college students.
   early_plan: null
-  early_month: null
-  early_day: null
-  regular_month: 11
-  regular_day: 30
   uses_common_app: false
   uses_uc_app: true
+  name:
+    en: UC Davis
+    zh_Hans: 加州大学戴维斯分校
+verified_at: '2026-12-15'
+stale_after_days: 365

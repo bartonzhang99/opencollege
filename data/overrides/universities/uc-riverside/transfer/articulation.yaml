@@ -36,3 +36,5 @@ transferTracker:
       snippet: The UC TAG matrix lists campus GPA floors, excluded majors, and shared
         unit and English/math rules.
 assist_url: https://assist.org/
+verified_at: '2026-12-15'
+stale_after_days: 365

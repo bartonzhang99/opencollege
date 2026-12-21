@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -26,7 +25,6 @@ test_policy: null
 tuition_usd: 62396.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: MIT Admissions
   source_url: https://mitadmissions.org/apply/
@@ -34,40 +32,16 @@ sources:
 explore:
   id: mit
   slug: mit
-  name:
-    en: Massachusetts Institute of Technology
-    zh-Hans: 麻省理工学院
   kind: university
-  city: Cambridge
-  state: MA
   tracks:
   - undergrad
-  tagParticipates: false
   overview:
     en: Private science and engineering university. First-year applicants use Early
       Action or Regular Action.
     zh-Hans: 私立理工强校。本科申请分为 Early Action 与 Regular Action。
-  internationalTuitionUsd: 62396.0
   aidNote:
     en: MIT meets full demonstrated need and is need-blind for undergraduate admission.
     zh-Hans: MIT 满足全部经评估的经济需求，本科录取不考虑支付能力。
-  deadlines:
-  - plan: EA
-    date: '2027-11-01'
-    citation:
-      sourceName: MIT Admissions
-      sourceUrl: https://mitadmissions.org/apply/
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: MIT first-year applicants may apply Early Action or Regular Action.
-  - plan: RD
-    date: '2028-01-04'
-    citation:
-      sourceName: MIT Admissions
-      sourceUrl: https://mitadmissions.org/apply/
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: MIT first-year applicants may apply Early Action or Regular Action.
   requirements:
   - id: interviews
     title:
@@ -176,11 +150,7 @@ explore:
       before travel.
 applicationPlan:
   id: mit
-  name:
-    en: Massachusetts Institute of Technology
-    zh_Hans: 麻省理工学院
   kind: private
-  tag_participates: false
   pathways:
   - direct_undergrad
   citation:
@@ -190,9 +160,10 @@ applicationPlan:
     lastVerified: '2026-12-15'
     snippet: MIT first-year applicants may apply Early Action or Regular Action.
   early_plan: EA
-  early_month: 11
-  early_day: 1
-  regular_month: 1
-  regular_day: 4
   uses_common_app: true
   uses_uc_app: false
+  name:
+    en: Massachusetts Institute of Technology
+    zh_Hans: 麻省理工学院
+verified_at: '2026-12-15'
+stale_after_days: 365

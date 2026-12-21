@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Literal, TypedDict, cast
 
+from src.data.gold_cache import gold_list, gold_map
 from src.data.loader import load_community_colleges, load_shared, load_universities, ordered_colleges, ordered_universities
 
 UnitSystem = Literal["semester", "quarter"]
@@ -126,15 +127,27 @@ DEFAULT_CC_ID = str(_TRANSFER["defaults"]["DEFAULT_CC_ID"])
 DEFAULT_MAJOR_SLUG = str(_TRANSFER["defaults"]["DEFAULT_MAJOR_SLUG"])
 DEFAULT_TARGET_SCHOOL_IDS = list(_TRANSFER["defaults"]["DEFAULT_TARGET_SCHOOL_IDS"])
 
-COMMUNITY_COLLEGES: list[CollegeRecord] = [
+_YAML_COLLEGES: list[CollegeRecord] = [
     cast(CollegeRecord, record["transferTracker"])
     for record in ordered_colleges("transferColleges")
 ]
 
-CAMPUSES: list[CampusRecord] = [
+_YAML_CAMPUSES: list[CampusRecord] = [
     cast(CampusRecord, record["transferTracker"]["campus"])
     for record in ordered_universities("transferCampuses")
 ]
+
+
+def list_colleges() -> list[CollegeRecord]:
+    return [cast(CollegeRecord, item) for item in gold_list("transfer_colleges", _YAML_COLLEGES)]
+
+
+def list_campuses() -> list[CampusRecord]:
+    return [cast(CampusRecord, item) for item in gold_list("transfer_campuses", _YAML_CAMPUSES)]
+
+
+COMMUNITY_COLLEGES = _YAML_COLLEGES
+CAMPUSES = _YAML_CAMPUSES
 
 MAJORS: list[MajorRecord] = [cast(MajorRecord, item) for item in _TRANSFER["majors"]]
 
@@ -174,22 +187,32 @@ for college_id, record in load_community_colleges().items():
 
 CAL_GETC_AREAS: list[CalGetcArea] = [cast(CalGetcArea, item) for item in _TRANSFER["calGetcAreas"]]
 
-TAG_RULES: dict[str, TagCampusRule] = {}
+_YAML_TAG_RULES: dict[str, TagCampusRule] = {}
 for campus_id, record in load_universities().items():
     transfer = record.get("transferTracker")
     if not transfer:
         continue
     rule = transfer.get("tagRule")
     if rule:
-        TAG_RULES[campus_id] = cast(TagCampusRule, rule)
+        _YAML_TAG_RULES[campus_id] = cast(TagCampusRule, rule)
+
+
+def tag_rules() -> dict[str, TagCampusRule]:
+    cached = gold_map("tag_rules", {})
+    if cached:
+        return {key: cast(TagCampusRule, value) for key, value in cached.items()}
+    return _YAML_TAG_RULES
+
+
+TAG_RULES = _YAML_TAG_RULES
 
 
 def college_by_id(cc_id: str) -> CollegeRecord | None:
-    return next((item for item in COMMUNITY_COLLEGES if item["id"] == cc_id), None)
+    return next((item for item in list_colleges() if item["id"] == cc_id), None)
 
 
 def campus_by_id(campus_id: str) -> CampusRecord | None:
-    return next((item for item in CAMPUSES if item["id"] == campus_id), None)
+    return next((item for item in list_campuses() if item["id"] == campus_id), None)
 
 
 def major_by_slug(slug: str) -> MajorRecord | None:
@@ -197,6 +220,10 @@ def major_by_slug(slug: str) -> MajorRecord | None:
 
 
 def articulation_for(cc_id: str, major_slug: str) -> list[MajorPrepRequirement]:
+    cached = gold_map("articulation", {})
+    if cached:
+        raw = cached.get(f"{cc_id}::{major_slug}") or cached.get((cc_id, major_slug)) or []
+        return [cast(MajorPrepRequirement, item) for item in raw]
     return list(ARTICULATION.get((cc_id, major_slug), []))
 
 

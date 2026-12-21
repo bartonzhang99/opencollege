@@ -2,147 +2,208 @@ from __future__ import annotations
 
 import json
 import os
-import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import Engine
+
 from kb_pipeline.connectors.base import Claim, FetchedPayload
+from kb_pipeline.db import normalize_pipeline_database_url
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS source_snapshots (
-    id TEXT PRIMARY KEY,
-    connector_id TEXT NOT NULL,
-    external_id TEXT NOT NULL,
-    source_url TEXT NOT NULL,
-    content_sha256 TEXT NOT NULL,
-    http_status INTEGER NOT NULL,
-    parser_version TEXT NOT NULL,
-    fetched_at TEXT NOT NULL,
-    raw_payload TEXT NOT NULL,
-    UNIQUE (connector_id, external_id, content_sha256)
-);
-CREATE TABLE IF NOT EXISTS institution_claims (
-    id TEXT PRIMARY KEY,
-    snapshot_id TEXT NOT NULL,
-    institution_slug TEXT NOT NULL,
-    ipeds_unitid INTEGER,
-    cycle_year TEXT,
-    domain TEXT NOT NULL,
-    field_key TEXT NOT NULL,
-    value_json TEXT NOT NULL,
-    source_tier TEXT NOT NULL,
-    source_url TEXT NOT NULL,
-    confidence REAL NOT NULL,
-    observed_at TEXT NOT NULL,
-    verified_by TEXT,
-    quarantined INTEGER NOT NULL,
-    quarantine_reason TEXT
-);
-CREATE TABLE IF NOT EXISTS data_releases (
-    release_id TEXT PRIMARY KEY,
-    version_tag TEXT NOT NULL UNIQUE,
-    status TEXT NOT NULL,
-    institution_count INTEGER NOT NULL,
-    claim_count INTEGER NOT NULL,
-    quarantined_count INTEGER NOT NULL,
-    quality_report_json TEXT NOT NULL,
-    published_at TEXT
-);
-CREATE TABLE IF NOT EXISTS canonical_institutions (
-    id TEXT PRIMARY KEY,
-    release_id TEXT NOT NULL,
-    slug TEXT NOT NULL,
-    ipeds_unitid INTEGER,
-    payload_json TEXT NOT NULL
-);
-"""
-
-
-def default_database_path() -> Path:
-    url = (os.environ.get("DATABASE_URL") or "").strip()
-    if url.startswith("sqlite:///"):
-        return Path(url.removeprefix("sqlite:///"))
-    return Path("data/platform.db")
+SCHEMA_STATEMENTS = [
+    """
+    CREATE TABLE IF NOT EXISTS source_snapshots (
+        id TEXT PRIMARY KEY,
+        connector_id TEXT NOT NULL,
+        external_id TEXT NOT NULL,
+        source_url TEXT NOT NULL,
+        content_sha256 TEXT NOT NULL,
+        http_status INTEGER NOT NULL,
+        parser_version TEXT NOT NULL,
+        fetched_at TEXT NOT NULL,
+        raw_payload TEXT NOT NULL,
+        UNIQUE (connector_id, external_id, content_sha256)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS institution_claims (
+        id TEXT PRIMARY KEY,
+        snapshot_id TEXT NOT NULL,
+        institution_slug TEXT NOT NULL,
+        ipeds_unitid INTEGER,
+        cycle_year TEXT,
+        domain TEXT NOT NULL,
+        field_key TEXT NOT NULL,
+        value_json TEXT NOT NULL,
+        source_tier TEXT NOT NULL,
+        source_url TEXT NOT NULL,
+        confidence REAL NOT NULL,
+        observed_at TEXT NOT NULL,
+        verified_by TEXT,
+        quarantined INTEGER NOT NULL,
+        quarantine_reason TEXT,
+        UNIQUE (snapshot_id, institution_slug, domain, field_key)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS data_releases (
+        release_id TEXT PRIMARY KEY,
+        version_tag TEXT NOT NULL UNIQUE,
+        status TEXT NOT NULL,
+        institution_count INTEGER NOT NULL,
+        claim_count INTEGER NOT NULL,
+        quarantined_count INTEGER NOT NULL,
+        quality_report_json TEXT NOT NULL,
+        published_at TEXT
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS canonical_institutions (
+        id TEXT PRIMARY KEY,
+        release_id TEXT NOT NULL,
+        slug TEXT NOT NULL,
+        ipeds_unitid INTEGER,
+        payload_json TEXT NOT NULL
+    )
+    """,
+]
 
 
 class PlatformStore:
-    def __init__(self, path: Path | None = None) -> None:
-        self._path = path or default_database_path()
-        self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(self._path)
-        self._conn.row_factory = sqlite3.Row
-        self._conn.executescript(SCHEMA)
-        self._conn.commit()
+    def __init__(self, path: Path | None = None, database_url: str | None = None) -> None:
+        if path is not None:
+            url = f"sqlite:///{path}"
+        else:
+            url = normalize_pipeline_database_url(database_url or os.environ.get("DATABASE_URL"))
+        self._url = url
+        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+        self._engine: Engine = create_engine(url, future=True, pool_pre_ping=True, connect_args=connect_args)
+        with self._engine.begin() as connection:
+            for statement in SCHEMA_STATEMENTS:
+                connection.execute(text(statement))
 
     def close(self) -> None:
-        self._conn.close()
+        self._engine.dispose()
 
     def upsert_snapshot(self, fetched: FetchedPayload, parser_version: str = "connector-1") -> str:
-        existing = self._conn.execute(
-            """
-            SELECT id FROM source_snapshots
-            WHERE connector_id = ? AND external_id = ? AND content_sha256 = ?
-            """,
-            (fetched.item.connector_id, fetched.item.external_id, fetched.content_sha256),
-        ).fetchone()
-        if existing:
-            return str(existing["id"])
-        snapshot_id = str(uuid4())
-        self._conn.execute(
-            """
-            INSERT INTO source_snapshots (
-                id, connector_id, external_id, source_url, content_sha256,
-                http_status, parser_version, fetched_at, raw_payload
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                snapshot_id,
-                fetched.item.connector_id,
-                fetched.item.external_id,
-                fetched.item.source_url,
-                fetched.content_sha256,
-                fetched.http_status,
-                parser_version,
-                datetime.now(UTC).replace(microsecond=0).isoformat(),
-                json.dumps({"body": fetched.body}, ensure_ascii=False),
-            ),
-        )
-        self._conn.commit()
-        return snapshot_id
+        with self._engine.begin() as connection:
+            existing = connection.execute(
+                text(
+                    """
+                    SELECT id FROM source_snapshots
+                    WHERE connector_id = :connector_id AND external_id = :external_id AND content_sha256 = :digest
+                    """
+                ),
+                {
+                    "connector_id": fetched.item.connector_id,
+                    "external_id": fetched.item.external_id,
+                    "digest": fetched.content_sha256,
+                },
+            ).fetchone()
+            if existing:
+                return str(existing[0])
+            snapshot_id = str(uuid4())
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO source_snapshots (
+                        id, connector_id, external_id, source_url, content_sha256,
+                        http_status, parser_version, fetched_at, raw_payload
+                    ) VALUES (
+                        :id, :connector_id, :external_id, :source_url, :digest,
+                        :http_status, :parser_version, :fetched_at, :raw_payload
+                    )
+                    """
+                ),
+                {
+                    "id": snapshot_id,
+                    "connector_id": fetched.item.connector_id,
+                    "external_id": fetched.item.external_id,
+                    "source_url": fetched.item.source_url,
+                    "digest": fetched.content_sha256,
+                    "http_status": fetched.http_status,
+                    "parser_version": parser_version,
+                    "fetched_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
+                    "raw_payload": json.dumps({"body": fetched.body}, ensure_ascii=False),
+                },
+            )
+            return snapshot_id
 
     def insert_claim(self, snapshot_id: str, claim: Claim) -> None:
-        self._conn.execute(
-            """
-            INSERT INTO institution_claims (
-                id, snapshot_id, institution_slug, ipeds_unitid, cycle_year, domain, field_key,
-                value_json, source_tier, source_url, confidence, observed_at, verified_by,
-                quarantined, quarantine_reason
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                str(uuid4()),
-                snapshot_id,
-                claim.institution_slug,
-                claim.ipeds_unitid,
-                claim.cycle_year,
-                claim.domain,
-                claim.field_key,
-                json.dumps(claim.value, ensure_ascii=False),
-                claim.source_tier,
-                claim.source_url,
-                claim.confidence,
-                datetime.now(UTC).replace(microsecond=0).isoformat(),
-                claim.source_tier,
-                1 if claim.quarantined else 0,
-                claim.quarantine_reason,
-            ),
-        )
-        self._conn.commit()
+        with self._engine.begin() as connection:
+            existing = connection.execute(
+                text(
+                    """
+                    SELECT id FROM institution_claims
+                    WHERE snapshot_id = :snapshot_id AND institution_slug = :slug
+                      AND domain = :domain AND field_key = :field_key
+                    """
+                ),
+                {
+                    "snapshot_id": snapshot_id,
+                    "slug": claim.institution_slug,
+                    "domain": claim.domain,
+                    "field_key": claim.field_key,
+                },
+            ).fetchone()
+            if existing:
+                return
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO institution_claims (
+                        id, snapshot_id, institution_slug, ipeds_unitid, cycle_year, domain, field_key,
+                        value_json, source_tier, source_url, confidence, observed_at, verified_by,
+                        quarantined, quarantine_reason
+                    ) VALUES (
+                        :id, :snapshot_id, :slug, :ipeds, :cycle_year, :domain, :field_key,
+                        :value_json, :source_tier, :source_url, :confidence, :observed_at, :verified_by,
+                        :quarantined, :quarantine_reason
+                    )
+                    """
+                ),
+                {
+                    "id": str(uuid4()),
+                    "snapshot_id": snapshot_id,
+                    "slug": claim.institution_slug,
+                    "ipeds": claim.ipeds_unitid,
+                    "cycle_year": claim.cycle_year,
+                    "domain": claim.domain,
+                    "field_key": claim.field_key,
+                    "value_json": json.dumps(claim.value, ensure_ascii=False),
+                    "source_tier": claim.source_tier,
+                    "source_url": claim.source_url,
+                    "confidence": claim.confidence,
+                    "observed_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
+                    "verified_by": claim.source_tier,
+                    "quarantined": 1 if claim.quarantined else 0,
+                    "quarantine_reason": claim.quarantine_reason,
+                },
+            )
 
-    def list_claims(self) -> list[Claim]:
-        rows = self._conn.execute("SELECT * FROM institution_claims").fetchall()
+    def count_claims(self) -> int:
+        with self._engine.begin() as connection:
+            row = connection.execute(text("SELECT COUNT(*) FROM institution_claims")).fetchone()
+            return int(row[0] if row else 0)
+
+    def list_claims(
+        self,
+        *,
+        institution_slug: str | None = None,
+        limit: int = 500,
+        offset: int = 0,
+    ) -> list[Claim]:
+        sql = "SELECT * FROM institution_claims"
+        params: dict[str, Any] = {"limit": limit, "offset": offset}
+        if institution_slug:
+            sql += " WHERE institution_slug = :slug"
+            params["slug"] = institution_slug
+        sql += " ORDER BY institution_slug, domain, field_key LIMIT :limit OFFSET :offset"
+        with self._engine.begin() as connection:
+            rows = connection.execute(text(sql), params).mappings().all()
         claims: list[Claim] = []
         for row in rows:
             claims.append(
@@ -162,11 +223,37 @@ class PlatformStore:
             )
         return claims
 
+    def list_all_claims(self) -> list[Claim]:
+        claims: list[Claim] = []
+        offset = 0
+        while True:
+            batch = self.list_claims(limit=500, offset=offset)
+            claims.extend(batch)
+            if len(batch) < 500:
+                return claims
+            offset += 500
+
     def latest_release(self) -> dict[str, Any] | None:
-        row = self._conn.execute(
-            "SELECT * FROM data_releases WHERE status = 'published' ORDER BY published_at DESC"
-        ).fetchone()
+        with self._engine.begin() as connection:
+            row = connection.execute(
+                text("SELECT * FROM data_releases WHERE status = 'published' ORDER BY published_at DESC")
+            ).mappings().first()
         return dict(row) if row else None
+
+    def latest_resolved(self) -> dict[str, dict[str, Any]]:
+        release = self.latest_release()
+        if release is None:
+            return {}
+        with self._engine.begin() as connection:
+            rows = connection.execute(
+                text("SELECT slug, payload_json FROM canonical_institutions WHERE release_id = :release_id"),
+                {"release_id": release["release_id"]},
+            ).mappings().all()
+        resolved: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            payload = json.loads(row["payload_json"])
+            resolved[row["slug"]] = payload if isinstance(payload, dict) else {}
+        return resolved
 
     def publish_release(
         self,
@@ -176,45 +263,56 @@ class PlatformStore:
         claim_count: int,
         quarantined_count: int,
         quality_report: dict[str, Any],
+        status: str = "published",
     ) -> str:
         release_id = str(uuid4())
         now = datetime.now(UTC).replace(microsecond=0).isoformat()
-        self._conn.execute(
-            """
-            INSERT INTO data_releases (
-                release_id, version_tag, status, institution_count, claim_count,
-                quarantined_count, quality_report_json, published_at
-            ) VALUES (?, ?, 'published', ?, ?, ?, ?, ?)
-            """,
-            (
-                release_id,
-                version_tag,
-                len(resolved),
-                claim_count,
-                quarantined_count,
-                json.dumps(quality_report),
-                now,
-            ),
-        )
-        for slug, payload in resolved.items():
-            self._conn.execute(
-                """
-                INSERT INTO canonical_institutions (id, release_id, slug, ipeds_unitid, payload_json)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                (
-                    str(uuid4()),
-                    release_id,
-                    slug,
-                    payload.get("profile.ipeds_unitid"),
-                    json.dumps(payload, ensure_ascii=False),
+        with self._engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO data_releases (
+                        release_id, version_tag, status, institution_count, claim_count,
+                        quarantined_count, quality_report_json, published_at
+                    ) VALUES (
+                        :release_id, :version_tag, :status, :institution_count, :claim_count,
+                        :quarantined_count, :quality_report_json, :published_at
+                    )
+                    """
                 ),
+                {
+                    "release_id": release_id,
+                    "version_tag": version_tag,
+                    "status": status,
+                    "institution_count": len(resolved),
+                    "claim_count": claim_count,
+                    "quarantined_count": quarantined_count,
+                    "quality_report_json": json.dumps(quality_report),
+                    "published_at": now if status == "published" else None,
+                },
             )
-        self._conn.commit()
+            if status == "published":
+                for slug, payload in resolved.items():
+                    connection.execute(
+                        text(
+                            """
+                            INSERT INTO canonical_institutions (id, release_id, slug, ipeds_unitid, payload_json)
+                            VALUES (:id, :release_id, :slug, :ipeds, :payload)
+                            """
+                        ),
+                        {
+                            "id": str(uuid4()),
+                            "release_id": release_id,
+                            "slug": slug,
+                            "ipeds": payload.get("profile.ipeds_unitid"),
+                            "payload": json.dumps(payload, ensure_ascii=False),
+                        },
+                    )
         return release_id
 
     def export_sqlite(self, output: Path) -> None:
+        if not self._url.startswith("sqlite:///"):
+            raise RuntimeError("sqlite export requires a SQLite DATABASE_URL")
+        source = Path(self._url.removeprefix("sqlite:///"))
         output.parent.mkdir(parents=True, exist_ok=True)
-        dest = sqlite3.connect(output)
-        self._conn.backup(dest)
-        dest.close()
+        output.write_bytes(source.read_bytes())

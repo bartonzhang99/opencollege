@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -18,7 +17,6 @@ test_policy: null
 tuition_usd: null
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: Cal Poly Admissions
   source_url: https://www.calpoly.edu/admissions
@@ -26,11 +24,7 @@ sources:
 explore: null
 applicationPlan:
   id: cal-poly-slo
-  name:
-    en: Cal Poly San Luis Obispo
-    zh_Hans: 加州理工州立大学圣路易斯奥比斯波
   kind: csu
-  tag_participates: false
   pathways:
   - ca_cc_transfer
   citation:
@@ -41,9 +35,10 @@ applicationPlan:
     snippet: Cal Poly SLO is a California State University campus. Transfer applicants
       use Cal State Apply.
   early_plan: null
-  early_month: null
-  early_day: null
-  regular_month: 11
-  regular_day: 30
   uses_common_app: false
   uses_uc_app: false
+  name:
+    en: Cal Poly San Luis Obispo
+    zh_Hans: 加州理工州立大学圣路易斯奥比斯波
+verified_at: '2026-12-15'
+stale_after_days: 365

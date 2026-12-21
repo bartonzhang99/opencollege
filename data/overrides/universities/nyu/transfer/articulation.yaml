@@ -3,3 +3,5 @@
 tag_participates: false
 transferTracker: null
 assist_url: https://assist.org/
+verified_at: '2026-12-15'
+stale_after_days: 365

@@ -1,5 +1,4 @@
 # source: official admissions pages cited on each deadline.
-# Cycle-scoped admissions facts for 2026-27 / Fall 2028 entry.
 cycle: 2026-27
 cycle_year: Fall 2028
 deadlines:
@@ -28,7 +27,6 @@ test_policy: null
 tuition_usd: 65492.0
 cost_of_attendance_usd: null
 essay_prompts: []
-tag_participates: false
 sources:
 - source_name: Carnegie Mellon Undergraduate Admission
   source_url: https://www.cmu.edu/admission/admission
@@ -36,43 +34,17 @@ sources:
 explore:
   id: cmu
   slug: cmu
-  name:
-    en: Carnegie Mellon University
-    zh-Hans: 卡内基梅隆大学
   kind: university
-  city: Pittsburgh
-  state: PA
   tracks:
   - undergrad
-  tagParticipates: false
   overview:
     en: Private university with college-specific admission, including Early Decision
       and Regular Decision.
     zh-Hans: 私立大学，按学院录取，设 Early Decision 与 Regular Decision。
-  internationalTuitionUsd: 65492.0
   aidNote:
     en: International students should review college-specific aid notes. Merit aid
       is limited.
     zh-Hans: 国际学生需查看各学院奖助说明。奖学金名额有限。
-  deadlines:
-  - plan: ED
-    date: '2027-11-01'
-    citation:
-      sourceName: Carnegie Mellon Undergraduate Admission
-      sourceUrl: https://www.cmu.edu/admission/admission
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: Carnegie Mellon offers Early Decision and Regular Decision plans for
-        first-year applicants.
-  - plan: RD
-    date: '2028-01-03'
-    citation:
-      sourceName: Carnegie Mellon Undergraduate Admission
-      sourceUrl: https://www.cmu.edu/admission/admission
-      cycleYear: Fall 2028
-      lastVerified: '2026-12-15'
-      snippet: Carnegie Mellon offers Early Decision and Regular Decision plans for
-        first-year applicants.
   requirements:
   - id: college
     title:
@@ -184,11 +156,7 @@ explore:
       before travel.
 applicationPlan:
   id: cmu
-  name:
-    en: Carnegie Mellon University
-    zh_Hans: 卡内基梅隆大学
   kind: private
-  tag_participates: false
   pathways:
   - direct_undergrad
   citation:
@@ -199,9 +167,10 @@ applicationPlan:
     snippet: Carnegie Mellon offers Early Decision and Regular Decision plans for
       first-year applicants.
   early_plan: ED
-  early_month: 11
-  early_day: 1
-  regular_month: 1
-  regular_day: 3
   uses_common_app: true
   uses_uc_app: false
+  name:
+    en: Carnegie Mellon University
+    zh_Hans: 卡内基梅隆大学
+verified_at: '2026-12-15'
+stale_after_days: 365
