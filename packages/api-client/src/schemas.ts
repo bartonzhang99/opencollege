@@ -443,6 +443,193 @@ export const createApplicationPlanTaskRequestSchema = z.object({
   estimated_hours: z.number().min(0).max(200).optional(),
 });
 
+export const portfolioStageSchema = z.enum(["academics", "materials", "specifics", "submit"]);
+export const portfolioScopeSchema = z.enum(["shared", "school", "submission"]);
+export const portfolioTierSchema = z.enum(["reach", "match", "safety"]);
+export const portfolioHeroStageSchema = z.enum([
+  "getting_started",
+  "making_progress",
+  "strong_momentum",
+  "ready_to_submit",
+]);
+export const portfolioSchoolStatusSchema = z.enum([
+  "just_starting",
+  "in_progress",
+  "almost_ready",
+  "ready",
+]);
+export const portfolioStageStateSchema = z.enum(["complete", "current", "upcoming"]);
+
+export const portfolioSchoolProgressSchema = z.object({
+  id: z.string().min(1),
+  name: localizedTextSchema,
+  kind: applicationPlanSchoolKindSchema,
+  tier: portfolioTierSchema,
+  highlight: localizedTextSchema,
+  tag_participates: z.boolean(),
+  deadline: z.string().nullable(),
+  readiness_pct: z.number(),
+  completed_count: z.number().int(),
+  total_count: z.number().int(),
+  status_key: portfolioSchoolStatusSchema,
+  status: localizedTextSchema,
+});
+
+export const portfolioCardSchema = z.object({
+  id: z.string().min(1),
+  name: localizedTextSchema,
+  pathway: applicationPlanPathwaySchema,
+  entry_term: z.string().min(1),
+  major_slug: z.string().min(1),
+  cc_id: z.string().nullable(),
+  readiness_pct: z.number(),
+  completed_count: z.number().int(),
+  total_count: z.number().int(),
+  next_deadline: z.string().nullable(),
+  schools: z.array(portfolioSchoolProgressSchema),
+});
+
+export const portfolioMilestoneSchema = z.object({
+  key: z.string().min(1),
+  title: localizedTextSchema,
+  detail: localizedTextSchema,
+  unlocked: z.boolean(),
+});
+
+export const portfolioHeroSchema = z.object({
+  readiness_pct: z.number(),
+  stage_key: portfolioHeroStageSchema,
+  stage: localizedTextSchema,
+  steps_completed: z.number().int(),
+  steps_total: z.number().int(),
+  streak_days: z.number().int(),
+  milestones_reached: z.number().int(),
+  milestones_total: z.number().int(),
+});
+
+export const portfolioQuickWinSchema = z.object({
+  step_id: z.string().min(1),
+  portfolio_id: z.string().min(1),
+  portfolio_name: localizedTextSchema,
+  title: localizedTextSchema,
+  tip: localizedTextSchema,
+  minutes: z.number().int(),
+  schools_moved: z.number().int(),
+  scope: portfolioScopeSchema,
+  status: applicationPlanTaskStatusSchema,
+  action: z.enum(["start", "mark_done"]),
+});
+
+export const portfolioTransferSnapshotSchema = z.object({
+  present: z.boolean(),
+  href: z.string().min(1),
+  cc_id: z.string().nullable().optional(),
+  major_slug: z.string().nullable().optional(),
+  transferable_units_completed: z.number().nullable().optional(),
+  transferable_units_target: z.number().nullable().optional(),
+  major_prep_completed: z.number().int().nullable().optional(),
+  major_prep_total: z.number().int().nullable().optional(),
+  cal_getc_completed: z.number().int().nullable().optional(),
+  cal_getc_total: z.number().int().nullable().optional(),
+});
+
+export const portfolioDashboardSchema = z.object({
+  profile_id: z.string().nullable(),
+  has_portfolios: z.boolean(),
+  hero: portfolioHeroSchema,
+  quick_win: portfolioQuickWinSchema.nullable(),
+  portfolios: z.array(portfolioCardSchema),
+  milestones: z.array(portfolioMilestoneSchema),
+  transfer: portfolioTransferSnapshotSchema.nullable(),
+  options: applicationPlanOptionsSchema,
+});
+
+export const portfolioStageProgressSchema = z.object({
+  key: portfolioStageSchema,
+  label: localizedTextSchema,
+  completed_count: z.number().int(),
+  total_count: z.number().int(),
+  state: portfolioStageStateSchema,
+});
+
+export const portfolioStepSchema = z.object({
+  id: z.string().min(1),
+  portfolio_id: z.string().min(1),
+  school_id: z.string().nullable(),
+  school_name: localizedTextSchema.nullable(),
+  template_key: z.string().nullable(),
+  stage: portfolioStageSchema,
+  scope: portfolioScopeSchema,
+  title: localizedTextSchema,
+  tip: localizedTextSchema,
+  status: applicationPlanTaskStatusSchema,
+  due_date: z.string().nullable(),
+  minutes: z.number().int(),
+  sort_order: z.number().int(),
+  is_custom: z.boolean(),
+  schools_moved: z.number().int(),
+  source_label: z.string().nullable(),
+  source_url: z.string().nullable(),
+});
+
+export const portfolioWorkspaceSchema = z.object({
+  profile_id: z.string().min(1),
+  portfolio: portfolioCardSchema,
+  stages: z.array(portfolioStageProgressSchema),
+  steps: z.array(portfolioStepSchema),
+  milestones: z.array(portfolioMilestoneSchema),
+  transfer: portfolioTransferSnapshotSchema.nullable(),
+});
+
+export const portfolioMutationSchema = z.object({
+  dashboard: portfolioDashboardSchema,
+  workspace: portfolioWorkspaceSchema.nullable(),
+  notice: z.enum(["added", "already_present"]).nullable(),
+  notice_name: localizedTextSchema.nullable(),
+  unlocked_milestone_keys: z.array(z.string()),
+});
+
+export const createPortfolioRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  name: z.string().min(1),
+  pathway: applicationPlanPathwaySchema,
+  entry_term: z.string().min(1),
+  major_slug: z.string().min(1),
+  school_ids: z.array(z.string().min(1)).min(1).max(8),
+  cc_id: z.string().min(1).optional(),
+});
+
+export const renamePortfolioRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  name: z.string().min(1),
+});
+
+export const addPortfolioSchoolRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  school_id: z.string().min(1),
+});
+
+export const addSchoolToPortfolioRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  school_id: z.string().min(1),
+  portfolio_id: z.string().min(1).optional(),
+});
+
+export const updatePortfolioStepRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  status: applicationPlanTaskStatusSchema,
+});
+
+export const createPortfolioStepRequestSchema = z.object({
+  profile_id: z.string().min(1).optional(),
+  title: z.string().min(1),
+  scope: portfolioScopeSchema,
+  stage: portfolioStageSchema,
+  school_id: z.string().min(1).optional(),
+  minutes: z.number().int().min(5).max(180).optional(),
+  due_date: z.string().min(1).optional(),
+});
+
 export const googleLoginRequestSchema = z.object({
   id_token: z.string().min(1),
   claim_profile_id: z.string().min(1).max(36).optional(),
@@ -482,6 +669,18 @@ export type ApplicationPlanSchoolSummaryDto = z.infer<typeof applicationPlanScho
 export type SetupApplicationPlanRequestDto = z.infer<typeof setupApplicationPlanRequestSchema>;
 export type UpdateApplicationPlanTaskRequestDto = z.infer<typeof updateApplicationPlanTaskRequestSchema>;
 export type CreateApplicationPlanTaskRequestDto = z.infer<typeof createApplicationPlanTaskRequestSchema>;
+export type PortfolioDashboardDto = z.infer<typeof portfolioDashboardSchema>;
+export type PortfolioWorkspaceDto = z.infer<typeof portfolioWorkspaceSchema>;
+export type PortfolioMutationDto = z.infer<typeof portfolioMutationSchema>;
+export type PortfolioCardDto = z.infer<typeof portfolioCardSchema>;
+export type PortfolioStepDto = z.infer<typeof portfolioStepSchema>;
+export type PortfolioQuickWinDto = z.infer<typeof portfolioQuickWinSchema>;
+export type CreatePortfolioRequestDto = z.infer<typeof createPortfolioRequestSchema>;
+export type RenamePortfolioRequestDto = z.infer<typeof renamePortfolioRequestSchema>;
+export type AddPortfolioSchoolRequestDto = z.infer<typeof addPortfolioSchoolRequestSchema>;
+export type AddSchoolToPortfolioRequestDto = z.infer<typeof addSchoolToPortfolioRequestSchema>;
+export type UpdatePortfolioStepRequestDto = z.infer<typeof updatePortfolioStepRequestSchema>;
+export type CreatePortfolioStepRequestDto = z.infer<typeof createPortfolioStepRequestSchema>;
 export type GoogleLoginRequestDto = z.infer<typeof googleLoginRequestSchema>;
 export type AuthSessionDto = z.infer<typeof authSessionSchema>;
 export type AuthUserDto = z.infer<typeof authUserSchema>;

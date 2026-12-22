@@ -106,7 +106,7 @@ export function OnboardingFlow() {
         // Keep try-first local access even if profile persistence is unavailable.
       }
       await api().roadmap(profile);
-      router.push("/roadmap");
+      router.push("/plan");
     } catch {
       setError(t.start.error);
     }

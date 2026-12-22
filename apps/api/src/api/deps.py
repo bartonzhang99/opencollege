@@ -36,6 +36,14 @@ from src.modules.data_platform.service import DataPlatformService
 from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrator
 from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
 from src.modules.application_plan.service import ApplicationPlanService
+from src.modules.portfolios.orchestrator import PortfolioOrchestrator
+from src.modules.portfolios.repository import (
+    PortfolioActivityRepository,
+    PortfolioRepository,
+    PortfolioSchoolRepository,
+    PortfolioStepRepository,
+)
+from src.modules.portfolios.service import PortfolioService
 from src.modules.transfer_tracker.orchestrator import TransferTrackerOrchestrator
 from src.modules.transfer_tracker.repository import TransferPlanRepository
 from src.modules.transfer_tracker.service import TransferTrackerService
@@ -219,6 +227,22 @@ def data_platform_orchestrator(
     platform: DataPlatformService = Depends(data_platform_service),
 ) -> DataPlatformOrchestrator:
     return DataPlatformOrchestrator(session, platform)
+
+
+def portfolio_orchestrator(
+    session: AsyncSession = Depends(get_session),
+    plans: ApplicationPlanService = Depends(application_plan_service),
+    profiles: ProfileService = Depends(profile_service),
+    tracker: TransferTrackerService = Depends(transfer_tracker_service),
+) -> PortfolioOrchestrator:
+    service = PortfolioService(
+        PortfolioRepository(session),
+        PortfolioSchoolRepository(session),
+        PortfolioStepRepository(session),
+        PortfolioActivityRepository(session),
+        plans,
+    )
+    return PortfolioOrchestrator(session, service, profiles, plans, tracker)
 
 
 def application_plan_orchestrator(

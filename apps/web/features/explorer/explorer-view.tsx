@@ -4,6 +4,7 @@ import type { ExplorerResponseDto, TransferPathwayDto } from "@opencollege/api-c
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { AddToPortfolioButton } from "@/features/portfolio/add-to-portfolio-button";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/features/language/language-provider";
 
@@ -104,34 +105,36 @@ export function ExplorerView() {
 
       <div className="mt-8 grid gap-3 md:grid-cols-2 md:gap-4">
         {data?.institutions.map((school) => (
-          <Link
+          <article
             key={school.id}
-            href={`/explore/${school.slug}`}
             className="rounded-3xl border border-line bg-white p-5 transition hover:border-ink md:p-6"
           >
-            <div className="flex flex-col gap-3 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between">
-              <div className="min-w-0">
-                <h2 className="break-words text-[20px] font-semibold tracking-tight md:text-[22px]">
-                  {localize(school.name, locale)}
-                </h2>
-                <p className="mt-1 text-[13px] text-mute">
-                  {school.city}, {school.state}
-                </p>
+            <Link href={`/explore/${school.slug}`} className="block">
+              <div className="flex flex-col gap-3 min-[400px]:flex-row min-[400px]:items-start min-[400px]:justify-between">
+                <div className="min-w-0">
+                  <h2 className="break-words text-[20px] font-semibold tracking-tight md:text-[22px]">
+                    {localize(school.name, locale)}
+                  </h2>
+                  <p className="mt-1 text-[13px] text-mute">
+                    {school.city}, {school.state}
+                  </p>
+                </div>
+                <span className="w-fit shrink-0 rounded-full border border-line px-2.5 py-1 text-[11px] text-mute">
+                  {school.kind === "university"
+                    ? school.tagParticipates
+                      ? t.explore.tagYes
+                      : t.explore.tagNo
+                    : t.explore.trackTransfer}
+                </span>
               </div>
-              <span className="w-fit shrink-0 rounded-full border border-line px-2.5 py-1 text-[11px] text-mute">
-                {school.kind === "university"
-                  ? school.tagParticipates
-                    ? t.explore.tagYes
-                    : t.explore.tagNo
-                  : t.explore.trackTransfer}
-              </span>
-            </div>
-            {pathwaysBySchool.get(school.id)?.length ? (
-              <p className="mt-4 text-[13px] text-mute">
-                {t.explore.pathways}: {pathwaysBySchool.get(school.id)?.length}
-              </p>
-            ) : null}
-          </Link>
+              {pathwaysBySchool.get(school.id)?.length ? (
+                <p className="mt-4 text-[13px] text-mute">
+                  {t.explore.pathways}: {pathwaysBySchool.get(school.id)?.length}
+                </p>
+              ) : null}
+            </Link>
+            {school.kind === "university" ? <AddToPortfolioButton schoolId={school.slug} /> : null}
+          </article>
         ))}
       </div>
     </div>

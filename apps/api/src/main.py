@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from src.api.routers import billing, counselor, institutions, kb, profiles, roadmap
 from src.modules.application_plan.controller import router as application_plan_router
+from src.modules.portfolios.controller import router as portfolio_router
 from src.modules.auth.controller import router as auth_router
 from src.modules.data_platform.controller import router as data_platform_router
 from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
@@ -77,4 +78,5 @@ app.include_router(auth_router)
 app.include_router(profiles.router)
 app.include_router(transfer_tracker_router)
 app.include_router(application_plan_router)
+app.include_router(portfolio_router)
 app.include_router(data_platform_router)

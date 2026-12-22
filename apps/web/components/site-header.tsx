@@ -23,9 +23,6 @@ export function SiteHeader() {
           <Link href="/explore" className="hover:text-ink">
             {t.nav.explore}
           </Link>
-          <Link href="/roadmap" className="hover:text-ink">
-            {t.nav.roadmap}
-          </Link>
           <Link href="/transfer" className="hover:text-ink">
             {t.nav.transfer}
           </Link>

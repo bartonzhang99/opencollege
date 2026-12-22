@@ -1,10 +1,10 @@
-import { ApplicationPlanView } from "@/features/application-plan/application-plan-view";
+import { PortfolioDashboard } from "@/features/portfolio/portfolio-dashboard";
 
 export const metadata = {
-  title: "My Plan · OpenCollege",
-  description: "A bilingual application workspace for undergraduate and California community college transfer deadlines.",
+  title: "Portfolios · OpenCollege",
+  description: "A friendly portfolio dashboard for shared application steps and school-by-school progress.",
 };
 
 export default function PlanPage() {
-  return <ApplicationPlanView />;
+  return <PortfolioDashboard />;
 }

@@ -151,6 +151,29 @@ textarea {
   }
 }
 
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #1d1d1f;
+  transition: width 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.celebrate {
+  animation: celebrate-pop 480ms ease;
+}
+
+@keyframes celebrate-pop {
+  0% {
+    transform: scale(0.985);
+  }
+  45% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .fade-up {
   animation: fade-up 420ms ease both;
 }
@@ -163,5 +186,16 @@ textarea {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none;
+  }
+
+  .celebrate,
+  .fade-up {
+    animation: none;
   }
 }

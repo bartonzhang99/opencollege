@@ -5,6 +5,7 @@ import { localize } from "@opencollege/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CitationChip } from "@/components/citation-chip";
+import { AddToPortfolioButton } from "@/features/portfolio/add-to-portfolio-button";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/features/language/language-provider";
 
@@ -33,6 +34,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
         {t.school.back}
       </Link>
       <h1 className="page-title mt-3">{localize(school.name, locale)}</h1>
+      {school.kind === "university" ? <AddToPortfolioButton schoolId={school.slug} /> : null}
       <p className="mt-2 text-[14px] text-mute">
         {school.city}, {school.state}
       </p>

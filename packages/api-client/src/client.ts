@@ -23,28 +23,46 @@ import {
   roadmapSchema,
   savedProfileResponseSchema,
   applicationPlanSchema,
+  addPortfolioSchoolRequestSchema,
+  addSchoolToPortfolioRequestSchema,
   createApplicationPlanTaskRequestSchema,
+  createPortfolioRequestSchema,
+  createPortfolioStepRequestSchema,
   saveTransferProgressRequestSchema,
   setupApplicationPlanRequestSchema,
+  portfolioDashboardSchema,
+  portfolioMutationSchema,
+  portfolioWorkspaceSchema,
+  renamePortfolioRequestSchema,
   transferTrackerOptionsSchema,
   transferTrackerPlanSchema,
   updateApplicationPlanTaskRequestSchema,
+  updatePortfolioStepRequestSchema,
+  type AddPortfolioSchoolRequestDto,
+  type AddSchoolToPortfolioRequestDto,
   type ApplicationPlanDto,
   type CounselorResponseDto,
   type CreateApplicationPlanTaskRequestDto,
+  type CreatePortfolioRequestDto,
+  type CreatePortfolioStepRequestDto,
   type ExplorerResponseDto,
   type GoogleLoginRequestDto,
   type InstitutionDetailDto,
   type KbStatusResponseDto,
   type MajorsResponseDto,
+  type PortfolioDashboardDto,
+  type PortfolioMutationDto,
+  type PortfolioWorkspaceDto,
   type PricingResponseDto,
   type RoadmapDto,
   type SavedProfileResponseDto,
   type SaveTransferProgressRequestDto,
+  type RenamePortfolioRequestDto,
   type SetupApplicationPlanRequestDto,
   type TransferTrackerOptionsDto,
   type TransferTrackerPlanDto,
   type UpdateApplicationPlanTaskRequestDto,
+  type UpdatePortfolioStepRequestDto,
 } from "./schemas";
 import type { TokenStorage } from "./token-storage";
 
@@ -299,6 +317,107 @@ export class OpenCollegeClient {
   createApplicationPlanTask(input: CreateApplicationPlanTaskRequestDto): Promise<ApplicationPlanDto> {
     const payload = createApplicationPlanTaskRequestSchema.parse(input);
     return this.request("/api/plan/tasks", applicationPlanSchema, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  getPortfolios(profileId?: string): Promise<PortfolioDashboardDto> {
+    const suffix = profileId ? `?profile_id=${encodeURIComponent(profileId)}&bootstrap=true` : "?bootstrap=true";
+    return this.get(`/api/portfolios${suffix}`, portfolioDashboardSchema);
+  }
+
+  getPortfolio(portfolioId: string, profileId?: string): Promise<PortfolioWorkspaceDto> {
+    const suffix = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    return this.get(`/api/portfolios/${encodeURIComponent(portfolioId)}${suffix}`, portfolioWorkspaceSchema);
+  }
+
+  createPortfolio(input: CreatePortfolioRequestDto): Promise<PortfolioMutationDto> {
+    const payload = createPortfolioRequestSchema.parse(input);
+    return this.request("/api/portfolios", portfolioMutationSchema, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  renamePortfolio(portfolioId: string, input: RenamePortfolioRequestDto): Promise<PortfolioMutationDto> {
+    const payload = renamePortfolioRequestSchema.parse(input);
+    return this.request(`/api/portfolios/${encodeURIComponent(portfolioId)}`, portfolioMutationSchema, {
+      method: "PATCH",
+      body: payload,
+    });
+  }
+
+  deletePortfolio(portfolioId: string, profileId?: string): Promise<PortfolioMutationDto> {
+    const suffix = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    return this.request(`/api/portfolios/${encodeURIComponent(portfolioId)}${suffix}`, portfolioMutationSchema, {
+      method: "DELETE",
+    });
+  }
+
+  addPortfolioSchool(portfolioId: string, input: AddPortfolioSchoolRequestDto): Promise<PortfolioMutationDto> {
+    const payload = addPortfolioSchoolRequestSchema.parse(input);
+    return this.request(
+      `/api/portfolios/${encodeURIComponent(portfolioId)}/schools`,
+      portfolioMutationSchema,
+      { method: "POST", body: payload },
+    );
+  }
+
+  removePortfolioSchool(
+    portfolioId: string,
+    schoolId: string,
+    profileId?: string,
+  ): Promise<PortfolioMutationDto> {
+    const suffix = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    return this.request(
+      `/api/portfolios/${encodeURIComponent(portfolioId)}/schools/${encodeURIComponent(schoolId)}${suffix}`,
+      portfolioMutationSchema,
+      { method: "DELETE" },
+    );
+  }
+
+  updatePortfolioStep(
+    portfolioId: string,
+    stepId: string,
+    input: UpdatePortfolioStepRequestDto,
+  ): Promise<PortfolioMutationDto> {
+    const payload = updatePortfolioStepRequestSchema.parse(input);
+    return this.request(
+      `/api/portfolios/${encodeURIComponent(portfolioId)}/steps/${encodeURIComponent(stepId)}`,
+      portfolioMutationSchema,
+      { method: "PATCH", body: payload },
+    );
+  }
+
+  createPortfolioStep(
+    portfolioId: string,
+    input: CreatePortfolioStepRequestDto,
+  ): Promise<PortfolioMutationDto> {
+    const payload = createPortfolioStepRequestSchema.parse(input);
+    return this.request(
+      `/api/portfolios/${encodeURIComponent(portfolioId)}/steps`,
+      portfolioMutationSchema,
+      { method: "POST", body: payload },
+    );
+  }
+
+  deletePortfolioStep(
+    portfolioId: string,
+    stepId: string,
+    profileId?: string,
+  ): Promise<PortfolioMutationDto> {
+    const suffix = profileId ? `?profile_id=${encodeURIComponent(profileId)}` : "";
+    return this.request(
+      `/api/portfolios/${encodeURIComponent(portfolioId)}/steps/${encodeURIComponent(stepId)}${suffix}`,
+      portfolioMutationSchema,
+      { method: "DELETE" },
+    );
+  }
+
+  addSchoolToPortfolio(input: AddSchoolToPortfolioRequestDto): Promise<PortfolioMutationDto> {
+    const payload = addSchoolToPortfolioRequestSchema.parse(input);
+    return this.request("/api/portfolios/add-school", portfolioMutationSchema, {
       method: "POST",
       body: payload,
     });
