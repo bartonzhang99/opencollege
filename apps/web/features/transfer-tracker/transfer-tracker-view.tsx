@@ -6,6 +6,7 @@ import type {
   TransferTrackerPlanDto,
 } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useLanguage } from "@/features/language/language-provider";
@@ -210,6 +211,12 @@ export function TransferTrackerView() {
     <div className="page fade-up overflow-x-clip">
       <h1 className="page-title">{t.transfer.title}</h1>
       <p className="mt-3 max-w-2xl text-[15px] leading-7 text-mute">{t.transfer.subtitle}</p>
+      <div className="mt-5 rounded-3xl border border-line bg-white px-5 py-4">
+        <p className="text-[14px] leading-6">{t.portfolio.transferBanner}</p>
+        <Link href="/plan" className="touch mt-3 inline-flex items-center text-[14px] underline">
+          {t.portfolio.openPlan}
+        </Link>
+      </div>
 
       {!user ? (
         <div className="mt-6 rounded-3xl border border-line bg-white px-4 py-4 sm:px-5">
