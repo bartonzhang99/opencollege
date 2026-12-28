@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.models.ids import new_uuid
 from src.modules.data_platform.dtos.platform import (
     CanonicalInstitutionDto,
     DataReleaseDto,
@@ -26,6 +27,7 @@ from src.modules.data_platform.models.platform import (
     InstitutionClaim,
     SourceSnapshot,
 )
+from src.shared.sql import upsert
 
 # The pipeline CLI also publishes releases into these tables, but without the serving payload
 # or a content hash. Only releases built by the API can be served.
@@ -175,11 +177,28 @@ class DataPlatformRepository:
             payload_json=entity.payload_json,
         )
 
-    async def exists_release_by_version_tag(self, version_tag: str) -> bool:
-        result = await self._session.execute(
-            select(DataRelease.release_id).where(DataRelease.version_tag == version_tag)
+    async def insert_failed_release_if_absent(
+        self,
+        *,
+        version_tag: str,
+        claim_count: int,
+        quality_report_json: str,
+        content_hash: str,
+    ) -> None:
+        await self._session.execute(
+            upsert(self._session, DataRelease)
+            .values(
+                release_id=new_uuid(),
+                version_tag=version_tag,
+                status="failed",
+                institution_count=0,
+                claim_count=claim_count,
+                quarantined_count=0,
+                quality_report_json=quality_report_json,
+                content_hash=content_hash,
+            )
+            .on_conflict_do_nothing(index_elements=[DataRelease.version_tag])
         )
-        return result.scalar_one_or_none() is not None
 
     async def update_published_at(self, release_id: str, published_at: datetime) -> DataReleaseDto:
         result = await self._session.execute(select(DataRelease).where(DataRelease.release_id == release_id))

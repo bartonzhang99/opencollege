@@ -4,6 +4,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.orm import StudentProfileRecord, utcnow
+from src.modules.auth.models.user import User
 from src.schemas.api import StudentProfile
 from src.shared.sql import upsert
 
@@ -51,6 +52,14 @@ class StudentProfileRepository:
             update(StudentProfileRecord)
             .where(StudentProfileRecord.id == profile_id)
             .values(updated_at=StudentProfileRecord.updated_at)
+            .execution_options(synchronize_session=False)
+        )
+
+    async def lock_owner(self, user_id: str) -> None:
+        await self._session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(updated_at=User.updated_at)
             .execution_options(synchronize_session=False)
         )
 

@@ -129,16 +129,9 @@ class DataPlatformService:
         return await self._publish_gold_release(f"overrides-{content_hash[:12]}", content_hash)
 
     async def record_blocked_release(self, error: DataQualityError) -> None:
-        version_tag = f"{error.version_tag}-blocked"
-        if await self._repository.exists_release_by_version_tag(version_tag):
-            return
-        await self._repository.insert_release(
-            release_id=new_uuid(),
-            version_tag=version_tag,
-            status="failed",
-            institution_count=0,
+        await self._repository.insert_failed_release_if_absent(
+            version_tag=f"{error.version_tag}-blocked",
             claim_count=error.claim_count,
-            quarantined_count=0,
             quality_report_json=dump_json({"status": "fail", "flagged": error.flags}),
             content_hash=error.content_hash,
         )

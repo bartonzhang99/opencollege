@@ -68,7 +68,8 @@ SCHEMA_STATEMENTS = [
         release_id TEXT NOT NULL,
         slug TEXT NOT NULL,
         ipeds_unitid INTEGER,
-        payload_json TEXT NOT NULL
+        payload_json TEXT NOT NULL,
+        CONSTRAINT uq_canonical_institutions_release_slug UNIQUE (release_id, slug)
     )
     """,
 ]

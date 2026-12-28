@@ -28,7 +28,7 @@ def _raise_portfolio(error: PortfolioError | ProfileError) -> None:
 
 @router.get("", response_model=PortfolioDashboardResponse)
 async def get_portfolio_dashboard(
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     bootstrap: bool = Query(default=True),
     user: UserDto | None = Depends(get_optional_user),
     orchestrator: PortfolioOrchestrator = Depends(portfolio_orchestrator),
@@ -69,7 +69,7 @@ async def create_portfolio(
 @router.get("/{portfolio_id}", response_model=PortfolioWorkspaceResponse)
 async def get_portfolio_workspace(
     portfolio_id: str,
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     user: UserDto | None = Depends(get_optional_user),
     orchestrator: PortfolioOrchestrator = Depends(portfolio_orchestrator),
 ) -> PortfolioWorkspaceResponse:
@@ -97,7 +97,7 @@ async def rename_portfolio(
 @router.delete("/{portfolio_id}", response_model=PortfolioMutationResponse)
 async def delete_portfolio(
     portfolio_id: str,
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     user: UserDto | None = Depends(get_optional_user),
     orchestrator: PortfolioOrchestrator = Depends(portfolio_orchestrator),
 ) -> PortfolioMutationResponse:
@@ -126,7 +126,7 @@ async def add_portfolio_school(
 async def remove_portfolio_school(
     portfolio_id: str,
     school_id: str,
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     user: UserDto | None = Depends(get_optional_user),
     orchestrator: PortfolioOrchestrator = Depends(portfolio_orchestrator),
 ) -> PortfolioMutationResponse:
@@ -180,7 +180,7 @@ async def update_portfolio_step(
 async def delete_portfolio_step(
     portfolio_id: str,
     step_id: str,
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     user: UserDto | None = Depends(get_optional_user),
     orchestrator: PortfolioOrchestrator = Depends(portfolio_orchestrator),
 ) -> PortfolioMutationResponse:

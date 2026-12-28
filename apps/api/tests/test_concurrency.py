@@ -33,6 +33,18 @@ async def test_parallel_first_loads_with_an_unknown_profile_id(client: AsyncClie
     await _load_in_parallel(client, "11111111-1111-4111-8111-111111111111")
 
 
+async def test_parallel_first_loads_of_a_new_account_share_one_profile(client: AsyncClient) -> None:
+    session = await client.post(
+        "/api/auth/register", json={"email": "new@example.com", "password": "long-password-1"}
+    )
+    headers = {"Authorization": f"Bearer {session.json()['access_token']}"}
+    loads = await asyncio.gather(*[client.get("/api/portfolios", headers=headers) for _ in range(4)])
+    assert [item.status_code for item in loads] == [200] * 4
+    assert len({item.json()["profile_id"] for item in loads}) == 1
+    final = (await client.get("/api/portfolios", headers=headers)).json()
+    assert len(final["portfolios"]) == 3
+
+
 async def test_parallel_anonymous_chats_stop_at_the_limit(client: AsyncClient) -> None:
     replies = await asyncio.gather(
         *[client.post("/api/counselor/chat", json=CHAT, headers={"x-anonymous-id": "race"}) for _ in range(12)]

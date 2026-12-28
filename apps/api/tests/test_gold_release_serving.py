@@ -1,5 +1,6 @@
 """What the API serves after school data edits, reverts, and failed quality gates."""
 
+import asyncio
 import shutil
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
@@ -15,6 +16,8 @@ from src.data.root import clear_data_root_cache, resolve_data_root
 from src.main import app
 from src.modules.data_platform.errors import DataQualityError
 from src.modules.data_platform.models import DataRelease
+from src.modules.data_platform.repository import DataPlatformRepository
+from src.modules.data_platform.service import DataPlatformService
 
 
 @pytest.fixture
@@ -114,3 +117,18 @@ async def test_pipeline_release_does_not_replace_the_served_release(edit_city: C
         await session.commit()
     assert await _served_city() == "Stanford"
     assert await _served_city_after_restart() == "Stanford"
+
+
+async def test_two_workers_can_record_the_same_blocked_release(edit_city: Callable[[str], None]) -> None:
+    assert await _served_city_after_restart() == "Stanford"
+    error = DataQualityError(version_tag="overrides-x", content_hash="x", claim_count=1, flags=["bad"])
+
+    async def record() -> None:
+        async with db.SessionLocal() as session:
+            await DataPlatformService(DataPlatformRepository(session)).record_blocked_release(error)
+            await session.commit()
+
+    await asyncio.gather(record(), record())
+    async with db.SessionLocal() as session:
+        failed = (await session.scalars(select(DataRelease).where(DataRelease.status == "failed"))).all()
+    assert [release.version_tag for release in failed] == ["overrides-x-blocked"]

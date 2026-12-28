@@ -117,6 +117,10 @@ class ProfileService:
         new_profile: Callable[[], StudentProfile],
     ) -> str:
         found = await self.find_accessible_profile_id(user=user, profile_id=profile_id)
+        if found is None and user is not None:
+            # Parallel first requests must not each create a profile for the same account.
+            await self._profiles.lock_owner(user.id)
+            found = await self.find_accessible_profile_id(user=user, profile_id=profile_id)
         if found is not None:
             return found
         return (await self.ensure_profile(new_profile(), user=user, profile_id=profile_id)).id

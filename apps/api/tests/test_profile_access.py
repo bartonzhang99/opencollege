@@ -79,3 +79,9 @@ async def test_guest_cannot_write_to_a_claimed_profile(client: AsyncClient) -> N
     assert [reply.status_code for reply in replies] == [404] * 3
     own = await client.get("/api/transfer-tracker/plan", params=target, headers=owner)
     assert own.json()["current_gpa"] == 3.5
+
+
+@pytest.mark.parametrize("path", ["/api/portfolios", "/api/plan", "/api/transfer-tracker/plan"])
+async def test_overlong_profile_id_is_rejected(client: AsyncClient, path: str) -> None:
+    response = await client.get(path, params={"profile_id": "x" * 37})
+    assert response.status_code == 422
