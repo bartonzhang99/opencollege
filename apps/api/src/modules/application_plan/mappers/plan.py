@@ -1,4 +1,3 @@
-import json
 from datetime import date
 
 from src.modules.application_plan.data.plan_catalog import Citation, Localized
@@ -77,61 +76,25 @@ def citation_from_catalog(value: Citation) -> CitationDto:
     )
 
 
-def _parse_school_ids(raw: str) -> list[str]:
-    try:
-        payload = json.loads(raw or "[]")
-    except json.JSONDecodeError:
-        return []
-    if not isinstance(payload, list):
-        return []
-    return [item for item in payload if isinstance(item, str)]
-
-
-def _parse_citation(raw: str | None) -> CitationDto | None:
-    if not raw:
+def citation_from_task(entity: ApplicationPlanTaskRecord) -> CitationDto | None:
+    if not (
+        entity.citation_source_name
+        and entity.citation_source_url
+        and entity.citation_cycle_year
+        and entity.citation_last_verified
+        and entity.citation_snippet
+    ):
         return None
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(payload, dict):
-        return None
-    required = ("source_name", "source_url", "cycle_year", "last_verified", "snippet")
-    camel = ("sourceName", "sourceUrl", "cycleYear", "lastVerified", "snippet")
-    if all(isinstance(payload.get(key), str) for key in required):
-        return CitationDto(
-            source_name=str(payload["source_name"]),
-            source_url=str(payload["source_url"]),
-            cycle_year=str(payload["cycle_year"]),
-            last_verified=str(payload["last_verified"]),
-            snippet=str(payload["snippet"]),
-        )
-    if all(isinstance(payload.get(key), str) for key in camel):
-        return CitationDto(
-            source_name=str(payload["sourceName"]),
-            source_url=str(payload["sourceUrl"]),
-            cycle_year=str(payload["cycleYear"]),
-            last_verified=str(payload["lastVerified"]),
-            snippet=str(payload["snippet"]),
-        )
-    return None
-
-
-def citation_to_json(citation: CitationDto | None) -> str | None:
-    if citation is None:
-        return None
-    return json.dumps(
-        {
-            "source_name": citation.source_name,
-            "source_url": citation.source_url,
-            "cycle_year": citation.cycle_year,
-            "last_verified": citation.last_verified,
-            "snippet": citation.snippet,
-        }
+    return CitationDto(
+        source_name=entity.citation_source_name,
+        source_url=entity.citation_source_url,
+        cycle_year=entity.citation_cycle_year,
+        last_verified=entity.citation_last_verified,
+        snippet=entity.citation_snippet,
     )
 
 
-def to_dto(entity: ApplicationPlanRecord) -> ApplicationPlanDto:
+def to_dto(entity: ApplicationPlanRecord, target_school_ids: list[str]) -> ApplicationPlanDto:
     return ApplicationPlanDto(
         id=entity.id,
         profile_id=entity.profile_id,
@@ -139,15 +102,11 @@ def to_dto(entity: ApplicationPlanRecord) -> ApplicationPlanDto:
         pathway=as_pathway(entity.pathway),
         entry_term=entity.entry_term,
         major_slug=entity.major_slug,
-        target_school_ids=_parse_school_ids(entity.target_school_ids_json),
+        target_school_ids=list(target_school_ids),
         cc_id=entity.cc_id,
         created_at=entity.created_at,
         updated_at=entity.updated_at,
     )
-
-
-def to_dtos(entities: list[ApplicationPlanRecord]) -> list[ApplicationPlanDto]:
-    return [to_dto(entity) for entity in entities]
 
 
 def to_entity(dto: ApplicationPlanDto) -> ApplicationPlanRecord:
@@ -158,7 +117,6 @@ def to_entity(dto: ApplicationPlanDto) -> ApplicationPlanRecord:
         pathway=dto.pathway,
         entry_term=dto.entry_term,
         major_slug=dto.major_slug,
-        target_school_ids_json=json.dumps(dto.target_school_ids),
         cc_id=dto.cc_id,
         created_at=dto.created_at,
         updated_at=dto.updated_at,
@@ -176,7 +134,7 @@ def task_to_dto(entity: ApplicationPlanTaskRecord) -> ApplicationPlanTaskDto:
         status=as_status(entity.status),
         due_date=entity.due_date,
         notes=entity.notes or "",
-        citation=_parse_citation(entity.citation_json),
+        citation=citation_from_task(entity),
         sort_order=entity.sort_order,
         is_custom=entity.is_custom,
         estimated_hours=entity.estimated_hours,
@@ -202,7 +160,11 @@ def task_to_entity(dto: ApplicationPlanTaskDto) -> ApplicationPlanTaskRecord:
         status=dto.status,
         due_date=dto.due_date,
         notes=dto.notes,
-        citation_json=citation_to_json(dto.citation),
+        citation_source_name=dto.citation.source_name if dto.citation is not None else None,
+        citation_source_url=dto.citation.source_url if dto.citation is not None else None,
+        citation_cycle_year=dto.citation.cycle_year if dto.citation is not None else None,
+        citation_last_verified=dto.citation.last_verified if dto.citation is not None else None,
+        citation_snippet=dto.citation.snippet if dto.citation is not None else None,
         sort_order=dto.sort_order,
         is_custom=dto.is_custom,
         estimated_hours=dto.estimated_hours,

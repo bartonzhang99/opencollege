@@ -1,6 +1,3 @@
-import json
-from typing import Any
-
 from src.modules.transfer_tracker.data.articulation_catalog import Citation, Localized
 from src.modules.transfer_tracker.dtos.plan import (
     ArticulatedCourseDto,
@@ -52,68 +49,28 @@ def citation_from_catalog(value: Citation) -> CitationDto:
     )
 
 
-def _parse_status_map(raw: str) -> dict[str, CourseStatusDto]:
-    try:
-        payload = json.loads(raw or "{}")
-    except json.JSONDecodeError:
-        return {}
-    if not isinstance(payload, dict):
-        return {}
-    parsed: dict[str, CourseStatusDto] = {}
-    for key, item in payload.items():
-        if not isinstance(key, str):
-            continue
-        if isinstance(item, str):
-            parsed[key] = CourseStatusDto(status=as_course_status(item))
-            continue
-        if isinstance(item, dict):
-            status = as_course_status(str(item.get("status", "not_started")))
-            grade_value = item.get("grade")
-            grade = str(grade_value) if isinstance(grade_value, str) and grade_value.strip() else None
-            parsed[key] = CourseStatusDto(status=status, grade=grade)
-    return parsed
-
-
-def _parse_school_ids(raw: str) -> list[str]:
-    try:
-        payload = json.loads(raw or "[]")
-    except json.JSONDecodeError:
-        return []
-    if not isinstance(payload, list):
-        return []
-    return [item for item in payload if isinstance(item, str)]
-
-
-def to_dto(entity: TransferPlanRecord) -> TransferPlanDto:
+def to_dto(
+    entity: TransferPlanRecord,
+    *,
+    target_school_ids: list[str],
+    course_statuses: dict[str, CourseStatusDto],
+    cal_getc_statuses: dict[str, CourseStatusDto],
+) -> TransferPlanDto:
     return TransferPlanDto(
         id=entity.id,
         profile_id=entity.profile_id,
         user_id=entity.user_id,
         cc_id=entity.cc_id,
         major_slug=entity.major_slug,
-        target_school_ids=_parse_school_ids(entity.target_school_ids_json),
+        target_school_ids=list(target_school_ids),
         current_gpa=entity.current_gpa,
         completed_transferable_units=entity.completed_transferable_units,
         english_completed_count=entity.english_completed_count,
         math_completed=entity.math_completed,
-        course_statuses=_parse_status_map(entity.course_statuses_json),
-        cal_getc_statuses=_parse_status_map(entity.cal_getc_statuses_json),
+        course_statuses=dict(course_statuses),
+        cal_getc_statuses=dict(cal_getc_statuses),
         updated_at=entity.updated_at,
     )
-
-
-def to_dtos(entities: list[TransferPlanRecord]) -> list[TransferPlanDto]:
-    return [to_dto(entity) for entity in entities]
-
-
-def _status_map_json(statuses: dict[str, CourseStatusDto]) -> str:
-    payload: dict[str, dict[str, Any]] = {}
-    for key, item in statuses.items():
-        entry: dict[str, Any] = {"status": item.status}
-        if item.grade:
-            entry["grade"] = item.grade
-        payload[key] = entry
-    return json.dumps(payload)
 
 
 def to_entity(dto: TransferPlanDto) -> TransferPlanRecord:
@@ -123,13 +80,10 @@ def to_entity(dto: TransferPlanDto) -> TransferPlanRecord:
         user_id=dto.user_id,
         cc_id=dto.cc_id,
         major_slug=dto.major_slug,
-        target_school_ids_json=json.dumps(dto.target_school_ids),
         current_gpa=dto.current_gpa,
         completed_transferable_units=dto.completed_transferable_units,
         english_completed_count=dto.english_completed_count,
         math_completed=dto.math_completed,
-        course_statuses_json=_status_map_json(dto.course_statuses),
-        cal_getc_statuses_json=_status_map_json(dto.cal_getc_statuses),
         updated_at=dto.updated_at,
     )
 

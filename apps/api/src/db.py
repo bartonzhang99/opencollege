@@ -151,3 +151,6 @@ async def init_db() -> None:
         await connection.run_sync(_ensure_legacy_columns)
         await connection.run_sync(_ensure_user_google_auth_schema)
         await connection.run_sync(_ensure_data_platform_columns)
+        from src.schema_migrate import normalize_legacy_plan_collections
+
+        await connection.run_sync(normalize_legacy_plan_collections)
