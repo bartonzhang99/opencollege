@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +26,10 @@ from src.modules.data_platform.models.platform import (
     InstitutionClaim,
     SourceSnapshot,
 )
+
+# The pipeline CLI also publishes releases into these tables, but without the serving payload
+# or a content hash. Only releases built by the API can be served.
+SERVABLE_RELEASE = (DataRelease.status == "published", DataRelease.content_hash.is_not(None))
 
 
 class DataPlatformRepository:
@@ -120,9 +126,7 @@ class DataPlatformRepository:
 
     async def find_published_release(self) -> DataReleaseDto | None:
         result = await self._session.execute(
-            select(DataRelease)
-            .where(DataRelease.status == "published")
-            .order_by(DataRelease.published_at.desc())
+            select(DataRelease).where(*SERVABLE_RELEASE).order_by(DataRelease.published_at.desc())
         )
         entity = result.scalars().first()
         return to_release_dto(entity) if entity is not None else None
@@ -170,6 +174,19 @@ class DataPlatformRepository:
             ipeds_unitid=entity.ipeds_unitid,
             payload_json=entity.payload_json,
         )
+
+    async def exists_release_by_version_tag(self, version_tag: str) -> bool:
+        result = await self._session.execute(
+            select(DataRelease.release_id).where(DataRelease.version_tag == version_tag)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def update_published_at(self, release_id: str, published_at: datetime) -> DataReleaseDto:
+        result = await self._session.execute(select(DataRelease).where(DataRelease.release_id == release_id))
+        entity = result.scalar_one()
+        entity.published_at = published_at
+        await self._session.flush()
+        return to_release_dto(entity)
 
     async def insert_release(
         self,

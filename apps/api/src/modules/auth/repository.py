@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,6 +60,17 @@ class UserRepository:
         entity.updated_at = utcnow()
         await self._session.flush()
         return user_mapper.to_dto(entity)
+
+    async def increment_counselor_queries_below_limit(self, user_id: str, limit: int) -> bool:
+        """Count one query in a single statement. Return False once the limit is reached."""
+        result = await self._session.execute(
+            update(User)
+            .where(User.id == user_id, User.counselor_queries_used < limit)
+            .values(counselor_queries_used=User.counselor_queries_used + 1, updated_at=utcnow())
+            .returning(User.id)
+            .execution_options(synchronize_session=False)
+        )
+        return result.scalar_one_or_none() is not None
 
 
 class RefreshTokenRepository:

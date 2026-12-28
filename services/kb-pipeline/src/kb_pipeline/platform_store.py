@@ -23,7 +23,7 @@ SCHEMA_STATEMENTS = [
         content_sha256 TEXT NOT NULL,
         http_status INTEGER NOT NULL,
         parser_version TEXT NOT NULL,
-        fetched_at TEXT NOT NULL,
+        fetched_at TIMESTAMP WITH TIME ZONE NOT NULL,
         raw_payload TEXT NOT NULL,
         UNIQUE (connector_id, external_id, content_sha256)
     )
@@ -41,9 +41,10 @@ SCHEMA_STATEMENTS = [
         source_tier TEXT NOT NULL,
         source_url TEXT NOT NULL,
         confidence REAL NOT NULL,
-        observed_at TEXT NOT NULL,
+        observed_at TIMESTAMP WITH TIME ZONE NOT NULL,
         verified_by TEXT,
-        quarantined INTEGER NOT NULL,
+        verified_at TEXT,
+        quarantined BOOLEAN NOT NULL,
         quarantine_reason TEXT,
         UNIQUE (snapshot_id, institution_slug, domain, field_key)
     )
@@ -57,7 +58,8 @@ SCHEMA_STATEMENTS = [
         claim_count INTEGER NOT NULL,
         quarantined_count INTEGER NOT NULL,
         quality_report_json TEXT NOT NULL,
-        published_at TEXT
+        content_hash TEXT,
+        published_at TIMESTAMP WITH TIME ZONE
     )
     """,
     """
@@ -179,7 +181,7 @@ class PlatformStore:
                     "confidence": claim.confidence,
                     "observed_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
                     "verified_by": claim.source_tier,
-                    "quarantined": 1 if claim.quarantined else 0,
+                    "quarantined": claim.quarantined,
                     "quarantine_reason": claim.quarantine_reason,
                 },
             )

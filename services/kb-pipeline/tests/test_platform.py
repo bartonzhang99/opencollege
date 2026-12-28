@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from sqlalchemy import text
+
 from kb_pipeline.connectors.assist import AssistOrgConnector
 from kb_pipeline.connectors.base import Claim
 from kb_pipeline.connectors.registry import default_registry
@@ -138,3 +140,16 @@ def test_pipeline_database_url_normalizes_postgres_and_sqlite() -> None:
     assert "sslmode=require" in neon
     asyncpg = normalize_pipeline_database_url("postgresql+asyncpg://user:pass@localhost/opencollege")
     assert asyncpg.startswith("postgresql://")
+
+
+def test_store_schema_uses_the_column_types_the_api_expects(tmp_path: Path) -> None:
+    store = PlatformStore(tmp_path / "platform.db")
+    with store._engine.connect() as connection:
+        claims = {row[1]: row[2] for row in connection.execute(text("PRAGMA table_info(institution_claims)"))}
+        releases = {row[1]: row[2] for row in connection.execute(text("PRAGMA table_info(data_releases)"))}
+    store.close()
+    assert claims["quarantined"] == "BOOLEAN"
+    assert claims["observed_at"].startswith("TIMESTAMP")
+    assert "verified_at" in claims
+    assert releases["published_at"].startswith("TIMESTAMP")
+    assert "content_hash" in releases

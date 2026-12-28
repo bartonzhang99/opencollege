@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.ids import utcnow
+from src.models.ids import new_uuid, utcnow
 from src.modules.portfolios.dtos.portfolio import PortfolioDto, PortfolioSchoolDto, PortfolioStepDto
 from src.modules.portfolios.mappers import portfolio as portfolio_mapper
 from src.modules.portfolios.models.portfolio import (
@@ -12,6 +12,7 @@ from src.modules.portfolios.models.portfolio import (
     PortfolioStepRecord,
     SchoolPortfolioRecord,
 )
+from src.shared.sql import upsert
 
 
 class PortfolioRepository:
@@ -198,18 +199,8 @@ class PortfolioActivityRepository:
         return [portfolio_mapper.activity_date(item) for item in result.scalars().all()]
 
     async def record_day(self, profile_id: str, activity_date: date) -> None:
-        result = await self._session.execute(
-            select(PortfolioActivityDayRecord).where(
-                PortfolioActivityDayRecord.profile_id == profile_id,
-                PortfolioActivityDayRecord.activity_date == activity_date,
-            )
+        await self._session.execute(
+            upsert(self._session, PortfolioActivityDayRecord)
+            .values(id=new_uuid(), profile_id=profile_id, activity_date=activity_date)
+            .on_conflict_do_nothing(index_elements=["profile_id", "activity_date"])
         )
-        if result.scalar_one_or_none() is not None:
-            return
-        self._session.add(
-            PortfolioActivityDayRecord(
-                profile_id=profile_id,
-                activity_date=activity_date,
-            )
-        )
-        await self._session.flush()

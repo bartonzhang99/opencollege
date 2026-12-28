@@ -1,6 +1,3 @@
-from dataclasses import replace
-
-from src.models.orm import utcnow
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.mappers.user import as_plan_tier, quota_limit_for
 from src.modules.auth.repository import UserRepository
@@ -36,33 +33,23 @@ class CounselorQuotaService:
         limit = quota_limit_for(user.plan_tier)
         if limit is None:
             return
-        if user.counselor_queries_used >= limit:
+        if not await self._users.increment_counselor_queries_below_limit(user.id, limit):
             raise CounselorQuotaExceeded(
                 CounselorQuotaError(
                     message="Free counselor quota reached. Upgrade to keep asking.",
                     plan_tier=as_plan_tier(user.plan_tier),
-                    counselor_queries_used=user.counselor_queries_used,
+                    counselor_queries_used=max(user.counselor_queries_used, limit),
                     counselor_quota_limit=limit,
                 )
             )
-        await self._users.update(
-            replace(
-                user,
-                counselor_queries_used=user.counselor_queries_used + 1,
-                updated_at=utcnow(),
-            )
-        )
 
     async def _consume_anonymous(self, anonymous_key: str) -> None:
-        row = await self._anonymous_usage.get(anonymous_key)
-        used = row.queries_used if row is not None else 0
-        if used >= ANONYMOUS_COUNSELOR_QUOTA:
+        if not await self._anonymous_usage.increment_below_limit(anonymous_key, ANONYMOUS_COUNSELOR_QUOTA):
             raise CounselorQuotaExceeded(
                 CounselorQuotaError(
                     message="Create a free account to keep using the counselor.",
                     plan_tier="anonymous",
-                    counselor_queries_used=used,
+                    counselor_queries_used=ANONYMOUS_COUNSELOR_QUOTA,
                     counselor_quota_limit=ANONYMOUS_COUNSELOR_QUOTA,
                 )
             )
-        await self._anonymous_usage.increment(anonymous_key)

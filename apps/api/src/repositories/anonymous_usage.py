@@ -1,26 +1,24 @@
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.orm import AnonymousCounselorUsage, utcnow
+from src.models.ids import utcnow
+from src.models.orm import AnonymousCounselorUsage
+from src.shared.sql import upsert
 
 
 class AnonymousCounselorUsageRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get(self, usage_id: str) -> AnonymousCounselorUsage | None:
+    async def increment_below_limit(self, usage_id: str, limit: int) -> bool:
+        """Count one query in a single statement. Return False once the limit is reached."""
         result = await self._session.execute(
-            select(AnonymousCounselorUsage).where(AnonymousCounselorUsage.id == usage_id)
+            upsert(self._session, AnonymousCounselorUsage)
+            .values(id=usage_id, queries_used=1, updated_at=utcnow())
+            .on_conflict_do_update(
+                index_elements=[AnonymousCounselorUsage.id],
+                set_={"queries_used": AnonymousCounselorUsage.queries_used + 1, "updated_at": utcnow()},
+                where=AnonymousCounselorUsage.queries_used < limit,
+            )
+            .returning(AnonymousCounselorUsage.id)
         )
-        return result.scalar_one_or_none()
-
-    async def increment(self, usage_id: str) -> AnonymousCounselorUsage:
-        row = await self.get(usage_id)
-        if row is None:
-            row = AnonymousCounselorUsage(id=usage_id, queries_used=1, updated_at=utcnow())
-            self._session.add(row)
-        else:
-            row.queries_used += 1
-            row.updated_at = utcnow()
-        await self._session.flush()
-        return row
+        return result.scalar_one_or_none() is not None

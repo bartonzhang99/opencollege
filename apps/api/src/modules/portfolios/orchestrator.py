@@ -49,15 +49,16 @@ class PortfolioOrchestrator:
         bootstrap: bool,
     ) -> PortfolioDashboardResponse:
         try:
-            resolved = await self._resolve_profile_id(
-                user=user,
-                profile_id=profile_id,
-                create=bootstrap,
+            resolved = (
+                await self._resolve_or_create(user=user, profile_id=profile_id)
+                if bootstrap
+                else await self._profiles.find_accessible_profile_id(user=user, profile_id=profile_id)
             )
             portfolios = await self._load_owned(user=user, profile_id=resolved)
             student = await self._student(resolved, user) if resolved else None
             plan = await self._plan(resolved, user) if resolved else None
             if bootstrap and resolved and not portfolios:
+                await self._profiles.lock_profile(resolved)
                 portfolios = await self._portfolios.ensure_seeded(
                     profile_id=resolved,
                     user_id=user.id if user is not None else None,
@@ -103,9 +104,7 @@ class PortfolioOrchestrator:
         request: CreatePortfolioRequest,
     ) -> PortfolioMutationResponse:
         try:
-            profile_id = await self._resolve_profile_id(user=user, profile_id=request.profile_id, create=True)
-            if profile_id is None:
-                raise PortfolioError(400, "A profile is required to save a portfolio")
+            profile_id = await self._resolve_or_create(user=user, profile_id=request.profile_id)
             before = await self._milestone_keys(profile_id)
             await self._portfolios.create_portfolio(
                 profile_id=profile_id,
@@ -219,13 +218,12 @@ class PortfolioOrchestrator:
         request: AddSchoolToPortfolioRequest,
     ) -> PortfolioMutationResponse:
         try:
-            profile_id = await self._resolve_profile_id(user=user, profile_id=request.profile_id, create=True)
-            if profile_id is None:
-                raise PortfolioError(400, "A profile is required to save a portfolio")
+            profile_id = await self._resolve_or_create(user=user, profile_id=request.profile_id)
             portfolios = await self._load_owned(user=user, profile_id=profile_id)
             if not portfolios:
                 student = await self._student(profile_id, user)
                 plan = await self._plan(profile_id, user)
+                await self._profiles.lock_profile(profile_id)
                 portfolios = await self._portfolios.ensure_seeded(
                     profile_id=profile_id,
                     user_id=user.id if user is not None else None,
@@ -333,7 +331,7 @@ class PortfolioOrchestrator:
         profile_id: str | None,
         portfolio_id: str,
     ) -> tuple[PortfolioDto, list[PortfolioDto], HydratedPlanDto | None]:
-        resolved = await self._resolve_profile_id(user=user, profile_id=profile_id, create=False)
+        resolved = await self._profiles.find_accessible_profile_id(user=user, profile_id=profile_id)
         portfolios = await self._load_owned(user=user, profile_id=resolved)
         portfolio = next((item for item in portfolios if item.id == portfolio_id), None)
         if portfolio is None and user is not None:
@@ -436,43 +434,12 @@ class PortfolioOrchestrator:
             cal_getc_statuses=saved.cal_getc_statuses,
         )
 
-    async def _resolve_profile_id(
-        self,
-        *,
-        user: UserDto | None,
-        profile_id: str | None,
-        create: bool,
-    ) -> str | None:
-        if user is not None:
-            linked = await self._profiles.find_latest_profile_id(user.id)
-            if linked:
-                if profile_id and profile_id != linked:
-                    try:
-                        claimed = await self._profiles.get(profile_id, user=user)
-                        return claimed.id
-                    except ProfileError:
-                        return linked
-                return linked
-        if profile_id:
-            try:
-                existing = await self._profiles.get(profile_id, user=user)
-                return existing.id
-            except ProfileError as error:
-                if error.status_code in {401, 403}:
-                    raise PortfolioError(error.status_code, error.detail) from error
-                if not create:
-                    return None
-        if not create:
-            return profile_id
-        try:
-            saved = await self._profiles.ensure_profile(
-                self._placeholder_profile(),
-                user=user,
-                profile_id=profile_id,
-            )
-        except ProfileError as error:
-            raise PortfolioError(error.status_code, error.detail) from error
-        return saved.id
+    async def _resolve_or_create(self, *, user: UserDto | None, profile_id: str | None) -> str:
+        return await self._profiles.resolve_or_create_profile_id(
+            user=user,
+            profile_id=profile_id,
+            new_profile=self._placeholder_profile,
+        )
 
     def _placeholder_profile(self) -> UndergradProfile:
         return UndergradProfile(

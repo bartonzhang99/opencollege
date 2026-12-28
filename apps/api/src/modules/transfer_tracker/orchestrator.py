@@ -34,7 +34,10 @@ class TransferTrackerOrchestrator:
         major_slug: str | None,
         target_school_ids: list[str] | None,
     ) -> HydratedPlanResponse:
-        resolved_profile_id = await self._resolve_profile_id(user=user, profile_id=profile_id, create=False)
+        resolved_profile_id = await self._profiles.find_accessible_profile_id(
+            user=user,
+            profile_id=profile_id,
+        )
         saved = None
         if resolved_profile_id:
             saved = await self._tracker.find_plan_by_profile_id(resolved_profile_id)
@@ -69,14 +72,11 @@ class TransferTrackerOrchestrator:
         request: SaveTransferProgressRequest,
     ) -> HydratedPlanResponse:
         try:
-            profile_id = await self._resolve_profile_id(
+            profile_id = await self._profiles.resolve_or_create_profile_id(
                 user=user,
                 profile_id=request.profile_id,
-                create=True,
-                request=request,
+                new_profile=lambda: self._profile_from_progress(request),
             )
-            if profile_id is None:
-                raise TransferTrackerError(400, "A profile_id is required to save transfer progress")
             saved = await self._tracker.save_transfer_progress(
                 profile_id=profile_id,
                 user_id=user.id if user is not None else None,
@@ -100,59 +100,14 @@ class TransferTrackerOrchestrator:
         )
         return plan_mapper.to_response(hydrated)
 
-    async def _resolve_profile_id(
-        self,
-        *,
-        user: UserDto | None,
-        profile_id: str | None,
-        create: bool,
-        request: SaveTransferProgressRequest | None = None,
-    ) -> str | None:
-        if user is not None:
-            linked = await self._profiles.find_latest_profile_id(user.id)
-            if linked:
-                if profile_id and profile_id != linked:
-                    try:
-                        claimed = await self._profiles.get(profile_id, user=user)
-                        return claimed.id
-                    except ProfileError:
-                        return linked
-                return linked
-        if profile_id:
-            try:
-                existing = await self._profiles.get(profile_id, user=user)
-                return existing.id
-            except ProfileError as error:
-                if error.status_code == 403:
-                    raise TransferTrackerError(403, error.detail) from error
-                if error.status_code == 401:
-                    raise TransferTrackerError(401, error.detail) from error
-                if not create:
-                    return profile_id
-        if not create:
-            return profile_id
-        defaults = self._tracker.default_plan_fields()
-        college_id = request.cc_id if request is not None else str(defaults["cc_id"])
-        major_slug = request.major_slug if request is not None else str(defaults["major_slug"])
-        targets = request.target_school_ids if request is not None else list(defaults["target_school_ids"])  # type: ignore[arg-type]
-        gpa = request.current_gpa if request is not None else 0.0
-        units = request.completed_transferable_units if request is not None else 0.0
-        profile = CcTransferProfile(
+    def _profile_from_progress(self, request: SaveTransferProgressRequest) -> CcTransferProfile:
+        return CcTransferProfile(
             track="cc_transfer",
-            collegeId=college_id,
-            gpa=min(gpa, 4.0),
-            majorGpa=min(gpa, 4.0),
-            completedUnits=min(units, 120),
+            collegeId=request.cc_id,
+            gpa=min(request.current_gpa, 4.0),
+            majorGpa=min(request.current_gpa, 4.0),
+            completedUnits=min(request.completed_transferable_units, 120),
             completedCourseCodes=[],
-            intendedMajor=major_slug,
-            targetSchoolIds=targets,
+            intendedMajor=request.major_slug,
+            targetSchoolIds=request.target_school_ids,
         )
-        try:
-            saved_profile = await self._profiles.ensure_profile(
-                profile,
-                user=user,
-                profile_id=profile_id,
-            )
-        except ProfileError as error:
-            raise TransferTrackerError(error.status_code, error.detail) from error
-        return saved_profile.id
