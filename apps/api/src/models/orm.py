@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from datetime import datetime
 
 from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text
@@ -6,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from src.db import Base
 from src.models.ids import utcnow
 from src.shared.entity import BaseEntity, UtcDateTime
+from src.shared.history import HistoryTracked, ProfileHistoryEntity
 
 
 class Institution(Base):
@@ -59,8 +61,13 @@ class PipelineRun(Base):
     summary: Mapped[str] = mapped_column(Text, default="{}")
 
 
-class StudentProfileRecord(BaseEntity):
+class StudentProfileHistory(ProfileHistoryEntity):
+    __tablename__ = "student_profiles_history"
+
+
+class StudentProfileRecord(HistoryTracked, BaseEntity):
     __tablename__ = "student_profiles"
+    __history_model__ = StudentProfileHistory
 
     user_id: Mapped[str | None] = mapped_column(
         String(36),
@@ -69,6 +76,9 @@ class StudentProfileRecord(BaseEntity):
         index=True,
     )
     payload: Mapped[str] = mapped_column(Text)
+
+    def history_owner(self) -> Mapping[str, str]:
+        return {"profile_id": self.id}
 
 
 class AnonymousCounselorUsage(Base):

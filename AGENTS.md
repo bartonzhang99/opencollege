@@ -45,6 +45,13 @@ Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still
 - Every column with a fixed set of values has one `Literal` type in `dtos/`, and a matching `one_of(...)` check on the model.
 - If a duplicate row would be a bug, add a unique constraint. A check in Python is not enough.
 
+## History
+
+- Tables that hold work a student could lose extend `HistoryTracked` (`src/shared/history.py`). A change or delete then saves the old values in `<table>_history`, in the same transaction.
+- Change tracked rows through loaded objects, and delete them with `delete_tracked(...)`. A bulk `update()` or `delete()` raises an error. Pass `SKIP_HISTORY` only when the update touches no tracked column.
+- Never add secrets such as password hashes to a history table. Limit the columns with `__history_columns__`.
+- History is erased with the account, and after `HISTORY_RETENTION_DAYS`.
+
 ## Schema changes
 
 - Only Alembic migrations in `apps/api/alembic` create or change tables. Never add DDL to application or pipeline code.

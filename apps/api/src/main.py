@@ -22,12 +22,15 @@ from src.modules.health.controller import router as health_router
 from src.modules.portfolios.controller import router as portfolio_router
 from src.modules.transfer_tracker.controller import router as transfer_tracker_router
 from src.seed import seed_if_empty
+from src.shared.history import purge_history
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     await db.init_db()
     async with db.SessionLocal() as session:
+        await purge_history(session, settings.history_retention_days)
+        await session.commit()
         await seed_if_empty(session)
         platform = DataPlatformOrchestrator(session, DataPlatformService(DataPlatformRepository(session)))
         await platform.sync_gold_release_from_overrides()
