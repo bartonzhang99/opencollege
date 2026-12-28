@@ -21,7 +21,7 @@ def _raise_plan(error: ApplicationPlanError | ProfileError) -> None:
 
 @router.get("", response_model=ApplicationPlanResponse)
 async def get_application_plan(
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     user: UserDto | None = Depends(get_optional_user),
     orchestrator: ApplicationPlanOrchestrator = Depends(application_plan_orchestrator),
 ) -> ApplicationPlanResponse:
@@ -80,7 +80,7 @@ async def create_application_plan_task(
 @router.delete("/tasks/{task_id}", response_model=ApplicationPlanResponse)
 async def delete_application_plan_task(
     task_id: str,
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     user: UserDto | None = Depends(get_optional_user),
     orchestrator: ApplicationPlanOrchestrator = Depends(application_plan_orchestrator),
 ) -> ApplicationPlanResponse:

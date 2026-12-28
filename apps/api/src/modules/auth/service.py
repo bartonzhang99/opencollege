@@ -147,14 +147,6 @@ class AuthService:
         if stored is not None and stored.revoked_at is None:
             await self._refresh_tokens.revoke_by_id(stored.id)
 
-    async def consume_counselor_quota(self, user: UserDto) -> UserDto:
-        updated = replace(
-            user,
-            counselor_queries_used=user.counselor_queries_used + 1,
-            updated_at=utcnow(),
-        )
-        return await self._users.update(updated)
-
     async def _require_active_refresh_token(self, refresh_token: str) -> RefreshTokenDto:
         stored = await self._refresh_tokens.find_by_token_hash(hash_refresh_token(refresh_token))
         if stored is None or stored.revoked_at is not None:

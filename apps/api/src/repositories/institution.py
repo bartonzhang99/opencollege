@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.data.loader import load_order
 from src.models.orm import Major
 from src.modules.data_platform.models.platform import CanonicalInstitution, DataRelease
+from src.modules.data_platform.repository import SERVABLE_RELEASE
 from src.schemas.api import InstitutionDetail, Major as MajorSchema
 
 
@@ -16,7 +17,7 @@ class InstitutionRepository:
     async def _published_release_id(self) -> str | None:
         result = await self._session.execute(
             select(DataRelease.release_id)
-            .where(DataRelease.status == "published")
+            .where(*SERVABLE_RELEASE)
             .order_by(DataRelease.published_at.desc())
         )
         return result.scalars().first()

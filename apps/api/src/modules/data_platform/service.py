@@ -8,14 +8,14 @@ from typing import Any
 
 from src.data.loader import load_community_colleges, load_universities, override_content_hash
 from src.data.root import resolve_data_root
-from src.models.ids import new_uuid
+from src.models.ids import new_uuid, utcnow
 from src.modules.data_platform.dtos.platform import (
     DataReleaseDto,
     InstitutionClaimDto,
     InstitutionProvenanceDto,
     SourceSnapshotDto,
 )
-from src.modules.data_platform.errors import DataPlatformError
+from src.modules.data_platform.errors import DataPlatformError, DataQualityError
 from src.modules.data_platform.mappers.platform import dump_json, to_provenance_dto
 from src.modules.data_platform.repository import DataPlatformRepository
 
@@ -120,9 +120,21 @@ class DataPlatformService:
         content_hash = override_content_hash()
         existing = await self._repository.find_published_release_by_hash(content_hash)
         if existing is not None:
-            return existing
+            current = await self._repository.find_published_release()
+            if current is None or current.release_id == existing.release_id:
+                return existing
+            # The overrides were reverted to an earlier state: make that release current again.
+            return await self._repository.update_published_at(existing.release_id, utcnow())
         await self._ingest_yaml_overrides()
         return await self._publish_gold_release(f"overrides-{content_hash[:12]}", content_hash)
+
+    async def record_blocked_release(self, error: DataQualityError) -> None:
+        await self._repository.insert_failed_release_if_absent(
+            version_tag=f"{error.version_tag}-blocked",
+            claim_count=error.claim_count,
+            quality_report_json=dump_json({"status": "fail", "flagged": error.flags}),
+            content_hash=error.content_hash,
+        )
 
     async def _ingest_yaml_overrides(self) -> None:
         root = resolve_data_root() / "overrides"
@@ -236,17 +248,12 @@ class DataPlatformService:
         previous = await self._repository.find_published_release()
         flags = self._quality_flags(claims, resolved, previous)
         if flags:
-            await self._repository.insert_release(
-                release_id=new_uuid(),
-                version_tag=f"{version_tag}-blocked",
-                status="failed",
-                institution_count=0,
-                claim_count=len(claims),
-                quarantined_count=sum(1 for claim in claims if claim.quarantined),
-                quality_report_json=dump_json({"status": "fail", "flagged": flags}),
+            raise DataQualityError(
+                version_tag=version_tag,
                 content_hash=content_hash,
+                claim_count=len(claims),
+                flags=flags,
             )
-            raise DataPlatformError("Quality gates blocked Gold publication: " + "; ".join(flags), 409)
         release = await self._repository.insert_release(
             release_id=new_uuid(),
             version_tag=version_tag,
@@ -327,7 +334,7 @@ class DataPlatformService:
             release.release_id,
             institution_count=len(institutions),
             quality_report_json=dump_json({"status": "pass", "source": "yaml_overrides", "content_hash": content_hash}),
-            published_at=_now(),
+            published_at=utcnow(),
         )
 
     def _quality_flags(

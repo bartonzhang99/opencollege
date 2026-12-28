@@ -24,7 +24,7 @@ async def get_transfer_tracker_options(
 
 @router.get("/plan", response_model=HydratedPlanResponse)
 async def get_transfer_tracker_plan(
-    profile_id: str | None = Query(default=None),
+    profile_id: str | None = Query(default=None, max_length=36),
     cc_id: str | None = Query(default=None),
     major: str | None = Query(default=None),
     target_schools: str | None = Query(default=None),

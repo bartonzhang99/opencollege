@@ -183,6 +183,7 @@ class ApplicationPlanService:
     ) -> ApplicationPlanDto:
         self.validate_setup(request)
         existing = await self._plans.find_by_profile_id(profile_id)
+        previous: list[ApplicationPlanTaskDto] = []
         now = utcnow()
         school_ids = list(dict.fromkeys(request.target_school_ids))
         dto = ApplicationPlanDto(
@@ -201,11 +202,47 @@ class ApplicationPlanService:
             saved = await self._plans.insert(dto)
         else:
             self._assert_plan_writable(existing, user_id)
+            previous = await self._tasks.list_by_plan_id(existing.id)
             saved = await self._plans.update(dto)
             await self._tasks.delete_generated_by_plan_id(saved.id)
         generated = self.generate_deadline_backed_tasks(saved)
+        if existing is not None:
+            generated = self._carry_over_edits(existing, previous, generated)
         await self._tasks.insert_many(generated)
         return saved
+
+    def _carry_over_edits(
+        self,
+        old_plan: ApplicationPlanDto,
+        previous: list[ApplicationPlanTaskDto],
+        generated: list[ApplicationPlanTaskDto],
+    ) -> list[ApplicationPlanTaskDto]:
+        """Keep the student's work on tasks that are still part of the regenerated plan.
+
+        Title and due date follow the new plan unless the student had changed them.
+        """
+        saved = {task.template_key: task for task in previous if not task.is_custom}
+        defaults = {task.template_key: task for task in self.generate_deadline_backed_tasks(old_plan)}
+        merged: list[ApplicationPlanTaskDto] = []
+        for task in generated:
+            old = saved.get(task.template_key)
+            if old is None:
+                merged.append(task)
+                continue
+            default = defaults.get(task.template_key, old)
+            merged.append(
+                replace(
+                    task,
+                    id=old.id,
+                    status=old.status,
+                    notes=old.notes,
+                    estimated_hours=old.estimated_hours,
+                    title=old.title if old.title != default.title else task.title,
+                    due_date=old.due_date if old.due_date != default.due_date else task.due_date,
+                    created_at=old.created_at,
+                )
+            )
+        return merged
 
     def generate_deadline_backed_tasks(self, plan: ApplicationPlanDto) -> list[ApplicationPlanTaskDto]:
         now = utcnow()

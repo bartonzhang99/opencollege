@@ -12,7 +12,7 @@ from src.modules.application_plan.service import ApplicationPlanService
 from src.modules.auth.dtos.user import UserDto
 from src.modules.transfer_tracker.dtos.plan import HydratedPlanDto
 from src.modules.transfer_tracker.service import TransferTrackerService
-from src.schemas.api import CcTransferProfile, EnglishNone, UndergradProfile
+from src.schemas.api import CcTransferProfile, EnglishNone, StudentProfile, UndergradProfile
 from src.services.profile import ProfileError, ProfileService
 
 
@@ -35,10 +35,9 @@ class ApplicationPlanOrchestrator:
         user: UserDto | None,
         profile_id: str | None,
     ) -> ApplicationPlanResponse:
-        resolved_profile_id = await self._resolve_profile_id(
+        resolved_profile_id = await self._profiles.find_accessible_profile_id(
             user=user,
             profile_id=profile_id,
-            create=False,
         )
         saved = None
         if resolved_profile_id:
@@ -63,14 +62,11 @@ class ApplicationPlanOrchestrator:
         request: SetupApplicationPlanRequest,
     ) -> ApplicationPlanResponse:
         try:
-            profile_id = await self._resolve_profile_id(
+            profile_id = await self._profiles.resolve_or_create_profile_id(
                 user=user,
                 profile_id=request.profile_id,
-                create=True,
-                request=request,
+                new_profile=lambda: self._profile_from_setup(request),
             )
-            if profile_id is None:
-                raise ApplicationPlanError(400, "A profile_id is required to save an application plan")
             saved = await self._plans.setup_application_plan(
                 profile_id=profile_id,
                 user_id=user.id if user is not None else None,
@@ -157,7 +153,7 @@ class ApplicationPlanOrchestrator:
         user: UserDto | None,
         profile_id: str | None,
     ):
-        resolved = await self._resolve_profile_id(user=user, profile_id=profile_id, create=False)
+        resolved = await self._profiles.find_accessible_profile_id(user=user, profile_id=profile_id)
         plan = None
         if resolved:
             plan = await self._plans.find_plan_by_profile_id(resolved)
@@ -192,59 +188,7 @@ class ApplicationPlanOrchestrator:
             cal_getc_statuses=saved.cal_getc_statuses,
         )
 
-    async def _resolve_profile_id(
-        self,
-        *,
-        user: UserDto | None,
-        profile_id: str | None,
-        create: bool,
-        request: SetupApplicationPlanRequest | None = None,
-    ) -> str | None:
-        if user is not None:
-            linked = await self._profiles.find_latest_profile_id(user.id)
-            if linked:
-                if profile_id and profile_id != linked:
-                    try:
-                        claimed = await self._profiles.get(profile_id, user=user)
-                        return claimed.id
-                    except ProfileError:
-                        return linked
-                return linked
-        if profile_id:
-            try:
-                existing = await self._profiles.get(profile_id, user=user)
-                return existing.id
-            except ProfileError as error:
-                if error.status_code == 403:
-                    raise ApplicationPlanError(403, error.detail) from error
-                if error.status_code == 401:
-                    raise ApplicationPlanError(401, error.detail) from error
-                if not create:
-                    return profile_id
-        if not create:
-            return profile_id
-        profile = self._profile_from_setup(request)
-        try:
-            saved_profile = await self._profiles.ensure_profile(
-                profile,
-                user=user,
-                profile_id=profile_id,
-            )
-        except ProfileError as error:
-            raise ApplicationPlanError(error.status_code, error.detail) from error
-        return saved_profile.id
-
-    def _profile_from_setup(self, request: SetupApplicationPlanRequest | None):
-        if request is None:
-            return UndergradProfile(
-                track="undergrad",
-                currentGrade=12,
-                gpa=0.0,
-                intendedMajor="computer-science",
-                english=EnglishNone(kind="none"),
-                annualBudgetUsd=0,
-                targetSchoolIds=["uc-berkeley"],
-            )
+    def _profile_from_setup(self, request: SetupApplicationPlanRequest) -> StudentProfile:
         if request.pathway == "ca_cc_transfer":
             return CcTransferProfile(
                 track="cc_transfer",

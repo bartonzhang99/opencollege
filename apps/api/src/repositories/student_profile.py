@@ -1,10 +1,12 @@
 import json
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.orm import StudentProfileRecord, utcnow
+from src.modules.auth.models.user import User
 from src.schemas.api import StudentProfile
+from src.shared.sql import upsert
 
 
 class StudentProfileRepository:
@@ -29,6 +31,37 @@ class StudentProfileRepository:
         self._session.add(record)
         await self._session.flush()
         return record
+
+    async def insert_if_absent(self, record: StudentProfileRecord) -> None:
+        await self._session.execute(
+            upsert(self._session, StudentProfileRecord)
+            .values(
+                id=record.id,
+                user_id=record.user_id,
+                payload=record.payload,
+                created_at=record.created_at,
+                updated_at=record.updated_at,
+            )
+            .on_conflict_do_nothing(index_elements=[StudentProfileRecord.id])
+        )
+
+    async def lock_by_id(self, profile_id: str) -> None:
+        # A no-op UPDATE takes the row lock on Postgres and the write lock on SQLite,
+        # which has no SELECT ... FOR UPDATE.
+        await self._session.execute(
+            update(StudentProfileRecord)
+            .where(StudentProfileRecord.id == profile_id)
+            .values(updated_at=StudentProfileRecord.updated_at)
+            .execution_options(synchronize_session=False)
+        )
+
+    async def lock_owner(self, user_id: str) -> None:
+        await self._session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(updated_at=User.updated_at)
+            .execution_options(synchronize_session=False)
+        )
 
     async def save_payload(
         self,

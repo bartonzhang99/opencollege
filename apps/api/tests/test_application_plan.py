@@ -294,3 +294,34 @@ async def test_edit_setup_regenerates_generated_tasks_and_keeps_custom(client: A
     assert any(item["id"] == custom_id for item in body["tasks"])
     due_dates = {task["due_date"] for task in body["tasks"] if task["due_date"]}
     assert "2026-11-30" in due_dates
+
+
+@pytest.mark.asyncio
+async def test_running_setup_again_keeps_the_students_work(client: AsyncClient) -> None:
+    setup = {
+        "pathway": "direct_undergrad",
+        "entry_term": "Fall 2027",
+        "major_slug": "computer-science",
+        "target_school_ids": ["uc-berkeley", "stanford"],
+    }
+    first = (await client.post("/api/plan/setup", json=setup)).json()
+    profile_id = first["profile_id"]
+    done, moved, untouched = first["tasks"][:3]
+    for task_id, changes in (
+        (done["id"], {"status": "done", "notes": "Sent on Monday"}),
+        (moved["id"], {"due_date": "2027-02-03", "title": "My own title"}),
+    ):
+        edit = await client.patch(f"/api/plan/tasks/{task_id}", json={"profile_id": profile_id, **changes})
+        assert edit.status_code == 200, edit.text
+
+    setup.update(profile_id=profile_id, entry_term="Fall 2028")
+    setup["target_school_ids"] = ["uc-berkeley", "stanford", "mit"]
+    second = await client.post("/api/plan/setup", json=setup)
+    assert second.status_code == 201, second.text
+    tasks = {task["id"]: task for task in second.json()["tasks"]}
+    assert len(tasks) > len(first["tasks"])
+    assert any(task["school_id"] == "mit" for task in tasks.values())
+    assert (tasks[done["id"]]["status"], tasks[done["id"]]["notes"]) == ("done", "Sent on Monday")
+    assert tasks[moved["id"]]["due_date"] == "2027-02-03"
+    assert tasks[moved["id"]]["title"]["en"] == "My own title"
+    assert tasks[untouched["id"]]["due_date"][:4] == str(int(untouched["due_date"][:4]) + 1)
