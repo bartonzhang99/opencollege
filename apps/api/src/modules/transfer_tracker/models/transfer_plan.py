@@ -30,7 +30,6 @@ class TransferPlanSchoolRecord(Base):
     plan_id: Mapped[str] = mapped_column(
         String(36),
         ForeignKey("transfer_plans.id", ondelete="CASCADE"),
-        index=True,
     )
     school_id: Mapped[str] = mapped_column(String(64), index=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
@@ -44,7 +43,6 @@ class TransferCourseProgressRecord(Base):
     plan_id: Mapped[str] = mapped_column(
         String(36),
         ForeignKey("transfer_plans.id", ondelete="CASCADE"),
-        index=True,
     )
     requirement_id: Mapped[str] = mapped_column(String(64), index=True)
     status: Mapped[str] = mapped_column(String(24), default="not_started")
@@ -59,7 +57,6 @@ class TransferCalGetcProgressRecord(Base):
     plan_id: Mapped[str] = mapped_column(
         String(36),
         ForeignKey("transfer_plans.id", ondelete="CASCADE"),
-        index=True,
     )
     area_id: Mapped[str] = mapped_column(String(64), index=True)
     status: Mapped[str] = mapped_column(String(24), default="not_started")

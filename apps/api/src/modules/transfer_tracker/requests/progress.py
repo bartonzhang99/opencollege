@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from src.modules.transfer_tracker.dtos.plan import CourseStatus
 from src.schemas.requests import ApiRequestModel
@@ -20,3 +20,19 @@ class SaveTransferProgressRequest(ApiRequestModel):
     math_completed: bool | None = None
     course_statuses: dict[str, CourseStatusRequest] = Field(default_factory=dict)
     cal_getc_statuses: dict[str, CourseStatusRequest] = Field(default_factory=dict)
+
+    @field_validator("target_school_ids")
+    @classmethod
+    def school_ids_fit_column(cls, value: list[str]) -> list[str]:
+        for school_id in value:
+            if not school_id or len(school_id) > 64:
+                raise ValueError("Each target school id must be 1 to 64 characters")
+        return value
+
+    @field_validator("course_statuses", "cal_getc_statuses")
+    @classmethod
+    def status_keys_fit_column(cls, value: dict[str, CourseStatusRequest]) -> dict[str, CourseStatusRequest]:
+        for key in value:
+            if not key or len(key) > 64:
+                raise ValueError("Each status key must be 1 to 64 characters")
+        return value

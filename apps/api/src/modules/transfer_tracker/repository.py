@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -43,8 +45,13 @@ class TransferPlanRepository:
         entity = plan_mapper.to_entity(plan)
         self._session.add(entity)
         await self._session.flush()
-        await self._replace_children(plan)
-        return await self._to_dto(entity)
+        saved = await self._replace_children(plan)
+        return plan_mapper.to_dto(
+            entity,
+            target_school_ids=saved.target_school_ids,
+            course_statuses=saved.course_statuses,
+            cal_getc_statuses=saved.cal_getc_statuses,
+        )
 
     async def update(self, plan: TransferPlanDto) -> TransferPlanDto:
         result = await self._session.execute(
@@ -60,9 +67,14 @@ class TransferPlanRepository:
         entity.english_completed_count = plan.english_completed_count
         entity.math_completed = plan.math_completed
         entity.updated_at = utcnow()
-        await self._replace_children(plan)
+        saved = await self._replace_children(plan)
         await self._session.flush()
-        return await self._to_dto(entity)
+        return plan_mapper.to_dto(
+            entity,
+            target_school_ids=saved.target_school_ids,
+            course_statuses=saved.course_statuses,
+            cal_getc_statuses=saved.cal_getc_statuses,
+        )
 
     async def _to_dto(self, entity: TransferPlanRecord) -> TransferPlanDto:
         return plan_mapper.to_dto(
@@ -84,27 +96,15 @@ class TransferPlanRepository:
         result = await self._session.execute(
             select(TransferCourseProgressRecord).where(TransferCourseProgressRecord.plan_id == plan_id)
         )
-        return {
-            row.requirement_id: CourseStatusDto(
-                status=plan_mapper.as_course_status(row.status),
-                grade=row.grade,
-            )
-            for row in result.scalars().all()
-        }
+        return plan_mapper.course_progress_to_dtos(list(result.scalars().all()))
 
     async def _cal_getc_statuses(self, plan_id: str) -> dict[str, CourseStatusDto]:
         result = await self._session.execute(
             select(TransferCalGetcProgressRecord).where(TransferCalGetcProgressRecord.plan_id == plan_id)
         )
-        return {
-            row.area_id: CourseStatusDto(
-                status=plan_mapper.as_course_status(row.status),
-                grade=row.grade,
-            )
-            for row in result.scalars().all()
-        }
+        return plan_mapper.cal_getc_progress_to_dtos(list(result.scalars().all()))
 
-    async def _replace_children(self, plan: TransferPlanDto) -> None:
+    async def _replace_children(self, plan: TransferPlanDto) -> TransferPlanDto:
         await self._session.execute(
             delete(TransferPlanSchoolRecord).where(TransferPlanSchoolRecord.plan_id == plan.id)
         )
@@ -151,3 +151,4 @@ class TransferPlanRepository:
             ]
         )
         await self._session.flush()
+        return replace(plan, target_school_ids=unique_schools)

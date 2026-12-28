@@ -14,6 +14,14 @@ class SetupApplicationPlanRequest(ApiRequestModel):
     target_school_ids: list[str] = Field(min_length=1, max_length=5)
     cc_id: str | None = Field(default=None, max_length=64)
 
+    @field_validator("target_school_ids")
+    @classmethod
+    def school_ids_fit_column(cls, value: list[str]) -> list[str]:
+        for school_id in value:
+            if not school_id or len(school_id) > 64:
+                raise ValueError("Each target school id must be 1 to 64 characters")
+        return value
+
 
 class UpdateApplicationPlanTaskRequest(ApiRequestModel):
     profile_id: str | None = Field(default=None, max_length=36)

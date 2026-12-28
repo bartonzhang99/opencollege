@@ -257,3 +257,371 @@ async def test_legacy_json_columns_backfill_into_child_tables(tmp_path: Path) ->
     cited_tasks = [task for task in loaded.json()["tasks"] if task["id"] == "task-1"]
     assert cited_tasks
     assert cited_tasks[0]["citation"]["sourceName"] == "UC Apply"
+
+
+def _legacy_schema(connection: sqlite3.Connection, *, include_child_tables: bool) -> None:
+    connection.executescript(
+        """
+        CREATE TABLE application_plans (
+            id VARCHAR(36) PRIMARY KEY,
+            profile_id VARCHAR(36) NOT NULL UNIQUE,
+            user_id VARCHAR(36),
+            pathway VARCHAR(32) NOT NULL,
+            entry_term VARCHAR(32) NOT NULL,
+            major_slug VARCHAR(64) NOT NULL,
+            target_school_ids_json TEXT NOT NULL,
+            cc_id VARCHAR(64),
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL
+        );
+        CREATE TABLE application_plan_tasks (
+            id VARCHAR(36) PRIMARY KEY,
+            plan_id VARCHAR(36) NOT NULL,
+            school_id VARCHAR(64),
+            template_key VARCHAR(80),
+            title_en VARCHAR(240) NOT NULL,
+            title_zh VARCHAR(240) NOT NULL,
+            description_en TEXT NOT NULL,
+            description_zh TEXT NOT NULL,
+            status VARCHAR(24) NOT NULL,
+            due_date DATE,
+            notes TEXT NOT NULL,
+            citation_json TEXT,
+            sort_order INTEGER NOT NULL,
+            is_custom BOOLEAN NOT NULL,
+            estimated_hours FLOAT,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL
+        );
+        CREATE TABLE transfer_plans (
+            id VARCHAR(36) PRIMARY KEY,
+            profile_id VARCHAR(36) NOT NULL UNIQUE,
+            user_id VARCHAR(36),
+            cc_id VARCHAR(64) NOT NULL,
+            major_slug VARCHAR(64) NOT NULL,
+            target_school_ids_json TEXT NOT NULL,
+            current_gpa FLOAT NOT NULL,
+            completed_transferable_units FLOAT NOT NULL,
+            english_completed_count INTEGER NOT NULL,
+            math_completed BOOLEAN NOT NULL,
+            course_statuses_json TEXT NOT NULL,
+            cal_getc_statuses_json TEXT NOT NULL,
+            updated_at DATETIME NOT NULL
+        );
+        """
+    )
+    if include_child_tables:
+        connection.executescript(
+            """
+            CREATE TABLE application_plan_schools (
+                id VARCHAR(36) PRIMARY KEY,
+                plan_id VARCHAR(36) NOT NULL,
+                school_id VARCHAR(64) NOT NULL,
+                sort_order INTEGER NOT NULL
+            );
+            CREATE TABLE transfer_plan_schools (
+                id VARCHAR(36) PRIMARY KEY,
+                plan_id VARCHAR(36) NOT NULL,
+                school_id VARCHAR(64) NOT NULL,
+                sort_order INTEGER NOT NULL
+            );
+            CREATE TABLE transfer_course_progress (
+                id VARCHAR(36) PRIMARY KEY,
+                plan_id VARCHAR(36) NOT NULL,
+                requirement_id VARCHAR(64) NOT NULL,
+                status VARCHAR(24) NOT NULL,
+                grade VARCHAR(8)
+            );
+            CREATE TABLE transfer_cal_getc_progress (
+                id VARCHAR(36) PRIMARY KEY,
+                plan_id VARCHAR(36) NOT NULL,
+                area_id VARCHAR(64) NOT NULL,
+                status VARCHAR(24) NOT NULL,
+                grade VARCHAR(8)
+            );
+            """
+        )
+
+
+@pytest.mark.asyncio
+async def test_migration_keeps_json_when_child_table_is_missing(tmp_path: Path) -> None:
+    from sqlalchemy import create_engine, inspect
+
+    from src.schema_migrate import normalize_legacy_plan_collections
+
+    database_path = tmp_path / "missing-child.db"
+    now = datetime.now(UTC).replace(microsecond=0).isoformat()
+    connection = sqlite3.connect(database_path)
+    _legacy_schema(connection, include_child_tables=False)
+    connection.execute(
+        "INSERT INTO application_plans VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            "plan-1",
+            "profile-1",
+            None,
+            "direct_undergrad",
+            "Fall 2028",
+            "computer-science",
+            json.dumps(["uc-berkeley", "stanford"]),
+            None,
+            now,
+            now,
+        ),
+    )
+    connection.commit()
+    connection.close()
+
+    engine = create_engine(f"sqlite:///{database_path}")
+    with engine.begin() as sync_connection:
+        normalize_legacy_plan_collections(sync_connection)
+    with engine.connect() as sync_connection:
+        columns = {column["name"] for column in inspect(sync_connection).get_columns("application_plans")}
+        payload = sync_connection.execute(text("SELECT target_school_ids_json FROM application_plans")).scalar_one()
+    engine.dispose()
+    assert "target_school_ids_json" in columns
+    assert json.loads(payload) == ["uc-berkeley", "stanford"]
+
+
+@pytest.mark.asyncio
+async def test_migration_fills_missing_schools_before_dropping_json(tmp_path: Path) -> None:
+    from sqlalchemy import create_engine, inspect
+
+    from src.schema_migrate import normalize_legacy_plan_collections
+
+    database_path = tmp_path / "partial-child.db"
+    now = datetime.now(UTC).replace(microsecond=0).isoformat()
+    connection = sqlite3.connect(database_path)
+    _legacy_schema(connection, include_child_tables=True)
+    connection.execute(
+        "INSERT INTO application_plans VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            "plan-1",
+            "profile-1",
+            None,
+            "direct_undergrad",
+            "Fall 2028",
+            "computer-science",
+            json.dumps(["uc-berkeley", "stanford"]),
+            None,
+            now,
+            now,
+        ),
+    )
+    connection.execute(
+        "INSERT INTO application_plan_schools VALUES (?, ?, ?, ?)",
+        ("school-1", "plan-1", "uc-berkeley", 0),
+    )
+    connection.commit()
+    connection.close()
+
+    engine = create_engine(f"sqlite:///{database_path}")
+    with engine.begin() as sync_connection:
+        normalize_legacy_plan_collections(sync_connection)
+    with engine.connect() as sync_connection:
+        schools = [
+            row[0]
+            for row in sync_connection.execute(
+                text("SELECT school_id FROM application_plan_schools ORDER BY sort_order")
+            )
+        ]
+        columns = {column["name"] for column in inspect(sync_connection).get_columns("application_plans")}
+    engine.dispose()
+    assert schools == ["uc-berkeley", "stanford"]
+    assert "target_school_ids_json" not in columns
+
+
+@pytest.mark.asyncio
+async def test_empty_citation_fields_survive_migration(tmp_path: Path) -> None:
+    database_path = tmp_path / "empty-citation.db"
+    now = datetime.now(UTC).replace(microsecond=0).isoformat()
+    connection = sqlite3.connect(database_path)
+    _legacy_schema(connection, include_child_tables=False)
+    connection.execute(
+        "INSERT INTO application_plans VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            "plan-1",
+            "profile-1",
+            None,
+            "direct_undergrad",
+            "Fall 2028",
+            "computer-science",
+            json.dumps(["uc-berkeley"]),
+            None,
+            now,
+            now,
+        ),
+    )
+    connection.execute(
+        """
+        INSERT INTO application_plan_tasks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "task-1",
+            "plan-1",
+            "uc-berkeley",
+            "uc-apply",
+            "Apply",
+            "申请",
+            "",
+            "",
+            "todo",
+            None,
+            "",
+            json.dumps(
+                {
+                    "sourceName": "UC Apply",
+                    "sourceUrl": "https://admission.universityofcalifornia.edu/",
+                    "cycleYear": "Fall 2028",
+                    "lastVerified": "2026-12-01",
+                    "snippet": "",
+                }
+            ),
+            1,
+            0,
+            None,
+            now,
+            now,
+        ),
+    )
+    connection.commit()
+    connection.close()
+
+    await db_module.engine.dispose()
+    db_module.configure_engine(f"sqlite+aiosqlite:///{database_path}")
+    await db_module.init_db()
+
+    async with db_module.SessionLocal() as session:
+        citation = (
+            await session.execute(
+                text(
+                    "SELECT citation_source_name, citation_snippet FROM application_plan_tasks WHERE id = 'task-1'"
+                )
+            )
+        ).one()
+        assert citation[0] == "UC Apply"
+        assert citation[1] == ""
+
+    from src.main import app
+
+    transport = ASGITransport(app=app)
+    async with app.router.lifespan_context(app):
+        async with AsyncClient(transport=transport, base_url="http://test") as async_client:
+            loaded = await async_client.get("/api/plan", params={"profile_id": "profile-1"})
+    assert loaded.status_code == 200, loaded.text
+    cited = next(task for task in loaded.json()["tasks"] if task["id"] == "task-1")
+    assert cited["citation"]["snippet"] == ""
+
+
+@pytest.mark.asyncio
+async def test_restore_writes_child_rows_back_into_json_columns(tmp_path: Path) -> None:
+    from sqlalchemy import create_engine
+
+    from src.schema_migrate import restore_legacy_plan_collections
+
+    database_path = tmp_path / "restore.db"
+    connection = sqlite3.connect(database_path)
+    connection.executescript(
+        """
+        CREATE TABLE application_plans (
+            id VARCHAR(36) PRIMARY KEY,
+            target_school_ids_json TEXT NOT NULL DEFAULT '[]'
+        );
+        CREATE TABLE application_plan_schools (
+            id VARCHAR(36) PRIMARY KEY,
+            plan_id VARCHAR(36) NOT NULL,
+            school_id VARCHAR(64) NOT NULL,
+            sort_order INTEGER NOT NULL
+        );
+        CREATE TABLE application_plan_tasks (
+            id VARCHAR(36) PRIMARY KEY,
+            citation_json TEXT,
+            citation_source_name VARCHAR(256),
+            citation_source_url TEXT,
+            citation_cycle_year VARCHAR(32),
+            citation_last_verified VARCHAR(32),
+            citation_snippet TEXT
+        );
+        CREATE TABLE transfer_plans (
+            id VARCHAR(36) PRIMARY KEY,
+            target_school_ids_json TEXT NOT NULL DEFAULT '[]',
+            course_statuses_json TEXT NOT NULL DEFAULT '{}',
+            cal_getc_statuses_json TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE transfer_plan_schools (
+            id VARCHAR(36) PRIMARY KEY,
+            plan_id VARCHAR(36) NOT NULL,
+            school_id VARCHAR(64) NOT NULL,
+            sort_order INTEGER NOT NULL
+        );
+        CREATE TABLE transfer_course_progress (
+            id VARCHAR(36) PRIMARY KEY,
+            plan_id VARCHAR(36) NOT NULL,
+            requirement_id VARCHAR(64) NOT NULL,
+            status VARCHAR(24) NOT NULL,
+            grade VARCHAR(8)
+        );
+        CREATE TABLE transfer_cal_getc_progress (
+            id VARCHAR(36) PRIMARY KEY,
+            plan_id VARCHAR(36) NOT NULL,
+            area_id VARCHAR(64) NOT NULL,
+            status VARCHAR(24) NOT NULL,
+            grade VARCHAR(8)
+        );
+        INSERT INTO application_plans (id) VALUES ('plan-1');
+        INSERT INTO application_plan_schools VALUES ('s1', 'plan-1', 'stanford', 1);
+        INSERT INTO application_plan_schools VALUES ('s0', 'plan-1', 'uc-berkeley', 0);
+        INSERT INTO application_plan_tasks VALUES (
+            'task-1', NULL, 'UC Apply', 'https://example.com', 'Fall 2028', '2026-12-01', ''
+        );
+        INSERT INTO transfer_plans (id) VALUES ('transfer-1');
+        INSERT INTO transfer_plan_schools VALUES ('ts1', 'transfer-1', 'uc-davis', 0);
+        INSERT INTO transfer_course_progress VALUES ('c1', 'transfer-1', 'cs-prog-1', 'completed', 'A');
+        INSERT INTO transfer_cal_getc_progress VALUES ('g1', 'transfer-1', '1A', 'completed', NULL);
+        """
+    )
+    connection.commit()
+    connection.close()
+
+    engine = create_engine(f"sqlite:///{database_path}")
+    with engine.begin() as sync_connection:
+        restore_legacy_plan_collections(sync_connection)
+    with engine.connect() as sync_connection:
+        schools = sync_connection.execute(text("SELECT target_school_ids_json FROM application_plans")).scalar_one()
+        citation = sync_connection.execute(text("SELECT citation_json FROM application_plan_tasks")).scalar_one()
+        transfer_schools = sync_connection.execute(text("SELECT target_school_ids_json FROM transfer_plans")).scalar_one()
+        courses = sync_connection.execute(text("SELECT course_statuses_json FROM transfer_plans")).scalar_one()
+        areas = sync_connection.execute(text("SELECT cal_getc_statuses_json FROM transfer_plans")).scalar_one()
+    engine.dispose()
+    assert json.loads(schools) == ["uc-berkeley", "stanford"]
+    assert json.loads(citation)["snippet"] == ""
+    assert json.loads(transfer_schools) == ["uc-davis"]
+    assert json.loads(courses)["cs-prog-1"] == {"status": "completed", "grade": "A"}
+    assert json.loads(areas)["1A"]["status"] == "completed"
+
+
+@pytest.mark.asyncio
+async def test_oversized_school_and_status_keys_return_422(client: AsyncClient) -> None:
+    too_long = "x" * 65
+    plan = await client.post(
+        "/api/plan/setup",
+        json={
+            "pathway": "direct_undergrad",
+            "entry_term": "Fall 2028",
+            "major_slug": "computer-science",
+            "target_school_ids": [too_long],
+        },
+    )
+    progress = await client.put(
+        "/api/transfer-tracker/progress",
+        json={
+            "cc_id": "de-anza",
+            "major_slug": "computer-science",
+            "target_school_ids": ["uc-berkeley"],
+            "current_gpa": 3.4,
+            "completed_transferable_units": 40,
+            "course_statuses": {too_long: {"status": "completed", "grade": "A"}},
+            "cal_getc_statuses": {},
+        },
+    )
+    assert plan.status_code == 422
+    assert progress.status_code == 422

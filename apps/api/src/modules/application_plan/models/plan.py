@@ -29,7 +29,6 @@ class ApplicationPlanSchoolRecord(Base):
     plan_id: Mapped[str] = mapped_column(
         String(36),
         ForeignKey("application_plans.id", ondelete="CASCADE"),
-        index=True,
     )
     school_id: Mapped[str] = mapped_column(String(64), index=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)

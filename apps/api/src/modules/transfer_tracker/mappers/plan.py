@@ -13,7 +13,11 @@ from src.modules.transfer_tracker.dtos.plan import (
     TagReasonDto,
     TransferPlanDto,
 )
-from src.modules.transfer_tracker.models.transfer_plan import TransferPlanRecord
+from src.modules.transfer_tracker.models.transfer_plan import (
+    TransferCalGetcProgressRecord,
+    TransferCourseProgressRecord,
+    TransferPlanRecord,
+)
 from src.modules.transfer_tracker.responses.plan import (
     ArticulatedCourseResponse,
     CalGetcAreaResponse,
@@ -27,6 +31,18 @@ from src.modules.transfer_tracker.responses.plan import (
     TagReasonResponse,
     TransferTrackerOptionsResponse,
 )
+
+
+def progress_to_dto(status: str, grade: str | None) -> CourseStatusDto:
+    return CourseStatusDto(status=as_course_status(status), grade=grade)
+
+
+def course_progress_to_dtos(rows: list[TransferCourseProgressRecord]) -> dict[str, CourseStatusDto]:
+    return {row.requirement_id: progress_to_dto(row.status, row.grade) for row in rows}
+
+
+def cal_getc_progress_to_dtos(rows: list[TransferCalGetcProgressRecord]) -> dict[str, CourseStatusDto]:
+    return {row.area_id: progress_to_dto(row.status, row.grade) for row in rows}
 
 
 def as_course_status(value: str) -> CourseStatus:

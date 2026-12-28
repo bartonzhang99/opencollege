@@ -77,12 +77,12 @@ def citation_from_catalog(value: Citation) -> CitationDto:
 
 
 def citation_from_task(entity: ApplicationPlanTaskRecord) -> CitationDto | None:
-    if not (
-        entity.citation_source_name
-        and entity.citation_source_url
-        and entity.citation_cycle_year
-        and entity.citation_last_verified
-        and entity.citation_snippet
+    if (
+        entity.citation_source_name is None
+        or entity.citation_source_url is None
+        or entity.citation_cycle_year is None
+        or entity.citation_last_verified is None
+        or entity.citation_snippet is None
     ):
         return None
     return CitationDto(

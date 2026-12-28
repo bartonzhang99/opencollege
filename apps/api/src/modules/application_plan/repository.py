@@ -42,8 +42,8 @@ class ApplicationPlanRepository:
         entity = plan_mapper.to_entity(plan)
         self._session.add(entity)
         await self._session.flush()
-        await self._replace_schools(plan.id, plan.target_school_ids)
-        return await self._to_dto(entity)
+        school_ids = await self._replace_schools(plan.id, plan.target_school_ids)
+        return plan_mapper.to_dto(entity, school_ids)
 
     async def update(self, plan: ApplicationPlanDto) -> ApplicationPlanDto:
         result = await self._session.execute(
@@ -57,9 +57,9 @@ class ApplicationPlanRepository:
         entity.major_slug = plan.major_slug
         entity.cc_id = plan.cc_id
         entity.updated_at = utcnow()
-        await self._replace_schools(plan.id, plan.target_school_ids)
+        school_ids = await self._replace_schools(plan.id, plan.target_school_ids)
         await self._session.flush()
-        return await self._to_dto(entity)
+        return plan_mapper.to_dto(entity, school_ids)
 
     async def _to_dto(self, entity: ApplicationPlanRecord) -> ApplicationPlanDto:
         return plan_mapper.to_dto(entity, await self._school_ids(entity.id))
@@ -72,7 +72,7 @@ class ApplicationPlanRepository:
         )
         return [row.school_id for row in result.scalars().all()]
 
-    async def _replace_schools(self, plan_id: str, school_ids: list[str]) -> None:
+    async def _replace_schools(self, plan_id: str, school_ids: list[str]) -> list[str]:
         await self._session.execute(
             delete(ApplicationPlanSchoolRecord).where(ApplicationPlanSchoolRecord.plan_id == plan_id)
         )
@@ -89,6 +89,7 @@ class ApplicationPlanRepository:
             ]
         )
         await self._session.flush()
+        return unique_ids
 
 
 class ApplicationPlanTaskRepository:

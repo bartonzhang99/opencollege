@@ -9,6 +9,26 @@ from uuid import uuid4
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import Connection
 
+SCHOOL_ID_MAX = 64
+REQUIREMENT_ID_MAX = 64
+AREA_ID_MAX = 64
+GRADE_MAX = 8
+CITATION_SOURCE_NAME_MAX = 256
+CITATION_CYCLE_YEAR_MAX = 32
+CITATION_LAST_VERIFIED_MAX = 32
+
+_CITATION_COLUMNS = (
+    "citation_source_name",
+    "citation_source_url",
+    "citation_cycle_year",
+    "citation_last_verified",
+    "citation_snippet",
+)
+
+
+class PlanCollectionMigrationError(RuntimeError):
+    """Raised when legacy plan JSON cannot be copied into the normalized tables."""
+
 
 def normalize_legacy_plan_collections(connection: Connection) -> None:
     inspector = inspect(connection)
@@ -23,6 +43,15 @@ def normalize_legacy_plan_collections(connection: Connection) -> None:
     inspector.clear_cache()
     tables = set(inspector.get_table_names())
     _drop_legacy_json_columns(connection, inspector, tables)
+
+
+def restore_legacy_plan_collections(connection: Connection) -> None:
+    inspector = inspect(connection)
+    inspector.clear_cache()
+    tables = set(inspector.get_table_names())
+    _restore_application_plan_schools(connection, inspector, tables)
+    _restore_task_citations(connection, inspector, tables)
+    _restore_transfer_collections(connection, inspector, tables)
 
 
 def parse_school_ids(raw: str | None) -> list[str]:
@@ -61,7 +90,7 @@ def parse_citation(raw: str | None) -> dict[str, str] | None:
         return None
     snake = ("source_name", "source_url", "cycle_year", "last_verified", "snippet")
     camel = ("sourceName", "sourceUrl", "cycleYear", "lastVerified", "snippet")
-    if all(isinstance(payload.get(key), str) and payload.get(key) for key in snake):
+    if all(isinstance(payload.get(key), str) for key in snake):
         return {
             "source_name": str(payload["source_name"]),
             "source_url": str(payload["source_url"]),
@@ -69,7 +98,7 @@ def parse_citation(raw: str | None) -> dict[str, str] | None:
             "last_verified": str(payload["last_verified"]),
             "snippet": str(payload["snippet"]),
         }
-    if all(isinstance(payload.get(key), str) and payload.get(key) for key in camel):
+    if all(isinstance(payload.get(key), str) for key in camel):
         return {
             "source_name": str(payload["sourceName"]),
             "source_url": str(payload["sourceUrl"]),
@@ -104,13 +133,22 @@ def _backfill_application_plan_schools(connection: Connection, inspector: Any, t
         return
     rows = connection.execute(text("SELECT id, target_school_ids_json FROM application_plans")).mappings()
     for row in rows:
-        existing = connection.execute(
-            text("SELECT 1 FROM application_plan_schools WHERE plan_id = :plan_id LIMIT 1"),
+        existing = {
+            item[0]
+            for item in connection.execute(
+                text("SELECT school_id FROM application_plan_schools WHERE plan_id = :plan_id"),
+                {"plan_id": row["id"]},
+            )
+        }
+        next_order = connection.execute(
+            text("SELECT COALESCE(MAX(sort_order), -1) FROM application_plan_schools WHERE plan_id = :plan_id"),
             {"plan_id": row["id"]},
-        ).first()
-        if existing is not None:
-            continue
-        for index, school_id in enumerate(parse_school_ids(row["target_school_ids_json"])):
+        ).scalar_one()
+        for school_id in parse_school_ids(row["target_school_ids_json"]):
+            _require_length("application plan school_id", school_id, SCHOOL_ID_MAX)
+            if school_id in existing:
+                continue
+            next_order += 1
             connection.execute(
                 text(
                     "INSERT INTO application_plan_schools (id, plan_id, school_id, sort_order) "
@@ -120,16 +158,17 @@ def _backfill_application_plan_schools(connection: Connection, inspector: Any, t
                     "id": str(uuid4()),
                     "plan_id": row["id"],
                     "school_id": school_id,
-                    "sort_order": index,
+                    "sort_order": next_order,
                 },
             )
+            existing.add(school_id)
 
 
 def _backfill_task_citations(connection: Connection, inspector: Any, tables: set[str]) -> None:
     if "application_plan_tasks" not in tables:
         return
     columns = {column["name"] for column in inspector.get_columns("application_plan_tasks")}
-    if "citation_json" not in columns:
+    if "citation_json" not in columns or not set(_CITATION_COLUMNS).issubset(columns):
         return
     rows = connection.execute(
         text(
@@ -138,11 +177,14 @@ def _backfill_task_citations(connection: Connection, inspector: Any, tables: set
         )
     ).mappings()
     for row in rows:
-        if row["citation_source_name"]:
+        if row["citation_source_name"] is not None:
             continue
         citation = parse_citation(row["citation_json"])
         if citation is None:
             continue
+        _require_length("citation source_name", citation["source_name"], CITATION_SOURCE_NAME_MAX)
+        _require_length("citation cycle_year", citation["cycle_year"], CITATION_CYCLE_YEAR_MAX)
+        _require_length("citation last_verified", citation["last_verified"], CITATION_LAST_VERIFIED_MAX)
         connection.execute(
             text(
                 "UPDATE application_plan_tasks SET "
@@ -165,82 +207,223 @@ def _backfill_transfer_collections(connection: Connection, inspector: Any, table
     for row in rows:
         plan_id = row["id"]
         if "target_school_ids_json" in columns and "transfer_plan_schools" in tables:
-            existing = connection.execute(
-                text("SELECT 1 FROM transfer_plan_schools WHERE plan_id = :plan_id LIMIT 1"),
+            existing = {
+                item[0]
+                for item in connection.execute(
+                    text("SELECT school_id FROM transfer_plan_schools WHERE plan_id = :plan_id"),
+                    {"plan_id": plan_id},
+                )
+            }
+            next_order = connection.execute(
+                text("SELECT COALESCE(MAX(sort_order), -1) FROM transfer_plan_schools WHERE plan_id = :plan_id"),
                 {"plan_id": plan_id},
-            ).first()
-            if existing is None:
-                for index, school_id in enumerate(parse_school_ids(row.get("target_school_ids_json"))):
-                    connection.execute(
-                        text(
-                            "INSERT INTO transfer_plan_schools (id, plan_id, school_id, sort_order) "
-                            "VALUES (:id, :plan_id, :school_id, :sort_order)"
-                        ),
-                        {
-                            "id": str(uuid4()),
-                            "plan_id": plan_id,
-                            "school_id": school_id,
-                            "sort_order": index,
-                        },
-                    )
+            ).scalar_one()
+            for school_id in parse_school_ids(row.get("target_school_ids_json")):
+                _require_length("transfer plan school_id", school_id, SCHOOL_ID_MAX)
+                if school_id in existing:
+                    continue
+                next_order += 1
+                connection.execute(
+                    text(
+                        "INSERT INTO transfer_plan_schools (id, plan_id, school_id, sort_order) "
+                        "VALUES (:id, :plan_id, :school_id, :sort_order)"
+                    ),
+                    {
+                        "id": str(uuid4()),
+                        "plan_id": plan_id,
+                        "school_id": school_id,
+                        "sort_order": next_order,
+                    },
+                )
+                existing.add(school_id)
         if "course_statuses_json" in columns and "transfer_course_progress" in tables:
-            existing = connection.execute(
-                text("SELECT 1 FROM transfer_course_progress WHERE plan_id = :plan_id LIMIT 1"),
-                {"plan_id": plan_id},
-            ).first()
-            if existing is None:
-                for requirement_id, (status, grade) in parse_status_map(row.get("course_statuses_json")).items():
-                    connection.execute(
-                        text(
-                            "INSERT INTO transfer_course_progress "
-                            "(id, plan_id, requirement_id, status, grade) "
-                            "VALUES (:id, :plan_id, :requirement_id, :status, :grade)"
-                        ),
-                        {
-                            "id": str(uuid4()),
-                            "plan_id": plan_id,
-                            "requirement_id": requirement_id,
-                            "status": status,
-                            "grade": grade,
-                        },
-                    )
+            existing = {
+                item[0]
+                for item in connection.execute(
+                    text("SELECT requirement_id FROM transfer_course_progress WHERE plan_id = :plan_id"),
+                    {"plan_id": plan_id},
+                )
+            }
+            for requirement_id, (status, grade) in parse_status_map(row.get("course_statuses_json")).items():
+                _require_length("course requirement_id", requirement_id, REQUIREMENT_ID_MAX)
+                if grade is not None:
+                    _require_length("course grade", grade, GRADE_MAX)
+                if requirement_id in existing:
+                    continue
+                connection.execute(
+                    text(
+                        "INSERT INTO transfer_course_progress "
+                        "(id, plan_id, requirement_id, status, grade) "
+                        "VALUES (:id, :plan_id, :requirement_id, :status, :grade)"
+                    ),
+                    {
+                        "id": str(uuid4()),
+                        "plan_id": plan_id,
+                        "requirement_id": requirement_id,
+                        "status": status,
+                        "grade": grade,
+                    },
+                )
         if "cal_getc_statuses_json" in columns and "transfer_cal_getc_progress" in tables:
-            existing = connection.execute(
-                text("SELECT 1 FROM transfer_cal_getc_progress WHERE plan_id = :plan_id LIMIT 1"),
-                {"plan_id": plan_id},
-            ).first()
-            if existing is None:
-                for area_id, (status, grade) in parse_status_map(row.get("cal_getc_statuses_json")).items():
-                    connection.execute(
-                        text(
-                            "INSERT INTO transfer_cal_getc_progress "
-                            "(id, plan_id, area_id, status, grade) "
-                            "VALUES (:id, :plan_id, :area_id, :status, :grade)"
-                        ),
-                        {
-                            "id": str(uuid4()),
-                            "plan_id": plan_id,
-                            "area_id": area_id,
-                            "status": status,
-                            "grade": grade,
-                        },
-                    )
+            existing = {
+                item[0]
+                for item in connection.execute(
+                    text("SELECT area_id FROM transfer_cal_getc_progress WHERE plan_id = :plan_id"),
+                    {"plan_id": plan_id},
+                )
+            }
+            for area_id, (status, grade) in parse_status_map(row.get("cal_getc_statuses_json")).items():
+                _require_length("Cal-GETC area_id", area_id, AREA_ID_MAX)
+                if grade is not None:
+                    _require_length("Cal-GETC grade", grade, GRADE_MAX)
+                if area_id in existing:
+                    continue
+                connection.execute(
+                    text(
+                        "INSERT INTO transfer_cal_getc_progress "
+                        "(id, plan_id, area_id, status, grade) "
+                        "VALUES (:id, :plan_id, :area_id, :status, :grade)"
+                    ),
+                    {
+                        "id": str(uuid4()),
+                        "plan_id": plan_id,
+                        "area_id": area_id,
+                        "status": status,
+                        "grade": grade,
+                    },
+                )
 
 
 def _drop_legacy_json_columns(connection: Connection, inspector: Any, tables: set[str]) -> None:
     drops = (
-        ("application_plans", "target_school_ids_json"),
-        ("application_plan_tasks", "citation_json"),
-        ("transfer_plans", "target_school_ids_json"),
-        ("transfer_plans", "course_statuses_json"),
-        ("transfer_plans", "cal_getc_statuses_json"),
+        ("application_plans", "target_school_ids_json", "application_plan_schools", ()),
+        ("application_plan_tasks", "citation_json", None, _CITATION_COLUMNS),
+        ("transfer_plans", "target_school_ids_json", "transfer_plan_schools", ()),
+        ("transfer_plans", "course_statuses_json", "transfer_course_progress", ()),
+        ("transfer_plans", "cal_getc_statuses_json", "transfer_cal_getc_progress", ()),
     )
-    for table, column in drops:
+    for table, column, required_table, required_columns in drops:
         if table not in tables:
             continue
+        if required_table is not None and required_table not in tables:
+            continue
         columns = {item["name"] for item in inspector.get_columns(table)}
+        if required_columns and not set(required_columns).issubset(columns):
+            continue
         if column in columns:
             connection.execute(text(f"ALTER TABLE {table} DROP COLUMN {column}"))
+            inspector.clear_cache()
+
+
+def _restore_application_plan_schools(connection: Connection, inspector: Any, tables: set[str]) -> None:
+    if "application_plans" not in tables or "application_plan_schools" not in tables:
+        return
+    columns = {column["name"] for column in inspector.get_columns("application_plans")}
+    if "target_school_ids_json" not in columns:
+        return
+    plan_ids = [row[0] for row in connection.execute(text("SELECT id FROM application_plans"))]
+    for plan_id in plan_ids:
+        school_ids = [
+            row[0]
+            for row in connection.execute(
+                text(
+                    "SELECT school_id FROM application_plan_schools "
+                    "WHERE plan_id = :plan_id ORDER BY sort_order ASC, school_id ASC"
+                ),
+                {"plan_id": plan_id},
+            )
+        ]
+        connection.execute(
+            text("UPDATE application_plans SET target_school_ids_json = :payload WHERE id = :plan_id"),
+            {"payload": json.dumps(school_ids), "plan_id": plan_id},
+        )
+
+
+def _restore_task_citations(connection: Connection, inspector: Any, tables: set[str]) -> None:
+    if "application_plan_tasks" not in tables:
+        return
+    columns = {column["name"] for column in inspector.get_columns("application_plan_tasks")}
+    if "citation_json" not in columns or not set(_CITATION_COLUMNS).issubset(columns):
+        return
+    rows = connection.execute(
+        text(
+            "SELECT id, citation_source_name, citation_source_url, citation_cycle_year, "
+            "citation_last_verified, citation_snippet FROM application_plan_tasks"
+        )
+    ).mappings()
+    for row in rows:
+        values = [row[column] for column in _CITATION_COLUMNS]
+        if any(value is None for value in values):
+            continue
+        payload = {
+            "sourceName": row["citation_source_name"],
+            "sourceUrl": row["citation_source_url"],
+            "cycleYear": row["citation_cycle_year"],
+            "lastVerified": row["citation_last_verified"],
+            "snippet": row["citation_snippet"],
+        }
+        connection.execute(
+            text("UPDATE application_plan_tasks SET citation_json = :payload WHERE id = :id"),
+            {"payload": json.dumps(payload), "id": row["id"]},
+        )
+
+
+def _restore_transfer_collections(connection: Connection, inspector: Any, tables: set[str]) -> None:
+    if "transfer_plans" not in tables:
+        return
+    columns = {column["name"] for column in inspector.get_columns("transfer_plans")}
+    plan_ids = [row[0] for row in connection.execute(text("SELECT id FROM transfer_plans"))]
+    for plan_id in plan_ids:
+        if "target_school_ids_json" in columns and "transfer_plan_schools" in tables:
+            school_ids = [
+                row[0]
+                for row in connection.execute(
+                    text(
+                        "SELECT school_id FROM transfer_plan_schools "
+                        "WHERE plan_id = :plan_id ORDER BY sort_order ASC, school_id ASC"
+                    ),
+                    {"plan_id": plan_id},
+                )
+            ]
+            connection.execute(
+                text("UPDATE transfer_plans SET target_school_ids_json = :payload WHERE id = :plan_id"),
+                {"payload": json.dumps(school_ids), "plan_id": plan_id},
+            )
+        if "course_statuses_json" in columns and "transfer_course_progress" in tables:
+            statuses = {
+                row[0]: {"status": row[1], "grade": row[2]}
+                for row in connection.execute(
+                    text(
+                        "SELECT requirement_id, status, grade FROM transfer_course_progress "
+                        "WHERE plan_id = :plan_id"
+                    ),
+                    {"plan_id": plan_id},
+                )
+            }
+            connection.execute(
+                text("UPDATE transfer_plans SET course_statuses_json = :payload WHERE id = :plan_id"),
+                {"payload": json.dumps(statuses), "plan_id": plan_id},
+            )
+        if "cal_getc_statuses_json" in columns and "transfer_cal_getc_progress" in tables:
+            statuses = {
+                row[0]: {"status": row[1], "grade": row[2]}
+                for row in connection.execute(
+                    text(
+                        "SELECT area_id, status, grade FROM transfer_cal_getc_progress "
+                        "WHERE plan_id = :plan_id"
+                    ),
+                    {"plan_id": plan_id},
+                )
+            }
+            connection.execute(
+                text("UPDATE transfer_plans SET cal_getc_statuses_json = :payload WHERE id = :plan_id"),
+                {"payload": json.dumps(statuses), "plan_id": plan_id},
+            )
+
+
+def _require_length(label: str, value: str, maximum: int) -> None:
+    if len(value) > maximum:
+        raise PlanCollectionMigrationError(f"{label} exceeds {maximum} characters")
 
 
 def _load_json(raw: str | None, fallback: Any) -> Any:

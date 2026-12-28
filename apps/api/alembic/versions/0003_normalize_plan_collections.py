@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy import inspect
 
-from src.schema_migrate import normalize_legacy_plan_collections
+from src.schema_migrate import normalize_legacy_plan_collections, restore_legacy_plan_collections
 
 revision: str = "0003_normalize_plan_collections"
 down_revision: Union[str, None] = "0002_gold_serving"
@@ -32,7 +32,6 @@ def upgrade() -> None:
             sa.Column("sort_order", sa.Integer(), nullable=False),
             sa.UniqueConstraint("plan_id", "school_id", name="uq_application_plan_school"),
         )
-        op.create_index("ix_application_plan_schools_plan_id", "application_plan_schools", ["plan_id"])
         op.create_index("ix_application_plan_schools_school_id", "application_plan_schools", ["school_id"])
     if "transfer_plans" in tables and "transfer_plan_schools" not in tables:
         op.create_table(
@@ -43,7 +42,6 @@ def upgrade() -> None:
             sa.Column("sort_order", sa.Integer(), nullable=False),
             sa.UniqueConstraint("plan_id", "school_id", name="uq_transfer_plan_school"),
         )
-        op.create_index("ix_transfer_plan_schools_plan_id", "transfer_plan_schools", ["plan_id"])
         op.create_index("ix_transfer_plan_schools_school_id", "transfer_plan_schools", ["school_id"])
     if "transfer_plans" in tables and "transfer_course_progress" not in tables:
         op.create_table(
@@ -55,7 +53,6 @@ def upgrade() -> None:
             sa.Column("grade", sa.String(length=8), nullable=True),
             sa.UniqueConstraint("plan_id", "requirement_id", name="uq_transfer_course_progress"),
         )
-        op.create_index("ix_transfer_course_progress_plan_id", "transfer_course_progress", ["plan_id"])
         op.create_index("ix_transfer_course_progress_requirement_id", "transfer_course_progress", ["requirement_id"])
     if "transfer_plans" in tables and "transfer_cal_getc_progress" not in tables:
         op.create_table(
@@ -67,7 +64,6 @@ def upgrade() -> None:
             sa.Column("grade", sa.String(length=8), nullable=True),
             sa.UniqueConstraint("plan_id", "area_id", name="uq_transfer_cal_getc_progress"),
         )
-        op.create_index("ix_transfer_cal_getc_progress_plan_id", "transfer_cal_getc_progress", ["plan_id"])
         op.create_index("ix_transfer_cal_getc_progress_area_id", "transfer_cal_getc_progress", ["area_id"])
     normalize_legacy_plan_collections(bind)
 
@@ -104,6 +100,9 @@ def downgrade() -> None:
                 "transfer_plans",
                 sa.Column("cal_getc_statuses_json", sa.Text(), nullable=False, server_default="{}"),
             )
+    inspector.clear_cache()
+    restore_legacy_plan_collections(bind)
+    tables = set(inspect(bind).get_table_names())
     for table in (
         "transfer_cal_getc_progress",
         "transfer_course_progress",
@@ -112,3 +111,14 @@ def downgrade() -> None:
     ):
         if table in tables:
             op.drop_table(table)
+    if "application_plan_tasks" in tables:
+        columns = {column["name"] for column in inspect(bind).get_columns("application_plan_tasks")}
+        for column in (
+            "citation_snippet",
+            "citation_last_verified",
+            "citation_cycle_year",
+            "citation_source_url",
+            "citation_source_name",
+        ):
+            if column in columns:
+                op.drop_column("application_plan_tasks", column)
