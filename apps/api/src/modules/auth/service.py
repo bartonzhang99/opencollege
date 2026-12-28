@@ -91,7 +91,7 @@ class AuthService:
             if existing.google_sub and existing.google_sub != identity.sub:
                 raise AuthError(401, "Invalid Google credential")
             return await self._users.update(
-                replace(existing, google_sub=identity.sub, updated_at=utcnow())
+                replace(existing, google_sub=identity.sub)
             )
         now = utcnow()
         display_name = identity.display_name.strip() if identity.display_name else None

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, text
+from sqlalchemy import Connection, inspect, text
 
 from src import db
 from src.migrations import ALEMBIC_INI, migration_connection
@@ -124,6 +124,46 @@ async def test_unknown_table_layout_stops_the_upgrade(empty_database: None) -> N
     await _run_script("CREATE TABLE student_profiles (id VARCHAR(36) PRIMARY KEY, payload TEXT NOT NULL);")
     with pytest.raises(RuntimeError, match="student_profiles has no created_at column"):
         await db.init_db()
+
+
+async def test_rows_that_break_a_new_rule_stop_the_upgrade(empty_database: None) -> None:
+    dialect = "postgresql" if TEST_POSTGRES_URL else "sqlite"
+    await _run_script((FIXTURES / f"schema_before_alembic.{dialect}.sql").read_text(encoding="utf-8"))
+    step = (
+        "INSERT INTO portfolio_steps (id, portfolio_id, template_key, stage, scope, title_en, title_zh, tip_en,"
+        " tip_zh, status, minutes, sort_order, is_custom, created_at, updated_at) VALUES ('{id}', 'f1', 'essay',"
+        " 'materials', 'shared', 'E', 'E', '', '', '{status}', 20, 0, false, '2026-01-01', '2026-01-01')"
+    )
+    async with db.engine.begin() as connection:
+        for statement in ROWS:
+            await connection.execute(text(statement))
+        await connection.execute(text(step.format(id="s1", status="banana")))
+        await connection.execute(text(step.format(id="s2", status="todo")))
+        await connection.execute(text("UPDATE school_portfolios SET profile_id = 'missing'"))
+    with pytest.raises(RuntimeError) as error:
+        await db.init_db()
+    for problem in (
+        "school_portfolios.profile_id has no match in student_profiles: 1",
+        "portfolio_steps.status is not one of 'todo', 'in_progress', 'done': 1",
+        "portfolio_steps repeats (portfolio_id, template_key): 1",
+    ):
+        assert problem in str(error.value)
+    async with db.engine.connect() as connection:
+        tables = await connection.run_sync(lambda sync: inspect(sync).get_table_names())
+        statuses = await connection.execute(text("SELECT status FROM portfolio_steps ORDER BY id"))
+        assert list(statuses.scalars()) == ["banana", "todo"]
+    assert "alembic_version" not in tables
+
+
+@pytest.mark.skipif(bool(TEST_POSTGRES_URL), reason="Postgres checks foreign keys during a migration")
+async def test_sqlite_migration_cannot_leave_orphans(empty_database: None) -> None:
+    await db.init_db()
+    with pytest.raises(RuntimeError, match="school_portfolios -> student_profiles"):
+        async with migration_connection(db.engine) as connection:
+            await connection.execute(text(ROWS[0]))
+            await connection.execute(text(ROWS[2]))
+    async with db.engine.connect() as connection:
+        assert (await connection.execute(text("SELECT count(*) FROM users"))).scalar_one() == 0
 
 
 async def test_latest_migration_can_be_reversed_and_reapplied(empty_database: None) -> None:

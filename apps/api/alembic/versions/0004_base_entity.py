@@ -87,7 +87,35 @@ def _keys_of(table: str, rows: list[tuple[str, str, str, str, str]]) -> list[tup
     return [row[1:] for row in rows if row[0] == table]
 
 
+def _reject_rows_that_break_a_rule() -> None:
+    """Name every problem at once, before changing anything."""
+    queries = {}
+    for table, column, target, target_column, _ in NEW_FOREIGN_KEYS + CHANGED_FOREIGN_KEYS:
+        queries[f"{table}.{column} has no match in {target}"] = (
+            f"SELECT count(*) FROM {table} WHERE {column} IS NOT NULL"
+            f" AND NOT EXISTS (SELECT 1 FROM {target} WHERE {target}.{target_column} = {table}.{column})"
+        )
+    for table, checks in CHECKS.items():
+        for column, values in checks.items():
+            allowed = ", ".join(f"'{value}'" for value in values)
+            queries[f"{table}.{column} is not one of {allowed}"] = (
+                f"SELECT count(*) FROM {table} WHERE {column} NOT IN ({allowed})"
+            )
+    for table, (_, columns) in UNIQUE_KEYS.items():
+        names = ", ".join(columns)
+        present = " AND ".join(f"{column} IS NOT NULL" for column in columns)
+        queries[f"{table} repeats ({names})"] = (
+            f"SELECT count(*) FROM (SELECT 1 FROM {table} WHERE {present}"
+            f" GROUP BY {names} HAVING count(*) > 1) AS repeated"
+        )
+    counts = {problem: op.get_bind().execute(sa.text(query)).scalar_one() for problem, query in queries.items()}
+    problems = [f"{problem}: {count}" for problem, count in counts.items() if count]
+    if problems:
+        raise RuntimeError("Fix or delete these rows, then start the API again. " + "; ".join(problems))
+
+
 def upgrade() -> None:
+    _reject_rows_that_break_a_rule()
     timestamp = sa.DateTime(timezone=True)
     for table in _tables():
         keys = sa.inspect(op.get_bind()).get_foreign_keys(table)

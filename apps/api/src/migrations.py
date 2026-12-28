@@ -21,7 +21,8 @@ async def migration_connection(engine: AsyncEngine) -> AsyncIterator[AsyncConnec
     """Open one transaction for migrations.
 
     To change a table, SQLite copies it and drops the original. With foreign keys enforced, that
-    drop would delete the rows that refer to it, so enforcement is off until the commit.
+    drop would delete the rows that refer to it, so enforcement is off until the commit. The check
+    just before the commit finds any row that enforcement would have refused.
     """
     is_sqlite = engine.dialect.name == "sqlite"
     async with engine.connect() as connection:
@@ -30,7 +31,16 @@ async def migration_connection(engine: AsyncEngine) -> AsyncIterator[AsyncConnec
             await connection.commit()
         try:
             async with connection.begin():
+                if is_sqlite:
+                    # Python's driver only opens a transaction for row changes, so without this a
+                    # failed migration would keep the tables it had already changed.
+                    await connection.exec_driver_sql("BEGIN IMMEDIATE")
                 yield connection
+                if is_sqlite:
+                    orphans = (await connection.exec_driver_sql("PRAGMA foreign_key_check")).all()
+                    if orphans:
+                        tables = ", ".join(sorted({f"{row[0]} -> {row[2]}" for row in orphans}))
+                        raise RuntimeError(f"Rows refer to missing rows, so nothing was migrated: {tables}")
         finally:
             if is_sqlite:
                 await connection.exec_driver_sql("PRAGMA foreign_keys=ON")
