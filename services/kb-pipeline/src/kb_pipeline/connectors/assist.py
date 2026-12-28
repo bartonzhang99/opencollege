@@ -3,13 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+
+import httpx
 
 from kb_pipeline.connectors.base import Claim, DiscoveredItem, ExtractedRecord, FetchedPayload
 from kb_pipeline.paths import resolve_data_root
 from kb_pipeline.safety import assert_safe_fetch_url
-
-import httpx
 
 
 def _sha256(text: str) -> str:

@@ -1,26 +1,20 @@
-from collections.abc import Awaitable, Callable
-from typing import Any
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 MAX_REQUEST_BODY_BYTES = 256 * 1024
-
-AsgiApp = Callable[
-    [dict[str, Any], Callable[[], Awaitable[dict[str, Any]]], Callable[[dict[str, Any]], Awaitable[None]]],
-    Awaitable[None],
-]
 
 
 class RequestBodySizeLimitMiddleware:
     """Reject HTTP bodies larger than 256 KiB with 413, including chunked uploads."""
 
-    def __init__(self, app: AsgiApp, max_body_size: int = MAX_REQUEST_BODY_BYTES) -> None:
+    def __init__(self, app: ASGIApp, max_body_size: int = MAX_REQUEST_BODY_BYTES) -> None:
         self.app = app
         self.max_body_size = max_body_size
 
     async def __call__(
         self,
-        scope: dict[str, Any],
-        receive: Callable[[], Awaitable[dict[str, Any]]],
-        send: Callable[[dict[str, Any]], Awaitable[None]],
+        scope: Scope,
+        receive: Receive,
+        send: Send,
     ) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
@@ -55,7 +49,7 @@ class RequestBodySizeLimitMiddleware:
         await self.app(scope, _replay_body(receive, bytes(body)), send)
 
 
-def _content_length(scope: dict[str, Any]) -> int | None:
+def _content_length(scope: Scope) -> int | None:
     for key, value in scope.get("headers", []):
         if key == b"content-length":
             try:
@@ -66,7 +60,7 @@ def _content_length(scope: dict[str, Any]) -> int | None:
     return None
 
 
-async def _drain_request(receive: Callable[[], Awaitable[dict[str, Any]]]) -> None:
+async def _drain_request(receive: Receive) -> None:
     while True:
         message = await receive()
         if message["type"] == "http.disconnect":
@@ -76,12 +70,12 @@ async def _drain_request(receive: Callable[[], Awaitable[dict[str, Any]]]) -> No
 
 
 def _replay_body(
-    receive: Callable[[], Awaitable[dict[str, Any]]],
+    receive: Receive,
     body: bytes,
-) -> Callable[[], Awaitable[dict[str, Any]]]:
+) -> Receive:
     sent = False
 
-    async def replay() -> dict[str, Any]:
+    async def replay() -> Message:
         nonlocal sent
         if not sent:
             sent = True
@@ -92,12 +86,12 @@ def _replay_body(
 
 
 def _replay_receive(
-    receive: Callable[[], Awaitable[dict[str, Any]]],
-    first: dict[str, Any],
-) -> Callable[[], Awaitable[dict[str, Any]]]:
+    receive: Receive,
+    first: Message,
+) -> Receive:
     sent = False
 
-    async def replay() -> dict[str, Any]:
+    async def replay() -> Message:
         nonlocal sent
         if not sent:
             sent = True
@@ -107,7 +101,7 @@ def _replay_receive(
     return replay
 
 
-async def _send_payload_too_large(send: Callable[[dict[str, Any]], Awaitable[None]]) -> None:
+async def _send_payload_too_large(send: Send) -> None:
     body = b'{"detail":"Payload Too Large"}'
     await send(
         {

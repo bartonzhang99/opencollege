@@ -3,17 +3,11 @@ from typing import Any
 
 from src.modules.transfer_tracker.data.articulation_catalog import Citation, Localized
 from src.modules.transfer_tracker.dtos.plan import (
-    ArticulatedCourseDto,
-    CalGetcAreaProgressDto,
     CitationDto,
     CourseStatus,
     CourseStatusDto,
     HydratedPlanDto,
     LocalizedTextDto,
-    MajorPrepItemDto,
-    ProgressMetricsDto,
-    TagEvaluationDto,
-    TagReasonDto,
     TransferPlanDto,
 )
 from src.modules.transfer_tracker.models.transfer_plan import TransferPlanRecord

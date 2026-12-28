@@ -7,7 +7,8 @@ from src.data.loader import load_order
 from src.models.orm import Major
 from src.modules.data_platform.models.platform import CanonicalInstitution, DataRelease
 from src.modules.data_platform.repository import SERVABLE_RELEASE
-from src.schemas.api import InstitutionDetail, Major as MajorSchema
+from src.schemas.api import InstitutionDetail
+from src.schemas.api import Major as MajorSchema
 
 
 class InstitutionRepository:

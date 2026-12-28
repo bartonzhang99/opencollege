@@ -1,10 +1,10 @@
 import pytest
 
+from src import db as db_module
 from src.repositories.institution import InstitutionRepository
 from src.repositories.pathway import PathwayRepository
-from src.services.institution import InstitutionService
-from src import db as db_module
 from src.seed import seed_if_empty
+from src.services.institution import InstitutionService
 
 
 @pytest.mark.asyncio

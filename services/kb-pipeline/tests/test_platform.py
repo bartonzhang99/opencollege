@@ -1,12 +1,14 @@
 from pathlib import Path
 
-from sqlalchemy import text
+import pytest
+from sqlalchemy import create_engine, text
 
 from kb_pipeline.connectors.assist import AssistOrgConnector
 from kb_pipeline.connectors.base import Claim
 from kb_pipeline.connectors.registry import default_registry
 from kb_pipeline.connectors.scorecard import CollegeScorecardConnector
 from kb_pipeline.connectors.yaml_overrides import YamlOverridesConnector
+from kb_pipeline.db import normalize_pipeline_database_url
 from kb_pipeline.ingest import export_dataset, run_ingest, run_resolve
 from kb_pipeline.platform_store import PlatformStore
 from kb_pipeline.quality import QualityGateRunner
@@ -132,14 +134,19 @@ def test_resolve_blocks_publish_on_drift(tmp_path: Path) -> None:
 
 
 def test_pipeline_database_url_normalizes_postgres_and_sqlite() -> None:
-    from kb_pipeline.db import normalize_pipeline_database_url
-
     assert normalize_pipeline_database_url("sqlite+aiosqlite:///./opencollege.db") == "sqlite:///./opencollege.db"
     neon = normalize_pipeline_database_url("postgres://user:pass@ep-demo.neon.tech/neondb")
-    assert neon.startswith("postgresql://")
+    assert neon.startswith("postgresql+psycopg://")
     assert "sslmode=require" in neon
-    asyncpg = normalize_pipeline_database_url("postgresql+asyncpg://user:pass@localhost/opencollege")
-    assert asyncpg.startswith("postgresql://")
+
+
+@pytest.mark.parametrize(
+    "scheme", ["postgres", "postgresql", "postgresql+asyncpg", "postgresql+psycopg2", "postgresql+psycopg"]
+)
+def test_postgres_urls_name_the_installed_driver(scheme: str) -> None:
+    url = normalize_pipeline_database_url(f"{scheme}://user:pass@localhost/opencollege?sslmode=require")
+    assert url == "postgresql+psycopg://user:pass@localhost/opencollege?sslmode=require"
+    assert create_engine(url).dialect.driver == "psycopg"
 
 
 def test_store_schema_uses_the_column_types_the_api_expects(tmp_path: Path) -> None:

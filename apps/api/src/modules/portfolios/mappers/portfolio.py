@@ -9,7 +9,10 @@ from src.modules.portfolios.dtos.portfolio import (
     MilestoneDto,
     PortfolioCardDto,
     PortfolioDashboardDto,
+    PortfolioDto,
     PortfolioMutationDto,
+    PortfolioSchoolDto,
+    PortfolioStepDto,
     QuickWinDto,
     SchoolProgressDto,
     StageProgressDto,
@@ -36,7 +39,6 @@ from src.modules.portfolios.responses.portfolio import (
     StepViewResponse,
     TransferSnapshotResponse,
 )
-from src.modules.portfolios.dtos.portfolio import PortfolioDto, PortfolioSchoolDto, PortfolioStepDto
 
 
 def _iso(value: date | None) -> str | None:

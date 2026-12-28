@@ -9,7 +9,7 @@ from src.modules.application_plan.data.plan_catalog import (
     major_by_slug,
     school_by_id,
 )
-from src.modules.application_plan.dtos.plan import ApplicationPlanDto, ApplicationPlanTaskDto
+from src.modules.application_plan.dtos.plan import ApplicationPlanDto, ApplicationPlanTaskDto, Pathway
 from src.modules.application_plan.errors import ApplicationPlanError
 from src.modules.application_plan.mappers.plan import citation_from_catalog
 from src.modules.application_plan.service import ApplicationPlanService, _application_year, _entry_year, _readiness
@@ -813,14 +813,14 @@ class PortfolioService:
 
     async def _seed_starters(self, *, profile_id: str, user_id: str | None) -> None:
         for index, starter in enumerate(STARTER_PORTFOLIOS):
-            school_ids = list(starter["school_ids"])  # type: ignore[arg-type]
+            school_ids = starter["school_ids"]
             now = utcnow()
             portfolio = PortfolioDto(
                 id=new_uuid(),
                 profile_id=profile_id,
                 user_id=user_id,
                 name=_L(str(starter["name_en"]), str(starter["name_zh"])),
-                pathway=starter["pathway"],  # type: ignore[arg-type]
+                pathway=starter["pathway"],
                 entry_term=str(starter["entry_term"]),
                 major_slug=str(starter["major_slug"]),
                 cc_id=starter["cc_id"] if isinstance(starter["cc_id"], str) else None,
@@ -883,13 +883,14 @@ class PortfolioService:
     ) -> None:
         major_slug = student.intendedMajor if major_by_slug(student.intendedMajor) else "computer-science"
         entry_term = "Fall 2028" if "Fall 2028" in ENTRY_TERMS else ENTRY_TERMS[0]
+        preferred: Pathway
         if isinstance(student, CcTransferProfile):
             preferred = "ca_cc_transfer"
             cc_id = student.collegeId or "de-anza"
         else:
             preferred = "direct_undergrad"
             cc_id = None
-        buckets: dict[tuple[str, str], list[str]] = defaultdict(list)
+        buckets: dict[tuple[str, Pathway], list[str]] = defaultdict(list)
         for school_id in dict.fromkeys(student.targetSchoolIds):
             school = school_by_id(school_id)
             if school is None:
@@ -905,7 +906,7 @@ class PortfolioService:
                 profile_id=profile_id,
                 user_id=user_id,
                 name=_L(name_en, name_zh),
-                pathway=pathway,  # type: ignore[arg-type]
+                pathway=pathway,
                 entry_term=entry_term,
                 major_slug=major_slug,
                 cc_id=cc_id if pathway == "ca_cc_transfer" else None,

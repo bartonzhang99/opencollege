@@ -9,7 +9,6 @@ from src.config import normalize_database_url, settings
 from src.main import app
 from src.middleware.body_size import MAX_REQUEST_BODY_BYTES, RequestBodySizeLimitMiddleware
 
-
 UNDERGRAD_PROFILE = {
     "track": "undergrad",
     "currentGrade": 11,

@@ -1,0 +1,146 @@
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["yaml.*"]
+ignore_missing_imports = true
+
+# These contracts enforce the layering in AGENTS.md. `ignored_imports` lists violations that
+# existed when the contracts were added. Remove entries as they are fixed; do not add new ones.
+[tool.importlinter]
+root_package = "src"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Only repositories and mappers import ORM models"
+type = "forbidden"
+unmatched_ignored_imports_alerting = "error"
+source_modules = [
+    "src.modules.*.controller",
+    "src.modules.*.router",
+    "src.modules.*.orchestrator",
+    "src.modules.*.service",
+    "src.modules.*.dtos",
+    "src.modules.*.requests",
+    "src.modules.*.responses",
+    "src.api.routers",
+    "src.orchestrators",
+    "src.services",
+]
+forbidden_modules = [
+    "src.models.orm",
+    "src.modules.*.models",
+]
+allow_indirect_imports = true
+ignored_imports = [
+    "src.services.profile -> src.models.orm",
+]
+
+[[tool.importlinter.contracts]]
+name = "Controllers and orchestrators do not import repositories"
+type = "forbidden"
+unmatched_ignored_imports_alerting = "error"
+source_modules = [
+    "src.modules.*.controller",
+    "src.modules.*.router",
+    "src.modules.*.orchestrator",
+    "src.api.routers",
+    "src.orchestrators",
+]
+forbidden_modules = [
+    "src.repositories",
+    "src.modules.*.repository",
+]
+allow_indirect_imports = true
+ignored_imports = [
+    "src.api.routers.kb -> src.repositories.kb",
+    "src.orchestrators.roadmap -> src.repositories.institution",
+    "src.orchestrators.roadmap -> src.repositories.pathway",
+]
+
+[[tool.importlinter.contracts]]
+name = "Services, repositories and DTOs do not import HTTP schemas"
+type = "forbidden"
+unmatched_ignored_imports_alerting = "error"
+source_modules = [
+    "src.modules.*.service",
+    "src.modules.*.repository",
+    "src.modules.*.dtos",
+    "src.repositories",
+    "src.services",
+]
+forbidden_modules = [
+    "src.modules.*.requests",
+    "src.modules.*.responses",
+    "src.schemas",
+]
+allow_indirect_imports = true
+ignored_imports = [
+    "src.modules.application_plan.service -> src.modules.application_plan.requests.plan",
+    "src.modules.portfolios.service -> src.modules.portfolios.requests.portfolio",
+    "src.modules.transfer_tracker.service -> src.modules.transfer_tracker.requests.progress",
+    "src.modules.transfer_tracker.service -> src.modules.transfer_tracker.responses.plan",
+    "src.modules.portfolios.service -> src.schemas.api",
+    "src.repositories.institution -> src.schemas.api",
+    "src.repositories.kb -> src.schemas.api",
+    "src.repositories.pathway -> src.schemas.api",
+    "src.repositories.student_profile -> src.schemas.api",
+    "src.services.billing -> src.schemas.api",
+    "src.services.counselor -> src.schemas.api",
+    "src.services.institution -> src.schemas.api",
+    "src.services.knowledge_retrieval -> src.schemas.api",
+    "src.services.profile -> src.schemas.api",
+    "src.services.roadmap -> src.schemas.api",
+    "src.services.transfer_eligibility -> src.schemas.api",
+    "src.services.profile -> src.schemas.auth",
+    "src.services.quota -> src.schemas.auth",
+]
+
+[[tool.importlinter.contracts]]
+name = "Lower layers do not import higher layers"
+type = "forbidden"
+unmatched_ignored_imports_alerting = "error"
+source_modules = [
+    "src.modules.*.service",
+    "src.modules.*.repository",
+    "src.modules.*.mappers",
+    "src.modules.*.models",
+    "src.repositories",
+    "src.services",
+    "src.shared",
+]
+forbidden_modules = [
+    "src.modules.*.controller",
+    "src.modules.*.router",
+    "src.modules.*.orchestrator",
+    "src.orchestrators",
+    "src.api",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Only integrations import vendor packages"
+type = "forbidden"
+unmatched_ignored_imports_alerting = "error"
+source_modules = [
+    "src.api",
+    "src.modules",
+    "src.orchestrators",
+    "src.repositories",
+    "src.services",
+]
+forbidden_modules = [
+    "google",
+    "httpx",
+    "openai",
+    "requests",
+    "stripe",
+]
+allow_indirect_imports = true
+ignored_imports = [
+    "src.services.counselor -> httpx",
+]

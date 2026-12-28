@@ -1,26 +1,42 @@
+import os
 from collections.abc import AsyncIterator
 from pathlib import Path
+from uuid import uuid4
 
+import asyncpg
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.engine import make_url
+
+# Set to a Postgres server, such as postgresql://postgres:postgres@localhost:5432/postgres,
+# to give every test its own Postgres database instead of a SQLite file.
+TEST_POSTGRES_URL = os.environ.get("TEST_POSTGRES_URL")
 
 
 @pytest.fixture
-async def client(tmp_path: Path) -> AsyncIterator[AsyncClient]:
-    database_url = f"sqlite+aiosqlite:///{tmp_path / 'test.db'}"
+async def database_url(tmp_path: Path) -> AsyncIterator[str]:
+    if not TEST_POSTGRES_URL:
+        yield f"sqlite+aiosqlite:///{tmp_path / 'test.db'}"
+        return
+    name = f"test_{uuid4().hex}"
+    admin = await asyncpg.connect(TEST_POSTGRES_URL)
+    try:
+        await admin.execute(f'CREATE DATABASE "{name}"')
+        yield make_url(TEST_POSTGRES_URL).set(database=name).render_as_string(hide_password=False)
+        await admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
+    finally:
+        await admin.close()
 
+
+@pytest.fixture
+async def client(database_url: str) -> AsyncIterator[AsyncClient]:
+    from src import db as db_module
     from src.api.deps import counselor_rate_limit_service
-    from src.db import Base, configure_engine, engine
     from src.main import app
 
     counselor_rate_limit_service().reset()
-    await engine.dispose()
-    configure_engine(database_url)
-
-    from src import db as db_module
-
-    async with db_module.engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
+    await db_module.engine.dispose()
+    db_module.configure_engine(database_url)
 
     transport = ASGITransport(app=app)
     async with app.router.lifespan_context(app):

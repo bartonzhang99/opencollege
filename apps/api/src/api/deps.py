@@ -5,15 +5,32 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.config import settings
 from src.db import get_session
 from src.integrations.google_auth.wrapper import GoogleAuthVerifier, GoogleAuthWrapper
+from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrator
+from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
+from src.modules.application_plan.service import ApplicationPlanService
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.errors import AuthError
 from src.modules.auth.orchestrator import AuthOrchestrator
 from src.modules.auth.repository import RefreshTokenRepository, UserRepository
 from src.modules.auth.service import AuthService
 from src.modules.auth.tokens import decode_access_token
+from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
+from src.modules.data_platform.repository import DataPlatformRepository
+from src.modules.data_platform.service import DataPlatformService
 from src.modules.health.orchestrator import HealthOrchestrator
 from src.modules.health.repository import HealthRepository
 from src.modules.health.service import HealthService
+from src.modules.portfolios.orchestrator import PortfolioOrchestrator
+from src.modules.portfolios.repository import (
+    PortfolioActivityRepository,
+    PortfolioRepository,
+    PortfolioSchoolRepository,
+    PortfolioStepRepository,
+)
+from src.modules.portfolios.service import PortfolioService
+from src.modules.transfer_tracker.orchestrator import TransferTrackerOrchestrator
+from src.modules.transfer_tracker.repository import TransferPlanRepository
+from src.modules.transfer_tracker.service import TransferTrackerService
 from src.orchestrators.counselor import CounselorOrchestrator
 from src.orchestrators.profile import ProfileOrchestrator
 from src.orchestrators.roadmap import RoadmapOrchestrator
@@ -30,23 +47,6 @@ from src.services.profile import ProfileService
 from src.services.quota import CounselorQuotaService
 from src.services.rate_limit import CounselorRateLimitService
 from src.services.roadmap import RoadmapService
-from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
-from src.modules.data_platform.repository import DataPlatformRepository
-from src.modules.data_platform.service import DataPlatformService
-from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrator
-from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
-from src.modules.application_plan.service import ApplicationPlanService
-from src.modules.portfolios.orchestrator import PortfolioOrchestrator
-from src.modules.portfolios.repository import (
-    PortfolioActivityRepository,
-    PortfolioRepository,
-    PortfolioSchoolRepository,
-    PortfolioStepRepository,
-)
-from src.modules.portfolios.service import PortfolioService
-from src.modules.transfer_tracker.orchestrator import TransferTrackerOrchestrator
-from src.modules.transfer_tracker.repository import TransferPlanRepository
-from src.modules.transfer_tracker.service import TransferTrackerService
 from src.services.transfer_eligibility import TransferEligibilityService
 
 bearer_scheme = HTTPBearer(auto_error=False)

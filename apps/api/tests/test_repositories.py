@@ -1,5 +1,4 @@
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import db as db_module
 from src.repositories.institution import InstitutionRepository

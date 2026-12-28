@@ -13,7 +13,6 @@ from src.main import app
 from src.modules.auth.models.user import User
 from src.schemas.auth import ANONYMOUS_COUNSELOR_QUOTA, FREE_COUNSELOR_QUOTA
 
-
 REGISTER_PAYLOAD = {
     "email": "   Student@Example.COM ",
     "password": "correct-horse",

@@ -11,7 +11,13 @@ from __future__ import annotations
 from typing import Literal, TypedDict, cast
 
 from src.data.gold_cache import gold_list, gold_map
-from src.data.loader import load_community_colleges, load_shared, load_universities, ordered_colleges, ordered_universities
+from src.data.loader import (
+    load_community_colleges,
+    load_shared,
+    load_universities,
+    ordered_colleges,
+    ordered_universities,
+)
 
 UnitSystem = Literal["semester", "quarter"]
 CampusKind = Literal["uc", "csu"]

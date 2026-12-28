@@ -216,11 +216,6 @@ class DataPlatformService:
             )
 
         name = path.name
-        cited = None
-        sources = record.get("sources") or {}
-        kb_sources = sources.get("kbSources") if isinstance(sources, dict) else None
-        if isinstance(kb_sources, list) and kb_sources:
-            cited = str(kb_sources[0].get("url") or "") or None
         if name == "profile.yaml":
             add("profile", "name", record.get("name"), cited_url=override_path)
             add("profile", "city", record.get("city"), cited_url=override_path)

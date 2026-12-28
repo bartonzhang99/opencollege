@@ -1,7 +1,7 @@
+from src.data.catalog import PATHWAYS
 from src.schemas.api import CcTransferProfile, TransferPathway
 from src.services.billing import BillingService
 from src.services.transfer_eligibility import TransferEligibilityService
-from src.data.catalog import PATHWAYS
 
 
 def test_billing_lists_three_locked_plans() -> None:
