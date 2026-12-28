@@ -8,3 +8,7 @@ select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 [lint.flake8-bugbear]
 # FastAPI reads these calls from parameter defaults.
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
+
+[lint.isort]
+# apps/api/alembic holds migrations; `import alembic` is the installed package.
+known-third-party = ["alembic"]

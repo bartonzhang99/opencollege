@@ -6,6 +6,7 @@ from uuid import uuid4
 import asyncpg
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.engine import make_url
 
 # Set to a Postgres server, such as postgresql://postgres:postgres@localhost:5432/postgres,
 # to give every test its own Postgres database instead of a SQLite file.
@@ -21,7 +22,7 @@ async def database_url(tmp_path: Path) -> AsyncIterator[str]:
     admin = await asyncpg.connect(TEST_POSTGRES_URL)
     try:
         await admin.execute(f'CREATE DATABASE "{name}"')
-        yield f"{TEST_POSTGRES_URL.rsplit('/', 1)[0]}/{name}"
+        yield make_url(TEST_POSTGRES_URL).set(database=name).render_as_string(hide_password=False)
         await admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
     finally:
         await admin.close()
