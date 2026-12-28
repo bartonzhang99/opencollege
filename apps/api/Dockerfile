@@ -15,6 +15,8 @@ RUN pip install --upgrade pip \
     && pip install -r /app/requirements-prod.txt
 
 COPY apps/api/src /app/src
+COPY apps/api/alembic.ini /app/alembic.ini
+COPY apps/api/alembic /app/alembic
 COPY data /app/data
 RUN chown -R appuser:appuser /app
 

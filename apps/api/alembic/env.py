@@ -1,48 +1,40 @@
+import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import Connection
 
-from src.config import normalize_database_url, settings
-from src.db import Base
-from src.models import orm as _orm  # noqa: F401
-from src.modules.application_plan import models as _application_plan_models  # noqa: F401
-from src.modules.auth import models as _auth_models  # noqa: F401
-from src.modules.data_platform import models as _data_platform_models  # noqa: F401
-from src.modules.transfer_tracker import models as _transfer_models  # noqa: F401
+from src.config import settings
+from src.db import Base, create_engine
+from src.models.registry import load_models
 
 config = context.config
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
-
-target_metadata = Base.metadata
+load_models()
 
 
-def _sync_url() -> str:
-    url = normalize_database_url(settings.database_url)
-    return (
-        url.replace("sqlite+aiosqlite://", "sqlite://")
-        .replace("postgresql+asyncpg://", "postgresql://")
+def _run(connection: Connection) -> None:
+    # Batch mode rebuilds a table where SQLite cannot alter it in place.
+    context.configure(
+        connection=connection,
+        target_metadata=Base.metadata,
+        render_as_batch=connection.dialect.name == "sqlite",
     )
-
-
-def run_migrations_offline() -> None:
-    context.configure(url=_sync_url(), target_metadata=target_metadata, literal_binds=True)
     with context.begin_transaction():
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    configuration = config.get_section(config.config_ini_section) or {}
-    configuration["sqlalchemy.url"] = _sync_url()
-    connectable = engine_from_config(configuration, prefix="sqlalchemy.", poolclass=pool.NullPool)
-    with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
-        with context.begin_transaction():
-            context.run_migrations()
+async def _run_from_command_line() -> None:
+    engine = create_engine(settings.sqlalchemy_database_url)
+    async with engine.begin() as connection:
+        await connection.run_sync(_run)
+    await engine.dispose()
 
 
 if context.is_offline_mode():
-    run_migrations_offline()
+    raise SystemExit("The baseline migration inspects the database, so --sql is not supported.")
+elif "connection" in config.attributes:
+    _run(config.attributes["connection"])
 else:
-    run_migrations_online()
+    if config.config_file_name is not None:
+        fileConfig(config.config_file_name)
+    asyncio.run(_run_from_command_line())
