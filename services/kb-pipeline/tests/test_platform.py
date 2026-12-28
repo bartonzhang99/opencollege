@@ -136,10 +136,10 @@ def test_pipeline_database_url_normalizes_postgres_and_sqlite() -> None:
 
     assert normalize_pipeline_database_url("sqlite+aiosqlite:///./opencollege.db") == "sqlite:///./opencollege.db"
     neon = normalize_pipeline_database_url("postgres://user:pass@ep-demo.neon.tech/neondb")
-    assert neon.startswith("postgresql://")
+    assert neon.startswith("postgresql+psycopg://")
     assert "sslmode=require" in neon
     asyncpg = normalize_pipeline_database_url("postgresql+asyncpg://user:pass@localhost/opencollege")
-    assert asyncpg.startswith("postgresql://")
+    assert asyncpg.startswith("postgresql+psycopg://")
 
 
 def test_store_schema_uses_the_column_types_the_api_expects(tmp_path: Path) -> None:

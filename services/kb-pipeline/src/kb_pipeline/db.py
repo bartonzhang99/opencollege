@@ -15,16 +15,11 @@ def normalize_pipeline_database_url(raw: str | None) -> str:
         return "sqlite://" + url.removeprefix("sqlite+aiosqlite://")
     if url.startswith("sqlite"):
         return url
-    if url.startswith("postgres://"):
-        url = "postgresql://" + url.removeprefix("postgres://")
-    if url.startswith("postgresql+asyncpg://"):
-        url = "postgresql://" + url.removeprefix("postgresql+asyncpg://")
-    elif url.startswith("postgresql+psycopg2://"):
-        url = "postgresql://" + url.removeprefix("postgresql+psycopg2://")
-    elif url.startswith("postgresql+psycopg://"):
-        url = "postgresql://" + url.removeprefix("postgresql+psycopg://")
-    if not url.startswith("postgresql://"):
+    scheme, separator, rest = url.partition("://")
+    if scheme != "postgres" and scheme.partition("+")[0] != "postgresql":
         return url
+    # Name the driver: requirements.txt installs psycopg 3, but SQLAlchemy defaults to psycopg2.
+    url = f"postgresql+psycopg{separator}{rest}"
     parsed = urlparse(url)
     query = dict(parse_qsl(parsed.query, keep_blank_values=True))
     sslmode = query.get("sslmode")
