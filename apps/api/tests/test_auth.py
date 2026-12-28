@@ -304,7 +304,9 @@ async def test_legacy_sqlite_adds_user_id_column(tmp_path) -> None:
             text(
                 "CREATE TABLE student_profiles ("
                 "id VARCHAR(36) PRIMARY KEY, "
-                "payload TEXT NOT NULL)"
+                "payload TEXT NOT NULL, "
+                "created_at DATETIME NOT NULL, "
+                "updated_at DATETIME NOT NULL)"
             )
         )
     await init_db()

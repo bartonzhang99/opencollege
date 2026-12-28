@@ -89,7 +89,7 @@ TEST_POSTGRES_URL=postgresql://postgres:postgres@localhost:5432/postgres .venv/b
 
 ## Change the database schema
 
-Alembic is the only thing that creates or changes tables. The API applies pending migrations when it starts, so deploys need no extra step.
+Alembic is the only thing that creates or changes tables. The API applies pending migrations when it starts, so deploys need no extra step. On Postgres, servers that start together take turns. Run only one server on a SQLite file.
 
 1. Edit the ORM model.
 2. From `apps/api`, run `../../.venv/bin/alembic upgrade head`, then `../../.venv/bin/alembic revision --autogenerate --rev-id 0004_short_name -m "What changed"`.

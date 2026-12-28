@@ -9,8 +9,12 @@ Revises: 0002_gold_serving
 Create Date: 2026-12-28
 """
 
+import logging
+
 import sqlalchemy as sa
 from alembic import op
+
+logger = logging.getLogger("alembic.runtime.migration")
 
 revision: str = "0003_baseline"
 down_revision: str | None = "0002_gold_serving"
@@ -379,9 +383,12 @@ def downgrade() -> None:
 def _add_missing_columns(bind: sa.Connection, table: sa.Table) -> None:
     present = {column["name"] for column in sa.inspect(bind).get_columns(table.name)}
     for column in table.columns:
-        # Only nullable columns were ever added after a table was first released.
-        if column.name not in present and column.nullable:
-            op.add_column(table.name, sa.Column(column.name, column.type, nullable=True))
+        if column.name in present:
+            continue
+        if not column.nullable:
+            # No release ever added a required column to an existing table, so this is not our schema.
+            raise RuntimeError(f"{table.name} has no {column.name} column, and it cannot be filled in.")
+        op.add_column(table.name, sa.Column(column.name, column.type, nullable=True))
 
 
 def _repair_column_types(bind: sa.Connection, table: sa.Table) -> None:
@@ -434,6 +441,7 @@ def _repair_constraints(bind: sa.Connection, table: sa.Table) -> None:
         return
     for columns, name in present.items():
         if columns not in expected:
+            logger.info("Dropping unique constraint %s: an index or a renamed constraint replaces it.", name)
             op.drop_constraint(name, table.name, type_="unique")
     linked = {column for key in inspector.get_foreign_keys(table.name) for column in key["constrained_columns"]}
     for key in table.foreign_keys:

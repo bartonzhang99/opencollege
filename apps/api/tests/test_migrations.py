@@ -118,3 +118,9 @@ async def test_release_older_than_the_database_still_starts(
         await connection.execute(text("UPDATE alembic_version SET version_num = '9999_future'"))
     await db.init_db()
     assert "9999_future is newer than this release" in caplog.text
+
+
+async def test_unknown_table_layout_stops_the_upgrade(empty_database: None) -> None:
+    await _run_script("CREATE TABLE student_profiles (id VARCHAR(36) PRIMARY KEY, payload TEXT NOT NULL);")
+    with pytest.raises(RuntimeError, match="student_profiles has no created_at column"):
+        await db.init_db()

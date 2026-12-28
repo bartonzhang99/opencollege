@@ -13,6 +13,10 @@ from sqlalchemy.engine import Engine
 from kb_pipeline.connectors.base import Claim, FetchedPayload
 from kb_pipeline.db import normalize_pipeline_database_url
 
+class SchemaMissingError(RuntimeError):
+    """The Postgres database has not been set up by the API yet."""
+
+
 # For the pipeline's own SQLite files only. On Postgres the tables belong to the API's Alembic
 # migrations (apps/api/alembic).
 SQLITE_SCHEMA_STATEMENTS = [
@@ -91,7 +95,7 @@ class PlatformStore:
                 for statement in SQLITE_SCHEMA_STATEMENTS:
                     connection.execute(text(statement))
         elif not inspect(self._engine).has_table("data_releases"):
-            raise SystemExit(
+            raise SchemaMissingError(
                 "This database has no OpenCollege tables yet. Start the API once, or run "
                 "`alembic upgrade head` in apps/api, then run the pipeline again."
             )

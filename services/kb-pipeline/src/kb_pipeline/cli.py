@@ -5,7 +5,7 @@ from pathlib import Path
 
 from kb_pipeline.ingest import export_dataset, run_ingest, run_resolve
 from kb_pipeline.pipeline import run_pipeline
-from kb_pipeline.platform_store import PlatformStore
+from kb_pipeline.platform_store import PlatformStore, SchemaMissingError
 from kb_pipeline.registry import SOURCES
 from kb_pipeline.sources.manifests import source_ids_for_school
 from kb_pipeline.validators.catalog import validate_data_dir
@@ -163,19 +163,24 @@ def _run_export(argv: list[str]) -> int:
     return 0
 
 
+def _run(args: list[str]) -> int:
+    commands = {
+        "validate": _run_validate,
+        "ingest": _run_ingest,
+        "resolve": _run_resolve,
+        "export": _run_export,
+        "sync": _run_legacy_sync,
+    }
+    if args and args[0] in commands:
+        return commands[args[0]](args[1:])
+    return _run_legacy(args)
+
+
 def main(argv: list[str] | None = None) -> None:
-    args = list(sys.argv[1:] if argv is None else argv)
-    if args and args[0] == "validate":
-        raise SystemExit(_run_validate(args[1:]))
-    if args and args[0] == "ingest":
-        raise SystemExit(_run_ingest(args[1:]))
-    if args and args[0] == "resolve":
-        raise SystemExit(_run_resolve(args[1:]))
-    if args and args[0] == "export":
-        raise SystemExit(_run_export(args[1:]))
-    if args and args[0] == "sync":
-        raise SystemExit(_run_legacy_sync(args[1:]))
-    raise SystemExit(_run_legacy(args))
+    try:
+        raise SystemExit(_run(list(sys.argv[1:] if argv is None else argv)))
+    except SchemaMissingError as error:
+        raise SystemExit(str(error)) from None
 
 
 if __name__ == "__main__":
