@@ -86,3 +86,16 @@ CI runs the API tests on SQLite and on Postgres. To run them on Postgres locally
 ```bash
 TEST_POSTGRES_URL=postgresql://postgres:postgres@localhost:5432/postgres .venv/bin/python -m pytest apps/api/tests -q
 ```
+
+## Change the database schema
+
+Alembic is the only thing that creates or changes tables. The API applies pending migrations when it starts, so deploys need no extra step. On Postgres, servers that start together take turns. Run only one server on a SQLite file.
+
+1. Edit the ORM model.
+2. From `apps/api`, run `../../.venv/bin/alembic upgrade head`, then `../../.venv/bin/alembic revision --autogenerate --rev-id 0004_short_name -m "What changed"`.
+3. Read the generated file and fix it by hand. Autogenerate misses CHECK constraints and cannot fill new required columns.
+4. Run `apps/api/tests/test_migrations.py` on SQLite and Postgres. It fails when the models and migrations differ.
+
+Remove a column in two releases: first stop using it, then drop it in the next release. That keeps a rollback safe, because the previous release can still read the database.
+
+The data pipeline writes to the same Postgres tables but does not create them. Start the API once before you run it on a new database.

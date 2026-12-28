@@ -7,13 +7,20 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
 
 from kb_pipeline.connectors.base import Claim, FetchedPayload
 from kb_pipeline.db import normalize_pipeline_database_url
 
-SCHEMA_STATEMENTS = [
+
+class SchemaMissingError(RuntimeError):
+    """The Postgres database has not been set up by the API yet."""
+
+
+# For the pipeline's own SQLite files only. On Postgres the tables belong to the API's Alembic
+# migrations (apps/api/alembic).
+SQLITE_SCHEMA_STATEMENTS = [
     """
     CREATE TABLE IF NOT EXISTS source_snapshots (
         id TEXT PRIMARY KEY,
@@ -84,9 +91,15 @@ class PlatformStore:
         self._url = url
         connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
         self._engine: Engine = create_engine(url, future=True, pool_pre_ping=True, connect_args=connect_args)
-        with self._engine.begin() as connection:
-            for statement in SCHEMA_STATEMENTS:
-                connection.execute(text(statement))
+        if self._engine.dialect.name == "sqlite":
+            with self._engine.begin() as connection:
+                for statement in SQLITE_SCHEMA_STATEMENTS:
+                    connection.execute(text(statement))
+        elif not inspect(self._engine).has_table("data_releases"):
+            raise SchemaMissingError(
+                "This database has no OpenCollege tables yet. Start the API once, or run "
+                "`alembic upgrade head` in apps/api, then run the pipeline again."
+            )
 
     def close(self) -> None:
         self._engine.dispose()

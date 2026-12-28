@@ -36,6 +36,12 @@ Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still
 - Never import ORM entities in controllers, orchestrators, or services.
 - Auth dependencies return `UserDto`, not the `User` ORM entity.
 
+## Schema changes
+
+- Only Alembic migrations in `apps/api/alembic` create or change tables. Never add DDL to application or pipeline code.
+- Every model change ships with its migration. See "Change the database schema" in `CONTRIBUTING.md`.
+- Drop a column one release after the code stops using it.
+
 ## Naming
 
 - Controllers: HTTP actions such as `register_user`, `login_user`, `refresh_session`, `logout_user`, `get_current_user`.
