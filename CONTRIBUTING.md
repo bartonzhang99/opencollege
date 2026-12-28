@@ -72,3 +72,17 @@ PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipel
 pnpm typecheck
 pnpm --filter @opencollege/shared test
 ```
+
+Backend lint, type and import checks also run in CI:
+
+```bash
+.venv/bin/ruff check                           # add --fix to repair most findings
+(cd apps/api && ../../.venv/bin/mypy)
+(cd apps/api && ../../.venv/bin/lint-imports)
+```
+
+CI runs the API tests on SQLite and on Postgres. To run them on Postgres locally, point `TEST_POSTGRES_URL` at a server where you can create databases:
+
+```bash
+TEST_POSTGRES_URL=postgresql://postgres:postgres@localhost:5432/postgres .venv/bin/python -m pytest apps/api/tests -q
+```

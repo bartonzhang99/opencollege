@@ -52,10 +52,10 @@ class TransferTrackerOrchestrator:
         defaults = self._tracker.default_plan_fields()
         hydrated = self._tracker.hydrate_plan(
             profile_id=resolved_profile_id,
-            cc_id=cc_id or (saved.cc_id if saved is not None else str(defaults["cc_id"])),
-            major_slug=major_slug or (saved.major_slug if saved is not None else str(defaults["major_slug"])),
+            cc_id=cc_id or (saved.cc_id if saved is not None else defaults.cc_id),
+            major_slug=major_slug or (saved.major_slug if saved is not None else defaults.major_slug),
             target_school_ids=target_school_ids
-            or (saved.target_school_ids if saved is not None else list(defaults["target_school_ids"])),  # type: ignore[arg-type]
+            or (saved.target_school_ids if saved is not None else defaults.target_school_ids),
             current_gpa=saved.current_gpa if saved is not None else 0.0,
             completed_transferable_units=saved.completed_transferable_units if saved is not None else 0.0,
             english_completed_count=saved.english_completed_count if saved is not None else 0,

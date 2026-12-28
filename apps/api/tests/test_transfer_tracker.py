@@ -1,7 +1,6 @@
 import pytest
 from httpx import AsyncClient
 
-
 REGISTER_PAYLOAD = {
     "email": "transfer@example.com",
     "password": "correct-horse",

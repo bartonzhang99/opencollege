@@ -8,19 +8,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from src import db
 from src.api.routers import billing, counselor, institutions, kb, profiles, roadmap
+from src.config import settings
+from src.middleware.body_size import RequestBodySizeLimitMiddleware
 from src.modules.application_plan.controller import router as application_plan_router
-from src.modules.portfolios.controller import router as portfolio_router
 from src.modules.auth.controller import router as auth_router
 from src.modules.data_platform.controller import router as data_platform_router
 from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
 from src.modules.data_platform.repository import DataPlatformRepository
 from src.modules.data_platform.service import DataPlatformService
 from src.modules.health.controller import router as health_router
+from src.modules.portfolios.controller import router as portfolio_router
 from src.modules.transfer_tracker.controller import router as transfer_tracker_router
-from src.config import settings
-from src import db
-from src.middleware.body_size import RequestBodySizeLimitMiddleware
 from src.seed import seed_if_empty
 
 

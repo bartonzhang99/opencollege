@@ -21,7 +21,9 @@ from src.modules.data_platform.service import DataPlatformService
 
 
 @pytest.fixture
-async def edit_city(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[Callable[[str], None]]:
+async def edit_city(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, database_url: str
+) -> AsyncIterator[Callable[[str], None]]:
     data = tmp_path / "data"
     shutil.copytree(resolve_data_root(), data)
     profile = data / "overrides" / "universities" / "stanford" / "profile.yaml"
@@ -30,7 +32,7 @@ async def edit_city(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIte
     monkeypatch.setenv("OPENCOLLEGE_DATA_DIR", str(data))
     clear_data_root_cache()
     await db.engine.dispose()
-    db.configure_engine(f"sqlite+aiosqlite:///{tmp_path / 'release.db'}")
+    db.configure_engine(database_url)
 
     def edit(city: str) -> None:
         profile.write_text(original.replace("\ncity: Stanford\n", f"\ncity: {city}\n"), encoding="utf-8")

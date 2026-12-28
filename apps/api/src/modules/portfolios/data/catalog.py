@@ -6,7 +6,10 @@ This module only decides how those steps are grouped and paced.
 
 from __future__ import annotations
 
+from typing import TypedDict
+
 from src.modules.application_plan.data.plan_catalog import SchoolRecord, major_by_slug
+from src.modules.application_plan.dtos.plan import Pathway
 from src.modules.portfolios.dtos.portfolio import Scope, Stage, Tier
 
 BAY_AREA_CSU = frozenset({"sjsu", "cal-poly-slo"})
@@ -50,7 +53,17 @@ MINUTES_BY_KEY: dict[str, int] = {
     "berkeley-cs-sequence": 20,
 }
 
-STARTER_PORTFOLIOS: tuple[dict[str, object], ...] = (
+class StarterPortfolio(TypedDict):
+    name_en: str
+    name_zh: str
+    pathway: Pathway
+    entry_term: str
+    major_slug: str
+    cc_id: str | None
+    school_ids: list[str]
+
+
+STARTER_PORTFOLIOS: tuple[StarterPortfolio, ...] = (
     {
         "name_en": "UC CS Transfer",
         "name_zh": "UC 计算机转学",

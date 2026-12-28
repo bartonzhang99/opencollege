@@ -105,6 +105,13 @@ class ProgressMetricsDto:
 
 
 @dataclass(frozen=True)
+class TransferPlanDefaultsDto:
+    cc_id: str
+    major_slug: str
+    target_school_ids: list[str]
+
+
+@dataclass(frozen=True)
 class HydratedPlanDto:
     profile_id: str | None
     cc_id: str

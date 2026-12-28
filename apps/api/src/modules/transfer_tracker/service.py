@@ -10,7 +10,6 @@ from src.modules.transfer_tracker.data.articulation_catalog import (
     MAJORS,
     TAG,
     UC_TRANSFER,
-    tag_rules,
     articulation_for,
     campus_by_id,
     college_by_id,
@@ -19,6 +18,7 @@ from src.modules.transfer_tracker.data.articulation_catalog import (
     major_by_slug,
     native_unit_target,
     semester_units,
+    tag_rules,
 )
 from src.modules.transfer_tracker.dtos.plan import (
     ArticulatedCourseDto,
@@ -32,6 +32,7 @@ from src.modules.transfer_tracker.dtos.plan import (
     TagEvaluationDto,
     TagReasonDto,
     TagStatus,
+    TransferPlanDefaultsDto,
     TransferPlanDto,
 )
 from src.modules.transfer_tracker.errors import TransferTrackerError
@@ -136,18 +137,12 @@ class TransferTrackerService:
         if unknown:
             raise TransferTrackerError(400, "Unknown target campus")
 
-    def default_plan_fields(self) -> dict[str, object]:
-        return {
-            "cc_id": DEFAULT_CC_ID,
-            "major_slug": DEFAULT_MAJOR_SLUG,
-            "target_school_ids": list(DEFAULT_TARGET_SCHOOL_IDS),
-            "current_gpa": 0.0,
-            "completed_transferable_units": 0.0,
-            "english_completed_count": 0,
-            "math_completed": False,
-            "course_statuses": {},
-            "cal_getc_statuses": {},
-        }
+    def default_plan_fields(self) -> TransferPlanDefaultsDto:
+        return TransferPlanDefaultsDto(
+            cc_id=DEFAULT_CC_ID,
+            major_slug=DEFAULT_MAJOR_SLUG,
+            target_school_ids=list(DEFAULT_TARGET_SCHOOL_IDS),
+        )
 
     def hydrate_plan(
         self,
@@ -243,6 +238,7 @@ class TransferTrackerService:
         citation = plan_mapper.citation_from_catalog(rule["citation"] if rule else TAG)
         campus_name = plan_mapper.localized_from_catalog(campus["name"])
 
+        reasons: list[TagReasonDto]
         if campus["kind"] == "csu" or rule is None or not rule["participates"]:
             if campus["kind"] == "csu":
                 reasons = [
@@ -269,7 +265,7 @@ class TransferTrackerService:
                 citation=citation,
             )
 
-        reasons: list[TagReasonDto] = []
+        reasons = []
         status: TagStatus = "eligible"
         gpa_floor = rule["major_gpa_floors"].get(major_slug, rule["default_gpa_floor"])
 

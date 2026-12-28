@@ -13,6 +13,8 @@ Use unidirectional flow only:
 - Services own single-domain business rules and operate on DTOs.
 - Repositories own single-entity persistence and mapper translation.
 
+CI enforces these import directions with import-linter (`apps/api/pyproject.toml`). The exceptions listed there are old code: remove them as you fix them, and do not add new ones.
+
 ## Per-module layout
 
 New backend work lives in `apps/api/src/modules/<module>/`:

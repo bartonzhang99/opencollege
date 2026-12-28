@@ -10,13 +10,13 @@ from src.modules.application_plan.data.plan_catalog import (
     ENTRY_TERMS,
     F1,
     MAJORS,
-    list_colleges,
-    list_schools,
     TAG,
     TOEFL,
     UC_APPLY,
     UC_TRANSFER,
     college_by_id,
+    list_colleges,
+    list_schools,
     major_by_slug,
     school_by_id,
     schools_for_pathway,
@@ -29,7 +29,6 @@ from src.modules.application_plan.dtos.plan import (
     HydratedApplicationPlanDto,
     LocalizedTextDto,
     MajorOptionDto,
-    Pathway,
     PlanOptionsDto,
     PlanSummaryDto,
     SchoolOptionDto,
@@ -254,7 +253,6 @@ class ApplicationPlanService:
         schools = [school_by_id(school_id) for school_id in plan.target_school_ids]
         resolved = [item for item in schools if item is not None]
         has_uc = any(item["kind"] == "uc" for item in resolved)
-        has_csu = any(item["kind"] == "csu" for item in resolved)
         has_common_app = any(item["uses_common_app"] for item in resolved)
         has_tag = plan.pathway == "ca_cc_transfer" and any(item["tag_participates"] for item in resolved)
 

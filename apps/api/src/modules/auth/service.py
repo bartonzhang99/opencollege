@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 
 from src.integrations.google_auth.dtos import GoogleIdentityDto
 from src.integrations.google_auth.wrapper import GoogleAuthVerifier
-from src.models.orm import new_uuid, utcnow
+from src.models.ids import new_uuid, utcnow
 from src.modules.auth.dtos.refresh_token import RefreshTokenDto
 from src.modules.auth.dtos.session import TokenPairDto
 from src.modules.auth.dtos.user import PreferredLocale, UserDto
