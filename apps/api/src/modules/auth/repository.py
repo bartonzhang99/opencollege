@@ -57,7 +57,6 @@ class UserRepository:
         entity.plan_tier = user.plan_tier
         entity.counselor_queries_used = user.counselor_queries_used
         entity.is_active = user.is_active
-        entity.updated_at = utcnow()
         await self._session.flush()
         return user_mapper.to_dto(entity)
 

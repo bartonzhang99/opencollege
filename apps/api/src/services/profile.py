@@ -1,7 +1,8 @@
 import json
 from collections.abc import Callable
 
-from src.models.orm import StudentProfileRecord, new_uuid, utcnow
+from src.models.ids import new_uuid, utcnow
+from src.models.orm import StudentProfileRecord
 from src.modules.auth.dtos.user import UserDto
 from src.repositories.student_profile import StudentProfileRepository
 from src.schemas.api import StudentProfile

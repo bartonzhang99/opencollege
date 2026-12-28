@@ -1,7 +1,6 @@
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.ids import utcnow
 from src.modules.application_plan.dtos.plan import ApplicationPlanDto, ApplicationPlanTaskDto
 from src.modules.application_plan.mappers import plan as plan_mapper
 from src.modules.application_plan.models.plan import ApplicationPlanRecord, ApplicationPlanTaskRecord
@@ -53,7 +52,6 @@ class ApplicationPlanRepository:
         entity.major_slug = plan.major_slug
         entity.target_school_ids_json = mapped.target_school_ids_json
         entity.cc_id = plan.cc_id
-        entity.updated_at = utcnow()
         await self._session.flush()
         return plan_mapper.to_dto(entity)
 
@@ -109,7 +107,6 @@ class ApplicationPlanTaskRepository:
         entity.citation_json = mapped.citation_json
         entity.sort_order = task.sort_order
         entity.estimated_hours = task.estimated_hours
-        entity.updated_at = utcnow()
         await self._session.flush()
         return plan_mapper.task_to_dto(entity)
 

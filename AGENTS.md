@@ -36,6 +36,15 @@ Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still
 - Never import ORM entities in controllers, orchestrators, or services.
 - Auth dependencies return `UserDto`, not the `User` ORM entity.
 
+## Entities
+
+`apps/api/tests/test_model_rules.py` checks the first three rules.
+
+- Every table extends `BaseEntity`, or `AppendOnlyEntity` when its rows are never edited (`src/shared/entity.py`). Never declare `id`, `created_at` or `updated_at` by hand, and never set `updated_at` in a repository.
+- Every `*_id` column that points at one of our tables has a foreign key with an explicit `ondelete`.
+- Every column with a fixed set of values has one `Literal` type in `dtos/`, and a matching `one_of(...)` check on the model.
+- If a duplicate row would be a bug, add a unique constraint. A check in Python is not enough.
+
 ## Schema changes
 
 - Only Alembic migrations in `apps/api/alembic` create or change tables. Never add DDL to application or pipeline code.

@@ -1,15 +1,23 @@
 import asyncio
 from logging.config import fileConfig
+from typing import Literal
 
 from alembic import context
 from sqlalchemy import Connection
 
 from src.config import settings
 from src.db import Base, create_engine
+from src.migrations import migration_connection
 from src.models.registry import load_models
+from src.shared.entity import UtcDateTime
 
 config = context.config
 load_models()
+
+
+def _render_item(kind: str, item: object, _context: object) -> str | Literal[False]:
+    # Keep application types out of migration files, so that old migrations never break.
+    return "sa.DateTime(timezone=True)" if kind == "type" and isinstance(item, UtcDateTime) else False
 
 
 def _run(connection: Connection) -> None:
@@ -17,6 +25,7 @@ def _run(connection: Connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=Base.metadata,
+        render_item=_render_item,
         render_as_batch=connection.dialect.name == "sqlite",
     )
     with context.begin_transaction():
@@ -25,7 +34,7 @@ def _run(connection: Connection) -> None:
 
 async def _run_from_command_line() -> None:
     engine = create_engine(settings.sqlalchemy_database_url)
-    async with engine.begin() as connection:
+    async with migration_connection(engine) as connection:
         await connection.run_sync(_run)
     await engine.dispose()
 

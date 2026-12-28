@@ -151,9 +151,6 @@ class AuthService:
         stored = await self._refresh_tokens.find_by_token_hash(hash_refresh_token(refresh_token))
         if stored is None or stored.revoked_at is not None:
             raise AuthError(401, "Invalid refresh token")
-        expires_at = stored.expires_at
-        if expires_at.tzinfo is None:
-            expires_at = expires_at.replace(tzinfo=UTC)
-        if expires_at <= datetime.now(UTC):
+        if stored.expires_at <= datetime.now(UTC):
             raise AuthError(401, "Invalid refresh token")
         return stored

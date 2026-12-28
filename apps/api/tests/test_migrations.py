@@ -8,7 +8,7 @@ from alembic.config import Config
 from sqlalchemy import Connection, text
 
 from src import db
-from src.migrations import ALEMBIC_INI
+from src.migrations import ALEMBIC_INI, migration_connection
 from tests.conftest import TEST_POSTGRES_URL
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -124,3 +124,21 @@ async def test_unknown_table_layout_stops_the_upgrade(empty_database: None) -> N
     await _run_script("CREATE TABLE student_profiles (id VARCHAR(36) PRIMARY KEY, payload TEXT NOT NULL);")
     with pytest.raises(RuntimeError, match="student_profiles has no created_at column"):
         await db.init_db()
+
+
+async def test_latest_migration_can_be_reversed_and_reapplied(empty_database: None) -> None:
+    def downgrade(connection: Connection) -> None:
+        config = Config(str(ALEMBIC_INI))
+        config.attributes["connection"] = connection
+        command.downgrade(config, "-1")
+
+    await db.init_db()
+    async with db.engine.begin() as connection:
+        for statement in ROWS:
+            await connection.execute(text(statement))
+    async with migration_connection(db.engine) as connection:
+        await connection.run_sync(downgrade)
+    await db.init_db()
+    await _assert_models_match_database()
+    async with db.engine.connect() as connection:
+        assert (await connection.execute(text("SELECT count(*) FROM school_portfolios"))).scalar_one() == 1

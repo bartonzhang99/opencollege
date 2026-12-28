@@ -1,18 +1,19 @@
-from datetime import date, datetime
+from datetime import date
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.db import Base
-from src.models.ids import new_uuid, utcnow
+from src.modules.application_plan.dtos.plan import Pathway, TaskStatus
+from src.modules.portfolios.dtos.portfolio import Scope, Stage, Tier
+from src.shared.entity import AppendOnlyEntity, BaseEntity, one_of
 
 
-class SchoolPortfolioRecord(Base):
+class SchoolPortfolioRecord(BaseEntity):
     __tablename__ = "school_portfolios"
+    __table_args__ = (one_of("pathway", Pathway),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    profile_id: Mapped[str] = mapped_column(String(36), index=True)
-    user_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    profile_id: Mapped[str] = mapped_column(String(36), ForeignKey("student_profiles.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     name_en: Mapped[str] = mapped_column(String(120))
     name_zh: Mapped[str] = mapped_column(String(120))
     pathway: Mapped[str] = mapped_column(String(32))
@@ -20,15 +21,15 @@ class SchoolPortfolioRecord(Base):
     major_slug: Mapped[str] = mapped_column(String(64))
     cc_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
-class PortfolioSchoolRecord(Base):
+class PortfolioSchoolRecord(BaseEntity):
     __tablename__ = "portfolio_schools"
-    __table_args__ = (UniqueConstraint("portfolio_id", "school_id", name="uq_portfolio_school"),)
+    __table_args__ = (
+        UniqueConstraint("portfolio_id", "school_id", name="uq_portfolio_school"),
+        one_of("tier", Tier),
+    )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     portfolio_id: Mapped[str] = mapped_column(
         String(36),
         ForeignKey("school_portfolios.id", ondelete="CASCADE"),
@@ -39,10 +40,15 @@ class PortfolioSchoolRecord(Base):
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
 
-class PortfolioStepRecord(Base):
+class PortfolioStepRecord(BaseEntity):
     __tablename__ = "portfolio_steps"
+    __table_args__ = (
+        UniqueConstraint("portfolio_id", "template_key", name="uq_portfolio_steps_template"),
+        one_of("stage", Stage),
+        one_of("scope", Scope),
+        one_of("status", TaskStatus),
+    )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     portfolio_id: Mapped[str] = mapped_column(
         String(36),
         ForeignKey("school_portfolios.id", ondelete="CASCADE"),
@@ -63,14 +69,11 @@ class PortfolioStepRecord(Base):
     is_custom: Mapped[bool] = mapped_column(Boolean, default=False)
     source_label: Mapped[str | None] = mapped_column(String(180), nullable=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
-class PortfolioActivityDayRecord(Base):
+class PortfolioActivityDayRecord(AppendOnlyEntity):
     __tablename__ = "portfolio_activity_days"
     __table_args__ = (UniqueConstraint("profile_id", "activity_date", name="uq_portfolio_activity_day"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    profile_id: Mapped[str] = mapped_column(String(36), index=True)
+    profile_id: Mapped[str] = mapped_column(String(36), ForeignKey("student_profiles.id", ondelete="CASCADE"), index=True)
     activity_date: Mapped[date] = mapped_column(Date)

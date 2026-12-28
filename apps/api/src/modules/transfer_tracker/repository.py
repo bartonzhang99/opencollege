@@ -1,7 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.ids import utcnow
 from src.modules.transfer_tracker.dtos.plan import TransferPlanDto
 from src.modules.transfer_tracker.mappers import plan as plan_mapper
 from src.modules.transfer_tracker.models.transfer_plan import TransferPlanRecord
@@ -57,6 +56,5 @@ class TransferPlanRepository:
         entity.math_completed = plan.math_completed
         entity.course_statuses_json = mapped.course_statuses_json
         entity.cal_getc_statuses_json = mapped.cal_getc_statuses_json
-        entity.updated_at = utcnow()
         await self._session.flush()
         return plan_mapper.to_dto(entity)
