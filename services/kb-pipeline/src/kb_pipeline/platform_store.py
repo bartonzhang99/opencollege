@@ -13,6 +13,7 @@ from sqlalchemy.engine import Engine
 from kb_pipeline.connectors.base import Claim, FetchedPayload
 from kb_pipeline.db import normalize_pipeline_database_url
 
+
 class SchemaMissingError(RuntimeError):
     """The Postgres database has not been set up by the API yet."""
 
