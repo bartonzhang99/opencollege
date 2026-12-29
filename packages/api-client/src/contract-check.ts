@@ -18,6 +18,8 @@ export type ApiSchema = {
   readonly maxItems?: number;
   readonly minimum?: number;
   readonly maximum?: number;
+  readonly exclusiveMinimum?: number;
+  readonly exclusiveMaximum?: number;
 };
 
 type Direction = "request" | "response";
@@ -248,7 +250,10 @@ class ContractCheck {
           path,
           "in value",
           { min: schema.minValue, max: schema.maxValue },
-          { min: target.minimum, max: target.maximum },
+          {
+            min: target.minimum ?? target.exclusiveMinimum,
+            max: target.maximum ?? target.exclusiveMaximum,
+          },
         );
       }
     } else if (schema instanceof z.ZodBoolean) {

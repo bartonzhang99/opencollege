@@ -15,7 +15,7 @@ const config = [
     rules: { "@typescript-eslint/no-explicit-any": "error" },
   },
   {
-    files: ["apps/web/**/*.tsx"],
+    files: ["apps/{web,mobile}/**/*.tsx"],
     rules: {
       ...a11y.flatConfigs.recommended.rules,
       // Visible text belongs in packages/i18n.
@@ -33,7 +33,7 @@ const config = [
     },
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}", "packages/*/src/**/*.ts"],
+    files: ["apps/{web,mobile}/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.ts", "apps/web/e2e/**", "packages/i18n/src/**", "packages/api-client/src/schemas.ts"],
     rules: {
       complexity: ["error", 15],
