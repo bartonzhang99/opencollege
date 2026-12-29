@@ -17,4 +17,4 @@
 - [ ] `pytest apps/api/tests`
 - [ ] `pytest services/kb-pipeline/tests`
 - [ ] `pnpm typecheck`
-- [ ] `pnpm --filter @opencollege/shared test`
+- [ ] `pnpm test:ts`

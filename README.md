@@ -53,7 +53,7 @@ Anonymous browsing stays open. Accounts are optional and used to save a profile 
 | Method | Path | Auth | Result |
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Optional `claim_profile_id` attaches an unclaimed profile. |
-| `POST` | `/api/auth/login` | none | `200` with the same session payload. `401` on invalid credentials. Optional `claim_profile_id`. |
+| `POST` | `/api/auth/login` | none | `200` with the same session payload. `401` on invalid credentials. Optional `claim_profile_id`, ignored when the account already has a profile. |
 | `POST` | `/api/auth/google` | none | `200` with the same session payload from a Google ID token (`id_token`). Creates or links a user by verified email / `google_sub`. Linking an account that had a password removes the password and ends its earlier sessions, because registration does not verify the email. Optional `claim_profile_id` and `preferred_locale`. `401` on an invalid or unverified token. `503` if `GOOGLE_CLIENT_ID` is unset. |
 | `POST` | `/api/auth/refresh` | refresh token body | Rotates the refresh token and returns a new pair. Each refresh token works once. |
 | `POST` | `/api/auth/logout` | refresh token body | Revokes the refresh token. `204`. |

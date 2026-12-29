@@ -70,6 +70,11 @@ textarea {
   border-color: #1d1d1f;
 }
 
+.field[aria-invalid="true"] {
+  border-color: #1d1d1f;
+  border-width: 2px;
+}
+
 .touch {
   min-height: 44px;
   min-width: 44px;

@@ -589,19 +589,24 @@ export const portfolioMutationSchema = z.object({
   unlocked_milestone_keys: z.array(z.string()),
 });
 
+// These limits match the API request models.
+export const PORTFOLIO_NAME_MAX_LENGTH = 80;
+export const PORTFOLIO_STEP_TITLE_MAX_LENGTH = 240;
+export const PORTFOLIO_SCHOOLS_MAX = 8;
+
 export const createPortfolioRequestSchema = z.object({
   profile_id: z.string().min(1).optional(),
-  name: z.string().min(1),
+  name: z.string().min(1).max(PORTFOLIO_NAME_MAX_LENGTH),
   pathway: applicationPlanPathwaySchema,
   entry_term: z.string().min(1),
   major_slug: z.string().min(1),
-  school_ids: z.array(z.string().min(1)).min(1).max(8),
+  school_ids: z.array(z.string().min(1)).min(1).max(PORTFOLIO_SCHOOLS_MAX),
   cc_id: z.string().min(1).optional(),
 });
 
 export const renamePortfolioRequestSchema = z.object({
   profile_id: z.string().min(1).optional(),
-  name: z.string().min(1),
+  name: z.string().min(1).max(PORTFOLIO_NAME_MAX_LENGTH),
 });
 
 export const addPortfolioSchoolRequestSchema = z.object({
@@ -622,7 +627,7 @@ export const updatePortfolioStepRequestSchema = z.object({
 
 export const createPortfolioStepRequestSchema = z.object({
   profile_id: z.string().min(1).optional(),
-  title: z.string().min(1),
+  title: z.string().min(1).max(PORTFOLIO_STEP_TITLE_MAX_LENGTH),
   scope: portfolioScopeSchema,
   stage: portfolioStageSchema,
   school_id: z.string().min(1).optional(),

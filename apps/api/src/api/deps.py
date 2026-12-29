@@ -9,7 +9,6 @@ from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrato
 from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
 from src.modules.application_plan.service import ApplicationPlanService
 from src.modules.auth.dtos.user import UserDto
-from src.modules.auth.errors import AuthError
 from src.modules.auth.orchestrator import AuthOrchestrator
 from src.modules.auth.repository import RefreshTokenRepository, UserRepository
 from src.modules.auth.service import AuthService
@@ -261,12 +260,9 @@ async def get_optional_user(
 ) -> UserDto | None:
     if credentials is None or credentials.scheme.lower() != "bearer":
         return None
-    try:
-        user = await auth.authenticate_access_token(credentials.credentials)
-    except AuthError:
-        return None
-    record_changes_as(session, user.id)
-    return user
+    # A rejected bearer token is an error, not a signed-out visitor. The web app renews the session
+    # on 401. Other schemes are not ours (a proxy may add one), so they count as signed out above.
+    return await get_current_user(credentials, auth, session)
 
 
 async def get_current_user(

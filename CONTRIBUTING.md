@@ -59,7 +59,7 @@ curl http://localhost:8000/api/v1/data-platform/institutions/uc-berkeley/provena
 1. Add the locale id to `Locale` in `packages/shared/src/domain.ts`.
 2. Copy `packages/i18n/src/en.ts` to a new catalog file.
 3. Translate every key and export the catalog from `packages/i18n/src/index.ts`.
-4. Run `pnpm typecheck` and `pnpm --filter @opencollege/shared test`.
+4. Run `pnpm typecheck` and `pnpm test:ts`.
 
 ## Validate and test locally
 
@@ -70,7 +70,7 @@ PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline sync --schoo
 .venv/bin/python -m pytest apps/api/tests -q
 PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipeline/tests -q
 pnpm typecheck
-pnpm --filter @opencollege/shared test
+pnpm test:ts
 ```
 
 Backend lint, type and import checks also run in CI:
