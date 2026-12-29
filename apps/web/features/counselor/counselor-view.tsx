@@ -18,7 +18,7 @@ type Turn = {
 
 export function CounselorView() {
   const { t, locale } = useLanguage();
-  const { user, openAuth, refreshUser } = useAuth();
+  const { user, signedOut, openAuth, refreshUser } = useAuth();
   const searchParams = useSearchParams();
   const seededQuestion = searchParams.get("q") ?? "";
   const [input, setInput] = useState(seededQuestion);
@@ -75,7 +75,7 @@ export function CounselorView() {
       } else {
         setTurns((current) => [
           ...current,
-          { role: "counselor", text: t.start.error },
+          { role: "counselor", text: t.counselor.error },
         ]);
       }
     } finally {
@@ -138,7 +138,7 @@ export function CounselorView() {
             <p className="text-[15px] font-medium">{t.counselorQuota.title}</p>
             <p className="mt-2 text-[14px] leading-6 text-mute">{quotaMessage}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {!user ? (
+              {signedOut ? (
                 <button
                   type="button"
                   onClick={() => openAuth("signup")}

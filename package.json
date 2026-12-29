@@ -15,7 +15,7 @@
     "typecheck": "pnpm -r --filter './packages/*' --filter '@opencollege/web' --filter '@opencollege/mobile' typecheck",
     "test": "pnpm test:py && pnpm test:ts",
     "test:py": "python3 -m pytest apps/api/tests -q && PYTHONPATH=services/kb-pipeline/src python3 -m pytest services/kb-pipeline/tests -q",
-    "test:ts": "pnpm --filter @opencollege/shared test",
+    "test:ts": "pnpm -r --if-present test",
     "lint": "pnpm --filter @opencollege/web lint"
   }
 }

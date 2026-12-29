@@ -1,9 +1,10 @@
 "use client";
 
-import type { InstitutionSummaryDto, RoadmapDto } from "@opencollege/api-client";
+import { ApiError, type InstitutionSummaryDto, type RoadmapDto } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
 import { useEffect, useState } from "react";
 import { CitationChip } from "@/components/citation-chip";
+import { LoadError } from "@/components/load-error";
 import { SaveRoadmapBanner } from "@/features/auth/save-roadmap-banner";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useLanguage } from "@/features/language/language-provider";
@@ -12,36 +13,45 @@ import { loadProfile, saveProfile, saveProfileId } from "@/lib/profile-store";
 
 export function CourseRoadmapSection() {
   const { t, locale } = useLanguage();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
+  const linkedProfileId = user?.profile_id;
   const [roadmap, setRoadmap] = useState<RoadmapDto | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [schools, setSchools] = useState<InstitutionSummaryDto[]>([]);
 
   useEffect(() => {
+    if (!ready) {
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       let profile = loadProfile();
-      if (!profile && user?.profile_id) {
-        try {
+      try {
+        if (!profile && linkedProfileId) {
           const saved = await api().getMyProfile();
           saveProfile(saved.profile);
           saveProfileId(saved.id);
           profile = saved.profile;
-        } catch {
-          profile = null;
         }
-      }
-      if (!profile) {
-        return;
-      }
-      try {
+        if (!profile) {
+          if (!cancelled) {
+            setRoadmap(null);
+            setFailed(false);
+          }
+          return;
+        }
         const [nextRoadmap, explorer] = await Promise.all([api().roadmap(profile), api().explore()]);
         if (!cancelled) {
           setRoadmap(nextRoadmap);
           setSchools(explorer.institutions);
+          setFailed(false);
         }
-      } catch {
+      } catch (error) {
         if (!cancelled) {
           setRoadmap(null);
+          // A new account is linked to a profile before it has any answers to plan from.
+          setFailed(!(error instanceof ApiError && error.status === 404));
         }
       }
     };
@@ -49,7 +59,16 @@ export function CourseRoadmapSection() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [ready, linkedProfileId, loadAttempt]);
+
+  if (failed) {
+    return (
+      <section className="mt-14">
+        <h2 className="text-[22px] font-semibold tracking-tight md:text-[28px]">{t.portfolio.courseRoadmap}</h2>
+        <LoadError onRetry={() => setLoadAttempt((attempt) => attempt + 1)} />
+      </section>
+    );
+  }
 
   if (!roadmap) {
     return null;

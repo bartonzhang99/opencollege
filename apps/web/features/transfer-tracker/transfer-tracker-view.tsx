@@ -7,64 +7,94 @@ import type {
 } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LoadError } from "@/components/load-error";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
 import { loadProfileId, saveProfileId } from "@/lib/profile-store";
-import { nextCourseStatus, percent, tagTone } from "./status";
+import { cycleCalGetcArea, cycleCourse, keepProgress, toSaveRequest } from "./plan-updates";
+import { createSaveQueue } from "./save-queue";
+import { percent, tagTone } from "./status";
 
-type StatusMap = Record<string, { status: TransferCourseStatus; grade?: string | null }>;
+type Selection = {
+  readonly ccId: string;
+  readonly major: string;
+  readonly targetSchools: readonly string[];
+};
 
-function toStatusMap(
-  source: TransferTrackerPlanDto["course_statuses"],
-): StatusMap {
-  const next: StatusMap = {};
-  for (const [key, value] of Object.entries(source)) {
-    next[key] = { status: value.status, ...(value.grade ? { grade: value.grade } : {}) };
-  }
-  return next;
-}
+const SAVE_DELAY_MS = 220;
 
 export function TransferTrackerView() {
   const { t, locale } = useLanguage();
-  const { user, openAuth } = useAuth();
+  const { user, ready, signedOut, openAuth } = useAuth();
   const [options, setOptions] = useState<TransferTrackerOptionsDto | null>(null);
   const [plan, setPlan] = useState<TransferTrackerPlanDto | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [selectionFailed, setSelectionFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [gpaText, setGpaText] = useState("0");
   const [unitsText, setUnitsText] = useState("0");
-  const saveTimer = useRef<number | null>(null);
   const planRef = useRef<TransferTrackerPlanDto | null>(null);
+  const selectionRef = useRef<Selection | null>(null);
+  const userId = user?.id;
+
+  // The ref always holds the latest plan, so quick edits build on each other between renders.
+  const showPlan = useCallback((next: TransferTrackerPlanDto) => {
+    planRef.current = next;
+    setPlan(next);
+  }, []);
+
+  const [saves] = useState(() =>
+    createSaveQueue<TransferTrackerPlanDto, TransferTrackerPlanDto>({
+      delayMs: SAVE_DELAY_MS,
+      send: async (next) => {
+        const saved = await api().saveTransferTrackerProgress(
+          toSaveRequest(next, next.profile_id ?? loadProfileId()),
+        );
+        if (saved.profile_id) {
+          saveProfileId(saved.profile_id);
+        }
+        return saved;
+      },
+      onSaved: (saved) => {
+        showPlan(saved);
+        setSaveFailed(false);
+      },
+      onError: () => setSaveFailed(true),
+    }),
+  );
 
   useEffect(() => {
-    planRef.current = plan;
-  }, [plan]);
-
-  useEffect(() => {
+    if (!ready) {
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       try {
-        const loadedOptions = await api().getTransferTrackerOptions();
-        const profileId = loadProfileId() ?? undefined;
-        const loadedPlan = await api().getTransferTrackerPlan({
-          ...(profileId ? { profileId } : {}),
-        });
+        const profileId = loadProfileId();
+        const [loadedOptions, loadedPlan] = await Promise.all([
+          api().getTransferTrackerOptions(),
+          api().getTransferTrackerPlan(profileId ? { profileId } : {}),
+        ]);
         if (cancelled) {
           return;
         }
         setOptions(loadedOptions);
-        setPlan(loadedPlan);
+        setLoadFailed(false);
+        if (saves.isBusy()) {
+          return;
+        }
+        showPlan(loadedPlan);
         setGpaText(String(loadedPlan.current_gpa));
         setUnitsText(String(loadedPlan.completed_transferable_units));
         if (loadedPlan.profile_id) {
           saveProfileId(loadedPlan.profile_id);
         }
-        setError(null);
       } catch {
         if (!cancelled) {
-          setError(t.transfer.error);
+          setLoadFailed(true);
         }
       }
     };
@@ -72,92 +102,67 @@ export function TransferTrackerView() {
     return () => {
       cancelled = true;
     };
-  }, [t.transfer.error, user]);
-
-  const persist = (next: TransferTrackerPlanDto, immediate = false) => {
-    if (saveTimer.current !== null) {
-      window.clearTimeout(saveTimer.current);
-    }
-    const send = () => {
-      const profileId = next.profile_id ?? loadProfileId() ?? undefined;
-      void api()
-        .saveTransferTrackerProgress({
-          ...(profileId ? { profile_id: profileId } : {}),
-          cc_id: next.cc_id,
-          major_slug: next.major_slug,
-          target_school_ids: next.target_school_ids,
-          current_gpa: next.current_gpa,
-          completed_transferable_units: next.completed_transferable_units,
-          english_completed_count: next.english_completed_count,
-          math_completed: next.math_completed,
-          course_statuses: toStatusMap(next.course_statuses),
-          cal_getc_statuses: toStatusMap(next.cal_getc_statuses),
-        })
-        .then((saved) => {
-          setPlan(saved);
-          if (saved.profile_id) {
-            saveProfileId(saved.profile_id);
-          }
-          setSaveError(null);
-        })
-        .catch(() => {
-          setSaveError(t.transfer.saveError);
-        });
-    };
-    if (immediate) {
-      send();
-      return;
-    }
-    saveTimer.current = window.setTimeout(send, 220);
-  };
-
-  const reloadPlan = async (patch: {
-    ccId?: string;
-    major?: string;
-    targetSchools?: readonly string[];
-  }) => {
-    const current = planRef.current;
-    const profileId = current?.profile_id ?? loadProfileId() ?? undefined;
-    try {
-      const loaded = await api().getTransferTrackerPlan({
-        ...(profileId ? { profileId } : {}),
-        ...(patch.ccId ? { ccId: patch.ccId } : current ? { ccId: current.cc_id } : {}),
-        ...(patch.major ? { major: patch.major } : current ? { major: current.major_slug } : {}),
-        ...(patch.targetSchools
-          ? { targetSchools: patch.targetSchools }
-          : current
-            ? { targetSchools: current.target_school_ids }
-            : {}),
-      });
-      const merged: TransferTrackerPlanDto = {
-        ...loaded,
-        current_gpa: current?.current_gpa ?? loaded.current_gpa,
-        completed_transferable_units:
-          current?.completed_transferable_units ?? loaded.completed_transferable_units,
-        course_statuses: current?.course_statuses ?? loaded.course_statuses,
-        cal_getc_statuses: current?.cal_getc_statuses ?? loaded.cal_getc_statuses,
-      };
-      setPlan(merged);
-      setGpaText(String(merged.current_gpa));
-      setUnitsText(String(merged.completed_transferable_units));
-      persist(merged);
-    } catch {
-      setError(t.transfer.error);
-    }
-  };
+  }, [ready, userId, loadAttempt, saves, showPlan]);
 
   const updatePlan = (
     updater: (current: TransferTrackerPlanDto) => TransferTrackerPlanDto,
     immediate = false,
   ) => {
-    setPlan((current) => {
-      if (!current) {
-        return current;
+    if (!planRef.current) {
+      return;
+    }
+    const next = updater(planRef.current);
+    showPlan(next);
+    saves.schedule(next, { immediate });
+  };
+
+  const currentSelection = (): Selection | null => {
+    const current = planRef.current;
+    return (
+      selectionRef.current ??
+      (current && {
+        ccId: current.cc_id,
+        major: current.major_slug,
+        targetSchools: current.target_school_ids,
+      })
+    );
+  };
+
+  const changeSelection = async (patch: Partial<Selection>) => {
+    const base = currentSelection();
+    if (!base) {
+      return;
+    }
+    const wanted = { ...base, ...patch };
+    selectionRef.current = wanted;
+    try {
+      const profileId = planRef.current?.profile_id ?? loadProfileId();
+      const loaded = await api().getTransferTrackerPlan({
+        ...(profileId ? { profileId } : {}),
+        ...wanted,
+      });
+      if (selectionRef.current !== wanted) {
+        return;
       }
-      const next = updater(current);
-      persist(next, immediate);
-      return next;
-    });
+      selectionRef.current = null;
+      setSelectionFailed(false);
+      updatePlan((current) => keepProgress(loaded, current));
+    } catch {
+      if (selectionRef.current === wanted) {
+        selectionRef.current = null;
+        setSelectionFailed(true);
+      }
+    }
+  };
+
+  const toggleTarget = (campusId: string) => {
+    const targets = currentSelection()?.targetSchools ?? [];
+    const next = targets.includes(campusId)
+      ? targets.filter((id) => id !== campusId)
+      : [...targets, campusId];
+    if (next.length > 0) {
+      void changeSelection({ targetSchools: next });
+    }
   };
 
   const college = options?.community_colleges.find((item) => item.id === plan?.cc_id);
@@ -187,13 +192,14 @@ export function TransferTrackerView() {
 
   const selectedTargets = useMemo(() => new Set(plan?.target_school_ids ?? []), [plan]);
 
-  if (error && !plan) {
+  if (loadFailed && !plan) {
     return (
       <div className="page fade-up">
         <h1 className="page-title">{t.transfer.title}</h1>
-        <p className="mt-4 text-[15px] text-mute" role="alert">
-          {error}
-        </p>
+        <LoadError
+          message={t.transfer.error}
+          onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
+        />
       </div>
     );
   }
@@ -218,7 +224,7 @@ export function TransferTrackerView() {
         </Link>
       </div>
 
-      {!user ? (
+      {signedOut ? (
         <div className="mt-6 rounded-3xl border border-line bg-white px-4 py-4 sm:px-5">
           <p className="text-[15px] leading-6">{t.transfer.signInPrompt}</p>
           <button
@@ -238,7 +244,7 @@ export function TransferTrackerView() {
             className="field"
             value={plan.cc_id}
             onChange={(event) => {
-              void reloadPlan({ ccId: event.target.value });
+              void changeSelection({ ccId: event.target.value });
             }}
           >
             {options.community_colleges.map((item) => (
@@ -254,7 +260,7 @@ export function TransferTrackerView() {
             className="field"
             value={plan.major_slug}
             onChange={(event) => {
-              void reloadPlan({ major: event.target.value });
+              void changeSelection({ major: event.target.value });
             }}
           >
             {options.majors.map((item) => (
@@ -357,15 +363,7 @@ export function TransferTrackerView() {
                 key={campus.id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => {
-                  const next = active
-                    ? plan.target_school_ids.filter((id) => id !== campus.id)
-                    : [...plan.target_school_ids, campus.id];
-                  if (next.length === 0) {
-                    return;
-                  }
-                  void reloadPlan({ targetSchools: next });
-                }}
+                onClick={() => toggleTarget(campus.id)}
                 className={`touch rounded-full px-3 text-[13px] ${
                   active ? "bg-ink text-white" : "border border-line bg-white text-ink"
                 }`}
@@ -376,6 +374,11 @@ export function TransferTrackerView() {
           })}
         </div>
       </fieldset>
+      {selectionFailed ? (
+        <p className="mt-3 text-[14px]" role="alert">
+          {t.transfer.saveError}
+        </p>
+      ) : null}
 
       <section className="mt-8 grid gap-3 sm:grid-cols-3">
         <MetricCard
@@ -401,9 +404,9 @@ export function TransferTrackerView() {
         />
       </section>
 
-      {saveError ? (
+      {saveFailed ? (
         <p className="mt-4 text-[14px] text-ink" role="alert">
-          {saveError}
+          {t.transfer.saveError}
         </p>
       ) : null}
 
@@ -415,30 +418,7 @@ export function TransferTrackerView() {
             <button
               key={item.id}
               type="button"
-              onClick={() => {
-                updatePlan((current) => {
-                  const status = nextCourseStatus(item.status);
-                  const course_statuses = {
-                    ...current.course_statuses,
-                    [item.id]: { status },
-                  };
-                  const required = current.major_prep.filter((row) => row.priority === "required");
-                  const completed = required.filter((row) =>
-                    row.id === item.id ? status === "completed" : row.status === "completed",
-                  ).length;
-                  return {
-                    ...current,
-                    course_statuses,
-                    major_prep: current.major_prep.map((row) =>
-                      row.id === item.id ? { ...row, status } : row,
-                    ),
-                    metrics: {
-                      ...current.metrics,
-                      major_prep_completed: completed,
-                    },
-                  };
-                }, true);
-              }}
+              onClick={() => updatePlan((current) => cycleCourse(current, item.id), true)}
               className="touch flex w-full min-w-0 flex-col rounded-3xl border border-line bg-white px-4 py-4 text-left sm:px-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -475,47 +455,7 @@ export function TransferTrackerView() {
             <button
               key={area.id}
               type="button"
-              onClick={() => {
-                updatePlan((current) => {
-                  const status = nextCourseStatus(area.status);
-                  const cal_getc_statuses = {
-                    ...current.cal_getc_statuses,
-                    [area.id]: { status },
-                  };
-                  const completed = current.cal_getc.filter((row) =>
-                    row.counts_toward_eleven &&
-                    (row.id === area.id ? status === "completed" : row.status === "completed"),
-                  ).length;
-                  return {
-                    ...current,
-                    cal_getc_statuses,
-                    cal_getc: current.cal_getc.map((row) =>
-                      row.id === area.id ? { ...row, status } : row,
-                    ),
-                    metrics: {
-                      ...current.metrics,
-                      cal_getc_completed: completed,
-                      cal_getc_lab_completed:
-                        area.id === "5C" ? status === "completed" : current.metrics.cal_getc_lab_completed,
-                    },
-                    english_completed_count:
-                      Number(
-                        (area.id === "1A"
-                          ? status === "completed"
-                          : current.cal_getc.find((row) => row.id === "1A")?.status === "completed"),
-                      ) +
-                      Number(
-                        (area.id === "1B"
-                          ? status === "completed"
-                          : current.cal_getc.find((row) => row.id === "1B")?.status === "completed"),
-                      ),
-                    math_completed:
-                      area.id === "2"
-                        ? status === "completed"
-                        : current.cal_getc.find((row) => row.id === "2")?.status === "completed",
-                  };
-                }, true);
-              }}
+              onClick={() => updatePlan((current) => cycleCalGetcArea(current, area.id), true)}
               className="touch flex w-full min-w-0 items-center justify-between gap-3 rounded-3xl border border-line bg-white px-4 py-4 text-left sm:px-5"
             >
               <span className="min-w-0">

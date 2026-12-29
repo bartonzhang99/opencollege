@@ -11,7 +11,8 @@ export type MemoryTokenStorage = TokenStorage & {
   snapshot(): AuthTokens | null;
 };
 
-const ACCESS_KEY = "opencollege.access_token";
+/** Present in the browser's localStorage only while someone is signed in. */
+export const ACCESS_TOKEN_STORAGE_KEY = "opencollege.access_token";
 const REFRESH_KEY = "opencollege.refresh_token";
 
 export function createMemoryTokenStorage(
@@ -41,14 +42,14 @@ export function createLocalStorageTokenStorage(
   storage: KeyValueStorage,
 ): TokenStorage {
   return {
-    getAccessToken: () => storage.getItem(ACCESS_KEY),
+    getAccessToken: () => storage.getItem(ACCESS_TOKEN_STORAGE_KEY),
     getRefreshToken: () => storage.getItem(REFRESH_KEY),
     setTokens: (tokens) => {
-      storage.setItem(ACCESS_KEY, tokens.accessToken);
+      storage.setItem(ACCESS_TOKEN_STORAGE_KEY, tokens.accessToken);
       storage.setItem(REFRESH_KEY, tokens.refreshToken);
     },
     clear: () => {
-      storage.removeItem(ACCESS_KEY);
+      storage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
       storage.removeItem(REFRESH_KEY);
     },
   };

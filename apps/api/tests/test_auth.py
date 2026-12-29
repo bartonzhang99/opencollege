@@ -11,6 +11,7 @@ from src.integrations.google_auth.dtos import GoogleIdentityDto
 from src.integrations.google_auth.exceptions import GoogleTokenVerificationError
 from src.main import app
 from src.modules.auth.models.user import User
+from src.modules.auth.tokens import create_access_token
 from src.schemas.auth import ANONYMOUS_COUNSELOR_QUOTA, FREE_COUNSELOR_QUOTA
 
 REGISTER_PAYLOAD = {
@@ -169,7 +170,7 @@ async def test_me_requires_bearer_token(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_claim_anonymous_profile_on_register_and_login(client: AsyncClient) -> None:
+async def test_claim_anonymous_profile_on_register(client: AsyncClient) -> None:
     created = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
     assert created.status_code == 201
     profile_id = created.json()["id"]
@@ -188,20 +189,36 @@ async def test_claim_anonymous_profile_on_register_and_login(client: AsyncClient
     assert restored.status_code == 200
     assert restored.json()["profile"]["intendedMajor"] == "computer-science"
 
-    other = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
-    other_id = other.json()["id"]
+
+async def _visit_then_login(client: AsyncClient) -> tuple[str, dict]:
+    visited = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
+    profile_id = visited.json()["id"]
     login = await client.post(
         "/api/auth/login",
         json={
             "email": "student@example.com",
             "password": "correct-horse",
-            "claim_profile_id": other_id,
+            "claim_profile_id": profile_id,
         },
     )
-    assert login.status_code == 200
-    claimed = await client.get(f"/api/profiles/{other_id}", headers=auth_header(login.json()["access_token"]))
-    assert claimed.status_code == 200
-    assert claimed.json()["user_id"] == login.json()["user"]["id"]
+    assert login.status_code == 200, login.text
+    return profile_id, login.json()["user"]
+
+
+@pytest.mark.asyncio
+async def test_login_claims_a_profile_for_an_account_without_one(client: AsyncClient) -> None:
+    await register(client)
+    visited_id, user = await _visit_then_login(client)
+    assert user["profile_id"] == visited_id
+
+
+@pytest.mark.asyncio
+async def test_login_keeps_the_profile_the_account_already_has(client: AsyncClient) -> None:
+    own = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
+    own_id = own.json()["id"]
+    await register(client, claim_profile_id=own_id)
+    _, user = await _visit_then_login(client)
+    assert user["profile_id"] == own_id
 
 
 @pytest.mark.asyncio
@@ -493,3 +510,63 @@ async def test_legacy_sqlite_users_gain_google_sub_and_nullable_password(tmp_pat
     assert user_row[0] == "legacy@example.com"
     assert user_row[1] == "hash"
     assert user_row[2] is None
+
+
+NEW_PORTFOLIO = {
+    "name": "UCs",
+    "pathway": "ca_cc_transfer",
+    "entry_term": "Fall 2027",
+    "major_slug": "computer-science",
+    "school_ids": ["uc-berkeley"],
+    "cc_id": "de-anza",
+}
+OPTIONAL_SIGN_IN_ROUTES = [
+    ("GET", "/api/transfer-tracker/plan", None),
+    ("GET", "/api/plan", None),
+    ("POST", "/api/portfolios", NEW_PORTFOLIO),
+]
+
+
+async def _expired_token(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> str:
+    user_id = (await register(client))["user"]["id"]
+    with monkeypatch.context() as patch:
+        patch.setattr(settings, "jwt_access_token_expire_minutes", -1)
+        return create_access_token(user_id)
+
+
+async def _deactivated_user_token(client: AsyncClient) -> str:
+    registered = await register(client)
+    async with db_module.SessionLocal() as session:
+        user = await session.get(User, registered["user"]["id"])
+        assert user is not None
+        user.is_active = False
+        await session.commit()
+    return registered["access_token"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("method", "path", "body"), OPTIONAL_SIGN_IN_ROUTES)
+async def test_optional_sign_in_rejects_bad_tokens_and_accepts_no_token(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+    method: str,
+    path: str,
+    body: dict[str, object] | None,
+) -> None:
+    signed_out = await client.request(method, path, json=body)
+    assert signed_out.is_success, signed_out.text
+
+    bad_tokens = {
+        "malformed": "not-a-token",
+        "expired": await _expired_token(client, monkeypatch),
+    }
+    for reason, token in bad_tokens.items():
+        response = await client.request(method, path, json=body, headers=auth_header(token))
+        assert response.status_code == 401, reason
+
+
+@pytest.mark.asyncio
+async def test_optional_sign_in_rejects_a_deactivated_user(client: AsyncClient) -> None:
+    token = await _deactivated_user_token(client)
+    response = await client.get("/api/transfer-tracker/plan", headers=auth_header(token))
+    assert response.status_code == 401

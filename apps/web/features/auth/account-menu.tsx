@@ -26,7 +26,7 @@ function initialFor(user: AuthUser): string {
 
 export function AccountMenu() {
   const { t } = useLanguage();
-  const { user, openAuth, signOut } = useAuth();
+  const { user, reconnecting, openAuth, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -42,6 +42,14 @@ export function AccountMenu() {
     window.addEventListener("mousedown", onPointer);
     return () => window.removeEventListener("mousedown", onPointer);
   }, [open]);
+
+  if (reconnecting) {
+    return (
+      <span className="touch inline-flex items-center px-3 text-[13px] text-mute" role="status">
+        {t.nav.reconnecting}
+      </span>
+    );
+  }
 
   if (!user) {
     return (
