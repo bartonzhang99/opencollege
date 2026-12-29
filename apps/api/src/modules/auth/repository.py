@@ -1,9 +1,7 @@
-from datetime import datetime
-
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
-from src.models.orm import utcnow
+from src.models.ids import utcnow
 from src.modules.auth.dtos.refresh_token import RefreshTokenDto
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.errors import DuplicateEmailError
@@ -41,6 +39,18 @@ class UserRepository(EntityRepository[User, UserDto]):
         except IntegrityError as exc:
             raise DuplicateEmailError() from exc
 
+    async def lock_by_id(self, user_id: str) -> UserDto | None:
+        """Read the account as it is now, and hold it until the transaction ends."""
+        result = await self._session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(updated_at=User.updated_at)
+            .returning(User)
+            .execution_options(synchronize_session=False, populate_existing=True, **SKIP_HISTORY)
+        )
+        entity = result.scalar_one_or_none()
+        return self._to_dto(entity) if entity is not None else None
+
     async def increment_counselor_queries_below_limit(self, user_id: str, limit: int) -> bool:
         """Count one query in a single statement. Return False once the limit is reached."""
         result = await self._session.execute(
@@ -67,11 +77,21 @@ class RefreshTokenRepository(EntityRepository[RefreshToken, RefreshTokenDto]):
             select(RefreshToken).where(RefreshToken.token_hash == token_hash)
         )
 
-    async def revoke_by_id(self, token_id: str, *, when: datetime | None = None) -> RefreshTokenDto | None:
-        result = await self._session.execute(select(RefreshToken).where(RefreshToken.id == token_id))
-        entity = result.scalar_one_or_none()
-        if entity is None:
-            return None
-        entity.revoked_at = when or utcnow()
-        await self._session.flush()
-        return refresh_token_mapper.to_dto(entity)
+    async def revoke_if_active(self, token_id: str) -> bool:
+        """Use up one token in a single statement. Return False if another request was first."""
+        result = await self._session.execute(
+            update(RefreshToken)
+            .where(RefreshToken.id == token_id, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=utcnow())
+            .returning(RefreshToken.id)
+            .execution_options(synchronize_session=False)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def revoke_all_for_user(self, user_id: str) -> None:
+        await self._session.execute(
+            update(RefreshToken)
+            .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=utcnow())
+            .execution_options(synchronize_session=False)
+        )

@@ -373,7 +373,7 @@ async def test_google_login_creates_user_and_claims_profile(
 
 
 @pytest.mark.asyncio
-async def test_google_login_links_existing_password_user(
+async def test_google_login_takes_over_an_unverified_password_account(
     client: AsyncClient,
     google_verifier: FakeGoogleAuthVerifier,
 ) -> None:
@@ -392,13 +392,26 @@ async def test_google_login_links_existing_password_user(
     async with db_module.SessionLocal() as db_session:
         user = (await db_session.execute(select(User).where(User.email == "student@example.com"))).scalar_one()
         assert user.google_sub == "google-sub-linked"
-        assert user.password_hash is not None
+        assert user.password_hash is None
+
+    old_access = await client.get("/api/auth/me", headers=auth_header(registered["access_token"]))
+    assert old_access.status_code == 401
+    old_refresh = await client.post("/api/auth/refresh", json={"refresh_token": registered["refresh_token"]})
+    assert old_refresh.status_code == 401
+    me = await client.get("/api/auth/me", headers=auth_header(response.json()["access_token"]))
+    assert me.status_code == 200
+    renewed = await client.post("/api/auth/refresh", json={"refresh_token": response.json()["refresh_token"]})
+    assert renewed.status_code == 200
+    again = await client.post("/api/auth/google", json={"id_token": "link-token"})
+    assert again.status_code == 200
+    me = await client.get("/api/auth/me", headers=auth_header(renewed.json()["access_token"]))
+    assert me.status_code == 200, "a later Google sign-in must not end other sessions"
 
     password_login = await client.post(
         "/api/auth/login",
         json={"email": "student@example.com", "password": "correct-horse"},
     )
-    assert password_login.status_code == 200
+    assert password_login.status_code == 401
 
 
 @pytest.mark.asyncio

@@ -22,3 +22,4 @@ class UserDto:
     created_at: datetime
     updated_at: datetime
     google_sub: str | None = None
+    token_version: int = 0
