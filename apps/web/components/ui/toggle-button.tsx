@@ -19,9 +19,9 @@ export function ToggleButton({
       aria-pressed={pressed}
       onClick={onClick}
       className={buttonClass({
-        variant: pressed ? "primary" : "secondary",
+        variant: pressed ? "primary" : "unselected",
         size,
-        className: pressed ? "shrink-0" : "shrink-0 bg-white",
+        className: "shrink-0",
       })}
     >
       {children}

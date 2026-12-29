@@ -4,6 +4,7 @@ const VARIANTS = {
   primary: "bg-ink text-white",
   secondary: "border border-line",
   outline: "border border-ink",
+  unselected: "border border-line bg-white",
   text: "text-mute underline",
 } as const;
 

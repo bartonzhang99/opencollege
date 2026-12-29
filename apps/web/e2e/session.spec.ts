@@ -93,6 +93,34 @@ test("an answer that arrives after signing out is dropped", async ({ page, conte
   expect(await page.evaluate(() => localStorage.getItem("opencollege.profile_id"))).not.toBe(late);
 });
 
+test("a save that finishes after signing out is dropped", async ({ page, context, request }) => {
+  await useSession(context, await register(request));
+  await page.goto("/plan");
+  await expect(page.getByRole("button", { name: "New portfolio" })).toBeVisible();
+  const profileId = () => page.evaluate(() => localStorage.getItem("opencollege.profile_id"));
+  const accountProfileId = await profileId();
+  expect(accountProfileId).not.toBeNull();
+  let release = () => {};
+  const signedOut = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/portfolios/*/steps/*", async (route) => {
+    const response = await route.fetch();
+    await signedOut;
+    await route.fulfill({ response });
+  });
+  const saving = page.waitForRequest((sent) => sent.method() === "PATCH");
+  await page.getByRole("button", { name: /^(Start|Mark done)/ }).click();
+  await saving;
+  await signOut(page);
+  // The visitor's own page has loaded, so nothing else will store an id after the late answer.
+  await expect.poll(profileId).not.toBe(accountProfileId);
+  await expect.poll(profileId).not.toBeNull();
+  const answered = page.waitForResponse((response) => response.request().method() === "PATCH");
+  release();
+  await (await answered).finished();
+  await page.waitForTimeout(200);
+  expect(await profileId()).not.toBe(accountProfileId);
+});
+
 test("signing out in one tab signs out the other", async ({ page, context, request }) => {
   await useSession(context, await register(request));
   const other = await context.newPage();

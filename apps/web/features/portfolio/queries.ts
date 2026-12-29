@@ -3,8 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAuth } from "@/features/auth/auth-provider";
 import { api } from "@/lib/api";
+import { currentOwner, PERSONAL_KEY, VISITOR } from "@/lib/owner";
 import { loadProfile, loadProfileId, saveProfile, saveProfileId } from "@/lib/profile-store";
-import { PERSONAL_KEY, VISITOR } from "@/lib/query-provider";
 
 const keys = {
   all: (owner: string) => [PERSONAL_KEY, owner, "portfolios"] as const,
@@ -18,18 +18,22 @@ function useOwner(): string {
   return useAuth().user?.id ?? VISITOR;
 }
 
-// A query is aborted when its page closes or the person signs out. Its answer must not be stored
-// after that, or the next person on this device would get this one's profile id.
+/** Stores the profile id from an answer, unless someone else signed in or out while waiting. */
+function rememberProfileId(owner: string, profileId: string | null): void {
+  if (profileId && currentOwner() === owner) {
+    saveProfileId(profileId);
+  }
+}
+
 export function usePortfolios() {
   const { ready } = useAuth();
+  const owner = useOwner();
   return useQuery({
-    queryKey: keys.dashboard(useOwner()),
+    queryKey: keys.dashboard(owner),
     enabled: ready,
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       const dashboard = await api().getPortfolios(loadProfileId() ?? undefined);
-      if (dashboard.profile_id && !signal.aborted) {
-        saveProfileId(dashboard.profile_id);
-      }
+      rememberProfileId(owner, dashboard.profile_id);
       return dashboard;
     },
   });
@@ -37,14 +41,13 @@ export function usePortfolios() {
 
 export function usePortfolio(portfolioId: string) {
   const { ready } = useAuth();
+  const owner = useOwner();
   return useQuery({
-    queryKey: keys.workspace(useOwner(), portfolioId),
+    queryKey: keys.workspace(owner, portfolioId),
     enabled: ready,
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       const workspace = await api().getPortfolio(portfolioId, loadProfileId() ?? undefined);
-      if (!signal.aborted) {
-        saveProfileId(workspace.profile_id);
-      }
+      rememberProfileId(owner, workspace.profile_id);
       return workspace;
     },
   });
@@ -58,15 +61,16 @@ export function usePortfolioChange() {
     async (change: (profile: { profile_id?: string }) => Promise<PortfolioMutationDto>) => {
       const profileId = loadProfileId();
       const saved = await change(profileId ? { profile_id: profileId } : {});
+      if (currentOwner() !== owner) {
+        return saved;
+      }
       // A load that started before the change must not put the old data back.
       await queryClient.cancelQueries({ queryKey: keys.all(owner) });
       queryClient.setQueryData(keys.dashboard(owner), saved.dashboard);
       if (saved.workspace) {
         queryClient.setQueryData(keys.workspace(owner, saved.workspace.portfolio.id), saved.workspace);
       }
-      if (saved.dashboard.profile_id) {
-        saveProfileId(saved.dashboard.profile_id);
-      }
+      rememberProfileId(owner, saved.dashboard.profile_id);
       return saved;
     },
     [queryClient, owner],
@@ -74,17 +78,18 @@ export function usePortfolioChange() {
 }
 
 async function loadRoadmap(
+  owner: string,
   linkedProfileId: string | null,
-  signal: AbortSignal,
 ): Promise<RoadmapDto | null> {
   let profile = loadProfile();
   if (!profile && linkedProfileId) {
     try {
       const saved = await api().getMyProfile();
-      if (!signal.aborted) {
-        saveProfile(saved.profile);
-        saveProfileId(saved.id);
+      if (currentOwner() !== owner) {
+        return null;
       }
+      saveProfile(saved.profile);
+      saveProfileId(saved.id);
       profile = saved.profile;
     } catch (error) {
       // A new account is linked to a profile before it has any answers to plan from.
@@ -100,10 +105,11 @@ async function loadRoadmap(
 /** The course roadmap, or null when the student has not answered the onboarding questions. */
 export function useRoadmap() {
   const { user, ready } = useAuth();
+  const owner = useOwner();
   const linkedProfileId = user?.profile_id ?? null;
   return useQuery({
-    queryKey: keys.roadmap(useOwner(), linkedProfileId),
+    queryKey: keys.roadmap(owner, linkedProfileId),
     enabled: ready,
-    queryFn: ({ signal }) => loadRoadmap(linkedProfileId, signal),
+    queryFn: () => loadRoadmap(owner, linkedProfileId),
   });
 }
