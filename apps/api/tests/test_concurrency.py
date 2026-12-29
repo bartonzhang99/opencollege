@@ -13,6 +13,7 @@ from src.modules.auth.errors import AuthError
 from src.modules.auth.repository import RefreshTokenRepository, UserRepository
 from src.modules.auth.service import AuthService
 from src.shared.unit_of_work import unit_of_work
+from tests.test_auth import FakeGoogleAuthVerifier
 
 PROFILE = {
     "track": "undergrad",
@@ -103,7 +104,7 @@ CREDENTIALS = {"email": "race@example.com", "password": "long-password-1"}
 
 
 def _auth(session: AsyncSession) -> AuthService:
-    return AuthService(UserRepository(session), RefreshTokenRepository(session), None)  # type: ignore[arg-type]
+    return AuthService(UserRepository(session), RefreshTokenRepository(session), FakeGoogleAuthVerifier())
 
 
 async def _google_sign_in() -> TokenPairDto:
@@ -145,6 +146,6 @@ async def test_a_password_checked_before_a_google_sign_in_is_refused(client: Asy
     async with db.SessionLocal() as session:
         users = UserRepository(session)
         with patch.object(users, "find_by_email", AsyncMock(return_value=stale)), pytest.raises(AuthError):
-            await AuthService(users, RefreshTokenRepository(session), None).verify_user_credentials(  # type: ignore[arg-type]
+            await AuthService(users, RefreshTokenRepository(session), FakeGoogleAuthVerifier()).verify_user_credentials(
                 email=CREDENTIALS["email"], password=CREDENTIALS["password"]
             )

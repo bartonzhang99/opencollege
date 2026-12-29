@@ -29,7 +29,7 @@ def refresh_expiry() -> datetime:
     return datetime.now(UTC) + timedelta(days=settings.jwt_refresh_token_expire_days)
 
 
-def create_access_token(user_id: str, token_version: int = 0) -> str:
+def create_access_token(user_id: str, token_version: int) -> str:
     expires = datetime.now(UTC) + timedelta(minutes=settings.jwt_access_token_expire_minutes)
     payload = {"sub": user_id, "typ": ACCESS_TOKEN_TYPE, "ver": token_version, "exp": expires}
     return jwt.encode(payload, settings.jwt_secret, algorithm=JWT_ALGORITHM)

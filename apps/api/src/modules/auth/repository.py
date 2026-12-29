@@ -11,6 +11,7 @@ from src.modules.auth.models.refresh_token import RefreshToken
 from src.modules.auth.models.user import User
 from src.shared.history import SKIP_HISTORY
 from src.shared.repository import EntityRepository
+from src.shared.sql import lock_row
 
 
 class UserRepository(EntityRepository[User, UserDto]):
@@ -41,14 +42,7 @@ class UserRepository(EntityRepository[User, UserDto]):
 
     async def lock_by_id(self, user_id: str) -> UserDto | None:
         """Read the account as it is now, and hold it until the transaction ends."""
-        result = await self._session.execute(
-            update(User)
-            .where(User.id == user_id)
-            .values(updated_at=User.updated_at)
-            .returning(User)
-            .execution_options(synchronize_session=False, populate_existing=True, **SKIP_HISTORY)
-        )
-        entity = result.scalar_one_or_none()
+        entity = await lock_row(self._session, User, user_id)
         return self._to_dto(entity) if entity is not None else None
 
     async def increment_counselor_queries_below_limit(self, user_id: str, limit: int) -> bool:

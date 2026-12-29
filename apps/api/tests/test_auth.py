@@ -415,6 +415,31 @@ async def test_google_login_takes_over_an_unverified_password_account(
 
 
 @pytest.mark.asyncio
+async def test_google_login_cleans_an_account_linked_with_its_password(
+    client: AsyncClient,
+    google_verifier: FakeGoogleAuthVerifier,
+) -> None:
+    registered = await register(client)
+    async with db_module.SessionLocal() as db_session:
+        user = await db_session.get(User, registered["user"]["id"])
+        assert user is not None
+        user.google_sub = "google-sub-old"
+        await db_session.commit()
+    google_verifier.identities["old-link"] = _google_identity(sub="google-sub-old", email="student@example.com")
+    response = await client.post("/api/auth/google", json={"id_token": "old-link"})
+    assert response.status_code == 200, response.text
+
+    login = await client.post(
+        "/api/auth/login", json={"email": "student@example.com", "password": "correct-horse"}
+    )
+    access = await client.get("/api/auth/me", headers=auth_header(registered["access_token"]))
+    refresh = await client.post("/api/auth/refresh", json={"refresh_token": registered["refresh_token"]})
+    assert (login.status_code, access.status_code, refresh.status_code) == (401, 401, 401)
+    me = await client.get("/api/auth/me", headers=auth_header(response.json()["access_token"]))
+    assert me.status_code == 200
+
+
+@pytest.mark.asyncio
 async def test_google_only_user_password_login_returns_401(
     client: AsyncClient,
     google_verifier: FakeGoogleAuthVerifier,

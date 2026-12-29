@@ -64,7 +64,7 @@ class AuthService:
             raise AuthError(401, "Invalid email or password")
         # A Google sign-in may have removed this password while it was being checked.
         locked = await self._users.lock_by_id(user.id)
-        if locked is None or locked.password_hash != user.password_hash:
+        if locked is None or not locked.is_active or locked.password_hash != user.password_hash:
             raise AuthError(401, "Invalid email or password")
         return locked
 
@@ -82,6 +82,9 @@ class AuthService:
         user = await self._users.find_by_google_sub(identity.sub)
         if user is None:
             user = await self._link_or_create_google_user(identity, preferred_locale)
+        elif user.password_hash is not None:
+            # Linked before linking removed the password.
+            user = await self._link_google_identity(user.id, identity)
         if not user.is_active:
             raise AuthError(401, "Invalid Google credential")
         return user
@@ -120,8 +123,8 @@ class AuthService:
         user = await self._users.lock_by_id(user_id)
         if user is None or (user.google_sub and user.google_sub != identity.sub):
             raise AuthError(401, "Invalid Google credential")
-        if user.google_sub == identity.sub:
-            return user  # A parallel sign-in linked it first.
+        if user.google_sub == identity.sub and user.password_hash is None:
+            return user  # A parallel sign-in finished this first.
         await self._refresh_tokens.revoke_all_for_user(user.id)
         return await self._users.update(
             replace(user, google_sub=identity.sub, password_hash=None, token_version=user.token_version + 1)
