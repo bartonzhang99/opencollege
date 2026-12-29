@@ -13,10 +13,6 @@ def to_dto(entity: RefreshToken) -> RefreshTokenDto:
     )
 
 
-def to_dtos(entities: list[RefreshToken]) -> list[RefreshTokenDto]:
-    return [to_dto(entity) for entity in entities]
-
-
 def to_entity(dto: RefreshTokenDto) -> RefreshToken:
     return RefreshToken(
         id=dto.id,

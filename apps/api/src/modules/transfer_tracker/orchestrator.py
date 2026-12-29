@@ -1,14 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.auth.dtos.user import UserDto
-from src.modules.transfer_tracker.dtos.plan import HydratedPlanDto
-from src.modules.transfer_tracker.errors import TransferTrackerError
 from src.modules.transfer_tracker.mappers import plan as plan_mapper
 from src.modules.transfer_tracker.requests.progress import SaveTransferProgressRequest
 from src.modules.transfer_tracker.responses.plan import HydratedPlanResponse, TransferTrackerOptionsResponse
 from src.modules.transfer_tracker.service import TransferTrackerService
 from src.schemas.api import CcTransferProfile
-from src.services.profile import ProfileError, ProfileService
+from src.services.profile import ProfileService
+from src.shared.unit_of_work import unit_of_work
 
 
 class TransferTrackerOrchestrator:
@@ -42,8 +41,8 @@ class TransferTrackerOrchestrator:
         if resolved_profile_id:
             saved = await self._tracker.find_plan_by_profile_id(resolved_profile_id)
             if saved is not None and user is not None:
-                saved = await self._tracker.attach_plan_to_user(resolved_profile_id, user.id)
-                await self._session.commit()
+                async with unit_of_work(self._session):
+                    saved = await self._tracker.attach_plan_to_user(resolved_profile_id, user.id)
         if saved is None and user is not None:
             saved = await self._tracker.find_plan_by_user_id(user.id)
             if saved is not None:
@@ -71,7 +70,7 @@ class TransferTrackerOrchestrator:
         user: UserDto | None,
         request: SaveTransferProgressRequest,
     ) -> HydratedPlanResponse:
-        try:
+        async with unit_of_work(self._session):
             profile_id = await self._profiles.resolve_or_create_profile_id(
                 user=user,
                 profile_id=request.profile_id,
@@ -82,23 +81,7 @@ class TransferTrackerOrchestrator:
                 user_id=user.id if user is not None else None,
                 request=request,
             )
-            await self._session.commit()
-        except (TransferTrackerError, ProfileError):
-            await self._session.rollback()
-            raise
-        hydrated: HydratedPlanDto = self._tracker.hydrate_plan(
-            profile_id=saved.profile_id,
-            cc_id=saved.cc_id,
-            major_slug=saved.major_slug,
-            target_school_ids=saved.target_school_ids,
-            current_gpa=saved.current_gpa,
-            completed_transferable_units=saved.completed_transferable_units,
-            english_completed_count=saved.english_completed_count,
-            math_completed=saved.math_completed,
-            course_statuses=saved.course_statuses,
-            cal_getc_statuses=saved.cal_getc_statuses,
-        )
-        return plan_mapper.to_response(hydrated)
+        return plan_mapper.to_response(self._tracker.hydrate_saved_plan(saved))
 
     def _profile_from_progress(self, request: SaveTransferProgressRequest) -> CcTransferProfile:
         return CcTransferProfile(

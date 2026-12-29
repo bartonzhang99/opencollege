@@ -26,16 +26,12 @@ from src.schemas.api import (
     CourseRequirement,
     Deadline,
     InstitutionDetail,
-    LocalizedText,
     Major,
     Requirement,
-    SourceCitation,
     TransferPathway,
 )
-
-
-def L(en: str, zh: str) -> LocalizedText:
-    return LocalizedText.model_validate({"en": en, "zh-Hans": zh})
+from src.shared.citation import SourceCitation
+from src.shared.localized import localized
 
 
 def visa_checklist() -> list[Requirement]:
@@ -56,7 +52,7 @@ def course(
 ) -> CourseRequirement:
     return CourseRequirement(
         code=code,
-        title=L(en, zh),
+        title=localized(en, zh),
         units=units,
         area=area,
         citation=citation,

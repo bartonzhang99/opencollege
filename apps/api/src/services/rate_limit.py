@@ -4,12 +4,16 @@ import time
 from collections import defaultdict, deque
 
 from src.config import settings
+from src.shared.errors import DomainError
 
 
-class CounselorRateLimitExceeded(Exception):
+class CounselorRateLimitExceeded(DomainError):
     def __init__(self, retry_after_seconds: int) -> None:
-        super().__init__("Too many counselor requests. Retry later.")
-        self.retry_after_seconds = retry_after_seconds
+        super().__init__(
+            429,
+            "Too many counselor requests. Retry later.",
+            headers={"Retry-After": str(retry_after_seconds)},
+        )
 
 
 class CounselorRateLimitService:

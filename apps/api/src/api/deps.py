@@ -9,7 +9,6 @@ from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrato
 from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
 from src.modules.application_plan.service import ApplicationPlanService
 from src.modules.auth.dtos.user import UserDto
-from src.modules.auth.errors import AuthError
 from src.modules.auth.orchestrator import AuthOrchestrator
 from src.modules.auth.repository import RefreshTokenRepository, UserRepository
 from src.modules.auth.service import AuthService
@@ -277,10 +276,7 @@ async def get_current_user(
     user_id = decode_access_token(credentials.credentials)
     if user_id is None:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    try:
-        user = await auth.get_active_user(user_id)
-    except AuthError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    user = await auth.get_active_user(user_id)
     record_changes_as(session, user.id)
     return user
 

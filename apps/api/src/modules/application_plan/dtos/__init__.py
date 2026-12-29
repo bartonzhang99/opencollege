@@ -1,10 +1,8 @@
 from src.modules.application_plan.dtos.plan import (
     ApplicationPlanDto,
     ApplicationPlanTaskDto,
-    CitationDto,
     CollegeOptionDto,
     HydratedApplicationPlanDto,
-    LocalizedTextDto,
     MajorOptionDto,
     Pathway,
     PlanOptionsDto,
@@ -21,10 +19,8 @@ from src.modules.application_plan.dtos.plan import (
 __all__ = [
     "ApplicationPlanDto",
     "ApplicationPlanTaskDto",
-    "CitationDto",
     "CollegeOptionDto",
     "HydratedApplicationPlanDto",
-    "LocalizedTextDto",
     "MajorOptionDto",
     "Pathway",
     "PlanOptionsDto",

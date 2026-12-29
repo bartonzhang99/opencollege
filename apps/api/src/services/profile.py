@@ -7,13 +7,11 @@ from src.modules.auth.dtos.user import UserDto
 from src.repositories.student_profile import StudentProfileRepository
 from src.schemas.api import StudentProfile
 from src.schemas.auth import SavedProfileResponse
+from src.shared.errors import DomainError
 
 
-class ProfileError(Exception):
-    def __init__(self, status_code: int, detail: str) -> None:
-        super().__init__(detail)
-        self.status_code = status_code
-        self.detail = detail
+class ProfileError(DomainError):
+    pass
 
 
 class ProfileService:

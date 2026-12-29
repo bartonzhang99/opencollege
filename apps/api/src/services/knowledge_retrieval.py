@@ -1,6 +1,7 @@
 from src.repositories.institution import InstitutionRepository
 from src.repositories.pathway import PathwayRepository
-from src.schemas.api import InstitutionDetail, SourceCitation, TransferPathway
+from src.schemas.api import InstitutionDetail, TransferPathway
+from src.shared.citation import SourceCitation
 
 
 class KnowledgeRetrievalService:

@@ -3,7 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.auth.dtos.user import UserDto
 from src.schemas.api import StudentProfile
 from src.schemas.auth import SavedProfileResponse
-from src.services.profile import ProfileError, ProfileService
+from src.services.profile import ProfileService
+from src.shared.unit_of_work import unit_of_work
 
 
 class ProfileOrchestrator:
@@ -18,13 +19,9 @@ class ProfileOrchestrator:
         user: UserDto | None,
         profile_id: str | None,
     ) -> SavedProfileResponse:
-        try:
+        async with unit_of_work(self._session):
             result = await self._profiles.save(profile, user=user, profile_id=profile_id)
-            await self._session.commit()
             return result
-        except ProfileError:
-            await self._session.rollback()
-            raise
 
     async def get(self, profile_id: str, *, user: UserDto | None) -> SavedProfileResponse:
         return await self._profiles.get(profile_id, user=user)

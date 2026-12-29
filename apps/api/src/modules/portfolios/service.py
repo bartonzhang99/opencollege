@@ -11,7 +11,6 @@ from src.modules.application_plan.data.plan_catalog import (
 )
 from src.modules.application_plan.dtos.plan import ApplicationPlanDto, ApplicationPlanTaskDto, Pathway
 from src.modules.application_plan.errors import ApplicationPlanError
-from src.modules.application_plan.mappers.plan import citation_from_catalog
 from src.modules.application_plan.service import ApplicationPlanService, _application_year, _entry_year, _readiness
 from src.modules.portfolios.data.catalog import (
     HERO_LABELS,
@@ -27,7 +26,6 @@ from src.modules.portfolios.data.catalog import (
 )
 from src.modules.portfolios.dtos.portfolio import (
     HeroDto,
-    LocalizedTextDto,
     MilestoneDto,
     PortfolioCardDto,
     PortfolioDashboardDto,
@@ -58,16 +56,14 @@ from src.modules.portfolios.requests.portfolio import (
 )
 from src.modules.transfer_tracker.dtos.plan import HydratedPlanDto
 from src.schemas.api import CcTransferProfile, StudentProfile, UndergradProfile
+from src.shared.citation import citation_from_catalog
+from src.shared.localized import LocalizedTextDto
 
 STAGE_ORDER: tuple[Stage, ...] = ("academics", "materials", "specifics", "submit")
 
 
-def _L(en: str, zh: str) -> LocalizedTextDto:
-    return LocalizedTextDto(en=en, zh_hans=zh)
-
-
 def _pair(value: tuple[str, str]) -> LocalizedTextDto:
-    return _L(value[0], value[1])
+    return LocalizedTextDto(value[0], value[1])
 
 
 class PortfolioService:
@@ -234,7 +230,7 @@ class PortfolioService:
             id=new_uuid(),
             profile_id=profile_id,
             user_id=user_id,
-            name=_L(request.name, request.name),
+            name=LocalizedTextDto(request.name, request.name),
             pathway=request.pathway,
             entry_term=request.entry_term,
             major_slug=request.major_slug,
@@ -258,7 +254,7 @@ class PortfolioService:
     ) -> PortfolioDto:
         self.assert_writable(portfolio, user_id)
         return await self._portfolios.update(
-            replace(portfolio, name=_L(name, name))
+            replace(portfolio, name=LocalizedTextDto(name, name))
         )
 
     async def delete_portfolio(self, portfolio: PortfolioDto, *, user_id: str | None) -> None:
@@ -369,7 +365,7 @@ class PortfolioService:
             ),
         )
         if name_zh != name_en:
-            created = await self._portfolios.update(replace(created, name=_L(name_en, name_zh)))
+            created = await self._portfolios.update(replace(created, name=LocalizedTextDto(name_en, name_zh)))
         return created, False
 
     async def update_step(
@@ -406,7 +402,7 @@ class PortfolioService:
             raise PortfolioError(400, "Shared and submission steps apply to the whole portfolio")
         existing = await self._steps.list_by_portfolio_ids([portfolio.id])
         now = utcnow()
-        title = _L(request.title, request.title)
+        title = LocalizedTextDto(request.title, request.title)
         step = PortfolioStepDto(
             id=new_uuid(),
             portfolio_id=portfolio.id,
@@ -523,12 +519,12 @@ class PortfolioService:
         else:
             status_key = "just_starting"
         if school is None:
-            name = _L(membership.school_id, membership.school_id)
+            name = LocalizedTextDto(membership.school_id, membership.school_id)
             kind = "private"
             tag = False
-            highlight = _L("Match", "匹配")
+            highlight = LocalizedTextDto("Match", "匹配")
         else:
-            name = _L(school["name"]["en"], school["name"]["zh_Hans"])
+            name = LocalizedTextDto(school["name"]["en"], school["name"]["zh_Hans"])
             kind = school["kind"]
             tag = school["tag_participates"]
             highlight = _pair(highlight_for(school, membership.tier))
@@ -664,13 +660,13 @@ class PortfolioService:
         return [
             MilestoneDto(
                 key="transfer_foundation",
-                title=_L("Transfer Foundation Complete", "转学基础已完成"),
-                detail=_L(
+                title=LocalizedTextDto("Transfer Foundation Complete", "转学基础已完成"),
+                detail=LocalizedTextDto(
                     "Shared academic steps are complete across your transfer portfolios.",
                     "转学组合里的共用学业步骤都已完成。",
                 )
                 if transfer_ready
-                else _L(
+                else LocalizedTextDto(
                     "Finish 60 transferable units, Cal-GETC, and major preparation.",
                     "完成 60 个可转学分、Cal-GETC 和专业先修。",
                 ),
@@ -678,13 +674,13 @@ class PortfolioService:
             ),
             MilestoneDto(
                 key="uc_tag",
-                title=_L("UC TAG Secured", "UC TAG 已锁定"),
-                detail=_L(
+                title=LocalizedTextDto("UC TAG Secured", "UC TAG 已锁定"),
+                detail=LocalizedTextDto(
                     "Every TAG step in your portfolios is done.",
                     "组合里的每一项 TAG 步骤都已完成。",
                 )
                 if tag_ready
-                else _L(
+                else LocalizedTextDto(
                     "Submit TAG for each participating campus, such as UC Davis.",
                     "为参加 TAG 的校区提交申请，例如 UC Davis。",
                 ),
@@ -692,13 +688,13 @@ class PortfolioService:
             ),
             MilestoneDto(
                 key="safety_locked",
-                title=_L("Safety Schools Locked In", "保底校已锁定"),
-                detail=_L(
+                title=LocalizedTextDto("Safety Schools Locked In", "保底校已锁定"),
+                detail=LocalizedTextDto(
                     "Your safety schools are ready to submit.",
                     "保底校已经可以提交。",
                 )
                 if safety_ready
-                else _L(
+                else LocalizedTextDto(
                     "Finish the steps for each safety school.",
                     "完成每所保底校的步骤。",
                 ),
@@ -706,13 +702,13 @@ class PortfolioService:
             ),
             MilestoneDto(
                 key="applications_submitted",
-                title=_L("Applications Submitted", "申请已提交"),
-                detail=_L(
+                title=LocalizedTextDto("Applications Submitted", "申请已提交"),
+                detail=LocalizedTextDto(
                     "Every submission step is done.",
                     "所有提交步骤都已完成。",
                 )
                 if submitted
-                else _L(
+                else LocalizedTextDto(
                     "Submit each application when its deadline arrives.",
                     "在截止日期前提交每一份申请。",
                 ),
@@ -752,7 +748,7 @@ class PortfolioService:
         if step.school_id is not None:
             record = school_by_id(step.school_id)
             if record is not None:
-                school_name = _L(record["name"]["en"], record["name"]["zh_Hans"])
+                school_name = LocalizedTextDto(record["name"]["en"], record["name"]["zh_Hans"])
         school_count = len(schools) if schools else 1
         moved = school_count if step.school_id is None else 1
         return StepViewDto(
@@ -819,7 +815,7 @@ class PortfolioService:
                 id=new_uuid(),
                 profile_id=profile_id,
                 user_id=user_id,
-                name=_L(str(starter["name_en"]), str(starter["name_zh"])),
+                name=LocalizedTextDto(str(starter["name_en"]), str(starter["name_zh"])),
                 pathway=starter["pathway"],
                 entry_term=str(starter["entry_term"]),
                 major_slug=str(starter["major_slug"]),
@@ -860,7 +856,7 @@ class PortfolioService:
                 id=new_uuid(),
                 profile_id=profile_id,
                 user_id=user_id,
-                name=_L(name_en, name_zh),
+                name=LocalizedTextDto(name_en, name_zh),
                 pathway=pathway,  # type: ignore[arg-type]
                 entry_term=entry_term,
                 major_slug=major_slug,
@@ -905,7 +901,7 @@ class PortfolioService:
                 id=new_uuid(),
                 profile_id=profile_id,
                 user_id=user_id,
-                name=_L(name_en, name_zh),
+                name=LocalizedTextDto(name_en, name_zh),
                 pathway=pathway,
                 entry_term=entry_term,
                 major_slug=major_slug,
@@ -1017,8 +1013,8 @@ class PortfolioService:
             template_key=task.template_key,
             stage=stage,
             scope=scope,
-            title=_L(task.title.en, task.title.zh_hans),
-            tip=_L(task.description.en, task.description.zh_hans),
+            title=LocalizedTextDto(task.title.en, task.title.zh_hans),
+            tip=LocalizedTextDto(task.description.en, task.description.zh_hans),
             status="todo",
             due_date=task.due_date,
             minutes=minutes_for(task.template_key),
@@ -1056,11 +1052,11 @@ class PortfolioService:
                         template_key="berkeley-cs-sequence",
                         stage="academics",
                         scope="school",
-                        title=_L(
+                        title=LocalizedTextDto(
                             "Check Berkeley CS 61A, 61B, and 61C equivalents",
                             "核对付克利 CS 61A、61B、61C 对应课程",
                         ),
-                        tip=_L(
+                        tip=LocalizedTextDto(
                             "Confirm the ASSIST articulation for Berkeley's lower-division CS sequence before you apply.",
                             "申请前在 ASSIST 确认伯克利低年级 CS 序列的课程对应。",
                         ),
@@ -1080,11 +1076,11 @@ class PortfolioService:
                         template_key=f"supplement-{school_id}",
                         stage="specifics",
                         scope="school",
-                        title=_L(
+                        title=LocalizedTextDto(
                             f"Draft {school['name']['en']} supplemental essays",
                             f"起草{school['name']['zh_Hans']}补充文书",
                         ),
-                        tip=_L(
+                        tip=LocalizedTextDto(
                             "Write the short answers this campus asks for in addition to the main essay.",
                             "除主文书外，完成该校要求的补充短文。",
                         ),

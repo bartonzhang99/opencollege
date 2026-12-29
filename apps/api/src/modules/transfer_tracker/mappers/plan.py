@@ -1,49 +1,33 @@
 import json
 from typing import Any
 
-from src.modules.transfer_tracker.data.articulation_catalog import Citation, Localized
 from src.modules.transfer_tracker.dtos.plan import (
-    CitationDto,
     CourseStatus,
     CourseStatusDto,
     HydratedPlanDto,
-    LocalizedTextDto,
     TransferPlanDto,
 )
 from src.modules.transfer_tracker.models.transfer_plan import TransferPlanRecord
 from src.modules.transfer_tracker.responses.plan import (
     ArticulatedCourseResponse,
     CalGetcAreaResponse,
-    CitationResponse,
     CourseStatusResponse,
     HydratedPlanResponse,
-    LocalizedTextResponse,
     MajorPrepItemResponse,
     ProgressMetricsResponse,
     TagEvaluationResponse,
     TagReasonResponse,
     TransferTrackerOptionsResponse,
 )
+from src.shared.citation import citation_to_response
+from src.shared.localized import localized_to_response
+from src.shared.parsing import parse_string_list
 
 
 def as_course_status(value: str) -> CourseStatus:
     if value in {"not_started", "in_progress", "completed"}:
         return value  # type: ignore[return-value]
     return "not_started"
-
-
-def localized_from_catalog(value: Localized) -> LocalizedTextDto:
-    return LocalizedTextDto(en=value["en"], zh_hans=value["zh_Hans"])
-
-
-def citation_from_catalog(value: Citation) -> CitationDto:
-    return CitationDto(
-        source_name=value["sourceName"],
-        source_url=value["sourceUrl"],
-        cycle_year=value["cycleYear"],
-        last_verified=value["lastVerified"],
-        snippet=value["snippet"],
-    )
 
 
 def _parse_status_map(raw: str) -> dict[str, CourseStatusDto]:
@@ -68,16 +52,6 @@ def _parse_status_map(raw: str) -> dict[str, CourseStatusDto]:
     return parsed
 
 
-def _parse_school_ids(raw: str) -> list[str]:
-    try:
-        payload = json.loads(raw or "[]")
-    except json.JSONDecodeError:
-        return []
-    if not isinstance(payload, list):
-        return []
-    return [item for item in payload if isinstance(item, str)]
-
-
 def to_dto(entity: TransferPlanRecord) -> TransferPlanDto:
     return TransferPlanDto(
         id=entity.id,
@@ -85,7 +59,7 @@ def to_dto(entity: TransferPlanRecord) -> TransferPlanDto:
         user_id=entity.user_id,
         cc_id=entity.cc_id,
         major_slug=entity.major_slug,
-        target_school_ids=_parse_school_ids(entity.target_school_ids_json),
+        target_school_ids=parse_string_list(entity.target_school_ids_json),
         current_gpa=entity.current_gpa,
         completed_transferable_units=entity.completed_transferable_units,
         english_completed_count=entity.english_completed_count,
@@ -94,10 +68,6 @@ def to_dto(entity: TransferPlanRecord) -> TransferPlanDto:
         cal_getc_statuses=_parse_status_map(entity.cal_getc_statuses_json),
         updated_at=entity.updated_at,
     )
-
-
-def to_dtos(entities: list[TransferPlanRecord]) -> list[TransferPlanDto]:
-    return [to_dto(entity) for entity in entities]
 
 
 def _status_map_json(statuses: dict[str, CourseStatusDto]) -> str:
@@ -125,20 +95,6 @@ def to_entity(dto: TransferPlanDto) -> TransferPlanRecord:
         course_statuses_json=_status_map_json(dto.course_statuses),
         cal_getc_statuses_json=_status_map_json(dto.cal_getc_statuses),
         updated_at=dto.updated_at,
-    )
-
-
-def localized_to_response(dto: LocalizedTextDto) -> LocalizedTextResponse:
-    return LocalizedTextResponse.model_validate({"en": dto.en, "zh-Hans": dto.zh_hans})
-
-
-def citation_to_response(dto: CitationDto) -> CitationResponse:
-    return CitationResponse(
-        sourceName=dto.source_name,
-        sourceUrl=dto.source_url,
-        cycleYear=dto.cycle_year,
-        lastVerified=dto.last_verified,
-        snippet=dto.snippet,
     )
 
 

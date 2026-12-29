@@ -26,7 +26,6 @@ from src.modules.transfer_tracker.dtos.plan import (
     CourseStatus,
     CourseStatusDto,
     HydratedPlanDto,
-    LocalizedTextDto,
     MajorPrepItemDto,
     ProgressMetricsDto,
     TagEvaluationDto,
@@ -36,16 +35,17 @@ from src.modules.transfer_tracker.dtos.plan import (
     TransferPlanDto,
 )
 from src.modules.transfer_tracker.errors import TransferTrackerError
-from src.modules.transfer_tracker.mappers import plan as plan_mapper
 from src.modules.transfer_tracker.repository import TransferPlanRepository
 from src.modules.transfer_tracker.requests.progress import SaveTransferProgressRequest
 from src.modules.transfer_tracker.responses.plan import (
     CalGetcAreaMetaResponse,
     CampusOptionResponse,
     CollegeOptionResponse,
-    MajorOptionResponse,
     TransferTrackerOptionsResponse,
 )
+from src.shared.citation import citation_from_catalog, citation_to_response
+from src.shared.localized import LocalizedTextDto, localized_from_catalog, localized_to_response
+from src.shared.major import MajorOption
 
 STATUS_CYCLE: dict[CourseStatus, CourseStatus] = {
     "not_started": "in_progress",
@@ -71,27 +71,27 @@ class TransferTrackerService:
             community_colleges=[
                 CollegeOptionResponse(
                     id=college["id"],
-                    name=plan_mapper.localized_to_response(plan_mapper.localized_from_catalog(college["name"])),
+                    name=localized_to_response(localized_from_catalog(college["name"])),
                     city=college["city"],
                     unit_system=college["unit_system"],
-                    citation=plan_mapper.citation_to_response(plan_mapper.citation_from_catalog(college["citation"])),
+                    citation=citation_to_response(citation_from_catalog(college["citation"])),
                 )
                 for college in list_colleges()
             ],
             majors=[
-                MajorOptionResponse(
+                MajorOption(
                     slug=major["slug"],
-                    name=plan_mapper.localized_to_response(plan_mapper.localized_from_catalog(major["name"])),
+                    name=localized_to_response(localized_from_catalog(major["name"])),
                 )
                 for major in MAJORS
             ],
             campuses=[
                 CampusOptionResponse(
                     id=campus["id"],
-                    name=plan_mapper.localized_to_response(plan_mapper.localized_from_catalog(campus["name"])),
+                    name=localized_to_response(localized_from_catalog(campus["name"])),
                     kind=campus["kind"],
                     tag_participates=campus["tag_participates"],
-                    citation=plan_mapper.citation_to_response(plan_mapper.citation_from_catalog(campus["citation"])),
+                    citation=citation_to_response(citation_from_catalog(campus["citation"])),
                 )
                 for campus in list_campuses()
             ],
@@ -99,17 +99,17 @@ class TransferTrackerService:
                 CalGetcAreaMetaResponse(
                     id=area["id"],
                     code=area["code"],
-                    title=plan_mapper.localized_to_response(plan_mapper.localized_from_catalog(area["title"])),
+                    title=localized_to_response(localized_from_catalog(area["title"])),
                     semester_units=area["semester_units"],
                     quarter_units=area["quarter_units"],
                     course_count=area["course_count"],
                     counts_toward_eleven=area["counts_toward_eleven"],
-                    citation=plan_mapper.citation_to_response(plan_mapper.citation_from_catalog(area["citation"])),
+                    citation=citation_to_response(citation_from_catalog(area["citation"])),
                 )
                 for area in CAL_GETC_AREAS
             ],
             citations=[
-                plan_mapper.citation_to_response(plan_mapper.citation_from_catalog(item))
+                citation_to_response(citation_from_catalog(item))
                 for item in (CAL_GETC, TAG, UC_TRANSFER)
             ],
         )
@@ -142,6 +142,24 @@ class TransferTrackerService:
             cc_id=DEFAULT_CC_ID,
             major_slug=DEFAULT_MAJOR_SLUG,
             target_school_ids=list(DEFAULT_TARGET_SCHOOL_IDS),
+        )
+
+    async def load_hydrated_plan(self, profile_id: str) -> HydratedPlanDto | None:
+        saved = await self.find_plan_by_profile_id(profile_id)
+        return self.hydrate_saved_plan(saved) if saved is not None else None
+
+    def hydrate_saved_plan(self, saved: TransferPlanDto) -> HydratedPlanDto:
+        return self.hydrate_plan(
+            profile_id=saved.profile_id,
+            cc_id=saved.cc_id,
+            major_slug=saved.major_slug,
+            target_school_ids=saved.target_school_ids,
+            current_gpa=saved.current_gpa,
+            completed_transferable_units=saved.completed_transferable_units,
+            english_completed_count=saved.english_completed_count,
+            math_completed=saved.math_completed,
+            course_statuses=saved.course_statuses,
+            cal_getc_statuses=saved.cal_getc_statuses,
         )
 
     def hydrate_plan(
@@ -211,10 +229,10 @@ class TransferTrackerService:
             cal_getc=cal_getc,
             tag_evaluations=tag_evaluations,
             citations=[
-                plan_mapper.citation_from_catalog(college["citation"]),
-                plan_mapper.citation_from_catalog(CAL_GETC),
-                plan_mapper.citation_from_catalog(TAG),
-                plan_mapper.citation_from_catalog(UC_TRANSFER),
+                citation_from_catalog(college["citation"]),
+                citation_from_catalog(CAL_GETC),
+                citation_from_catalog(TAG),
+                citation_from_catalog(UC_TRANSFER),
             ],
         )
 
@@ -235,8 +253,8 @@ class TransferTrackerService:
         if campus is None:
             raise TransferTrackerError(400, "Unknown target campus")
         rule = tag_rules().get(campus_id)
-        citation = plan_mapper.citation_from_catalog(rule["citation"] if rule else TAG)
-        campus_name = plan_mapper.localized_from_catalog(campus["name"])
+        citation = citation_from_catalog(rule["citation"] if rule else TAG)
+        campus_name = localized_from_catalog(campus["name"])
 
         reasons: list[TagReasonDto]
         if campus["kind"] == "csu" or rule is None or not rule["participates"]:
@@ -274,7 +292,7 @@ class TransferTrackerService:
             reasons.append(
                 TagReasonDto(
                     code="tag_major_excluded",
-                    message=plan_mapper.localized_from_catalog(note)
+                    message=localized_from_catalog(note)
                     if note
                     else LocalizedTextDto(
                         en=f"{campus['name']['en']} does not offer TAG for this major.",
@@ -459,19 +477,19 @@ class TransferTrackerService:
             items.append(
                 MajorPrepItemDto(
                     id=requirement["id"],
-                    title=plan_mapper.localized_from_catalog(requirement["title"]),
+                    title=localized_from_catalog(requirement["title"]),
                     priority=requirement["priority"],
                     courses=[
                         ArticulatedCourseDto(
                             code=course["code"],
-                            title=plan_mapper.localized_from_catalog(course["title"]),
+                            title=localized_from_catalog(course["title"]),
                             units=course["units"],
                         )
                         for course in requirement["courses"]
                     ],
                     status=stored.status,
                     grade=stored.grade,
-                    citation=plan_mapper.citation_from_catalog(requirement["citation"]),
+                    citation=citation_from_catalog(requirement["citation"]),
                 )
             )
         return items
@@ -487,12 +505,12 @@ class TransferTrackerService:
                 CalGetcAreaProgressDto(
                     id=area["id"],
                     code=area["code"],
-                    title=plan_mapper.localized_from_catalog(area["title"]),
+                    title=localized_from_catalog(area["title"]),
                     semester_units=area["semester_units"],
                     quarter_units=area["quarter_units"],
                     status=stored.status,
                     counts_toward_eleven=area["counts_toward_eleven"],
-                    citation=plan_mapper.citation_from_catalog(area["citation"]),
+                    citation=citation_from_catalog(area["citation"]),
                 )
             )
         return areas
