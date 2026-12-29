@@ -1,13 +1,12 @@
 import json
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.orm import StudentProfileRecord
 from src.modules.auth.models.user import User
 from src.schemas.api import StudentProfile
-from src.shared.history import SKIP_HISTORY
-from src.shared.sql import upsert
+from src.shared.sql import lock_row, upsert
 
 
 class StudentProfileRepository:
@@ -47,22 +46,10 @@ class StudentProfileRepository:
         )
 
     async def lock_by_id(self, profile_id: str) -> None:
-        # A no-op UPDATE takes the row lock on Postgres and the write lock on SQLite,
-        # which has no SELECT ... FOR UPDATE.
-        await self._session.execute(
-            update(StudentProfileRecord)
-            .where(StudentProfileRecord.id == profile_id)
-            .values(updated_at=StudentProfileRecord.updated_at)
-            .execution_options(synchronize_session=False, **SKIP_HISTORY)
-        )
+        await lock_row(self._session, StudentProfileRecord, profile_id)
 
     async def lock_owner(self, user_id: str) -> None:
-        await self._session.execute(
-            update(User)
-            .where(User.id == user_id)
-            .values(updated_at=User.updated_at)
-            .execution_options(synchronize_session=False, **SKIP_HISTORY)
-        )
+        await lock_row(self._session, User, user_id)
 
     async def save_payload(
         self,

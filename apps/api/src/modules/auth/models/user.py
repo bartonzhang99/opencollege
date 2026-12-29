@@ -29,6 +29,8 @@ class User(HistoryTracked, BaseEntity):
     plan_tier: Mapped[str] = mapped_column(String(32), default="free")
     counselor_queries_used: Mapped[int] = mapped_column(Integer, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Access tokens carry this number. Raising it cancels every access token issued before.
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
     def history_owner(self) -> Mapping[str, str]:
         return {"user_id": self.id}
