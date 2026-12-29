@@ -48,6 +48,7 @@ from src.services.quota import CounselorQuotaService
 from src.services.rate_limit import CounselorRateLimitService
 from src.services.roadmap import RoadmapService
 from src.services.transfer_eligibility import TransferEligibilityService
+from src.shared.history import record_changes_as
 
 bearer_scheme = HTTPBearer(auto_error=False)
 _counselor_rate_limiter = CounselorRateLimitService()
@@ -257,6 +258,7 @@ def application_plan_orchestrator(
 async def get_optional_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     auth: AuthService = Depends(auth_service),
+    session: AsyncSession = Depends(get_session),
 ) -> UserDto | None:
     if credentials is None or credentials.scheme.lower() != "bearer":
         return None
@@ -264,14 +266,17 @@ async def get_optional_user(
     if user_id is None:
         return None
     try:
-        return await auth.get_active_user(user_id)
+        user = await auth.get_active_user(user_id)
     except AuthError:
         return None
+    record_changes_as(session, user.id)
+    return user
 
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     auth: AuthService = Depends(auth_service),
+    session: AsyncSession = Depends(get_session),
 ) -> UserDto:
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="Authentication required")
@@ -279,9 +284,11 @@ async def get_current_user(
     if user_id is None:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
     try:
-        return await auth.get_active_user(user_id)
+        user = await auth.get_active_user(user_id)
     except AuthError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    record_changes_as(session, user.id)
+    return user
 
 
 def anonymous_counselor_key(request: Request) -> str:

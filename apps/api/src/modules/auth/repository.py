@@ -12,6 +12,7 @@ from src.modules.auth.mappers import refresh_token as refresh_token_mapper
 from src.modules.auth.mappers import user as user_mapper
 from src.modules.auth.models.refresh_token import RefreshToken
 from src.modules.auth.models.user import User
+from src.shared.history import SKIP_HISTORY
 
 
 class UserRepository:
@@ -67,7 +68,7 @@ class UserRepository:
             .where(User.id == user_id, User.counselor_queries_used < limit)
             .values(counselor_queries_used=User.counselor_queries_used + 1, updated_at=utcnow())
             .returning(User.id)
-            .execution_options(synchronize_session=False)
+            .execution_options(synchronize_session=False, **SKIP_HISTORY)
         )
         return result.scalar_one_or_none() is not None
 

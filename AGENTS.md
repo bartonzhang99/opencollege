@@ -30,7 +30,7 @@ Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still
 
 ## Repository and entity boundary
 
-- Repositories are the only layer allowed to import ORM `models/` or build SQLAlchemy queries.
+- Repositories are the only layer allowed to import ORM `models/` or build SQLAlchemy queries. The helpers they share, such as the history hook, live in `src/shared/`.
 - Repositories must map query results through `mappers/` before returning.
 - Never return raw ORM entities from repositories.
 - Never import ORM entities in controllers, orchestrators, or services.
@@ -44,6 +44,13 @@ Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still
 - Every `*_id` column that points at one of our tables has a foreign key with an explicit `ondelete`.
 - Every column with a fixed set of values has one `Literal` type in `dtos/`, and a matching `one_of(...)` check on the model.
 - If a duplicate row would be a bug, add a unique constraint. A check in Python is not enough.
+
+## History
+
+- Tables that hold work a student could lose extend `HistoryTracked` (`src/shared/history.py`). A change or delete then saves the old values in `<table>_history`, in the same transaction.
+- Change tracked rows through loaded objects, and delete them with `delete_tracked(...)`. A bulk `update()` or `delete()` raises an error. Pass `SKIP_HISTORY` only when the update touches no tracked column. The guard cannot see raw SQL or `on_conflict_do_update`, so do not use them to change tracked columns.
+- Never add secrets such as password hashes to a history table. Limit the columns with `__history_columns__`.
+- History is erased with the account, and after `HISTORY_RETENTION_DAYS`.
 
 ## Schema changes
 

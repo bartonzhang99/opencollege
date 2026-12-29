@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.ids import new_uuid
@@ -12,6 +12,7 @@ from src.modules.portfolios.models.portfolio import (
     PortfolioStepRecord,
     SchoolPortfolioRecord,
 )
+from src.shared.history import delete_tracked
 from src.shared.sql import upsert
 
 
@@ -66,16 +67,14 @@ class PortfolioRepository:
         return portfolio_mapper.portfolio_to_dto(entity)
 
     async def delete_by_id(self, portfolio_id: str) -> None:
-        await self._session.execute(
-            delete(PortfolioStepRecord).where(PortfolioStepRecord.portfolio_id == portfolio_id)
+        # The portfolio goes last: its steps and schools find their owner through it.
+        await delete_tracked(
+            self._session, PortfolioStepRecord, PortfolioStepRecord.portfolio_id == portfolio_id
         )
-        await self._session.execute(
-            delete(PortfolioSchoolRecord).where(PortfolioSchoolRecord.portfolio_id == portfolio_id)
+        await delete_tracked(
+            self._session, PortfolioSchoolRecord, PortfolioSchoolRecord.portfolio_id == portfolio_id
         )
-        await self._session.execute(
-            delete(SchoolPortfolioRecord).where(SchoolPortfolioRecord.id == portfolio_id)
-        )
-        await self._session.flush()
+        await delete_tracked(self._session, SchoolPortfolioRecord, SchoolPortfolioRecord.id == portfolio_id)
 
 
 class PortfolioSchoolRepository:
@@ -105,13 +104,12 @@ class PortfolioSchoolRepository:
         return [portfolio_mapper.school_to_dto(item) for item in entities]
 
     async def delete_school(self, portfolio_id: str, school_id: str) -> None:
-        await self._session.execute(
-            delete(PortfolioSchoolRecord).where(
-                PortfolioSchoolRecord.portfolio_id == portfolio_id,
-                PortfolioSchoolRecord.school_id == school_id,
-            )
+        await delete_tracked(
+            self._session,
+            PortfolioSchoolRecord,
+            PortfolioSchoolRecord.portfolio_id == portfolio_id,
+            PortfolioSchoolRecord.school_id == school_id,
         )
-        await self._session.flush()
 
 
 class PortfolioStepRepository:
@@ -171,17 +169,15 @@ class PortfolioStepRepository:
         return portfolio_mapper.step_to_dto(entity)
 
     async def delete_by_id(self, step_id: str) -> None:
-        await self._session.execute(delete(PortfolioStepRecord).where(PortfolioStepRecord.id == step_id))
-        await self._session.flush()
+        await delete_tracked(self._session, PortfolioStepRecord, PortfolioStepRecord.id == step_id)
 
     async def delete_for_school(self, portfolio_id: str, school_id: str) -> None:
-        await self._session.execute(
-            delete(PortfolioStepRecord).where(
-                PortfolioStepRecord.portfolio_id == portfolio_id,
-                PortfolioStepRecord.school_id == school_id,
-            )
+        await delete_tracked(
+            self._session,
+            PortfolioStepRecord,
+            PortfolioStepRecord.portfolio_id == portfolio_id,
+            PortfolioStepRecord.school_id == school_id,
         )
-        await self._session.flush()
 
 
 class PortfolioActivityRepository:

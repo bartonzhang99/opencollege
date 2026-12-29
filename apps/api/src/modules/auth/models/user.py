@@ -1,12 +1,24 @@
-from sqlalchemy import Boolean, Integer, String
+from collections.abc import Mapping
+
+from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.modules.auth.dtos.user import PlanTier, PreferredLocale
 from src.shared.entity import BaseEntity, one_of
+from src.shared.history import HistoryEntity, HistoryTracked
 
 
-class User(BaseEntity):
+class UserHistory(HistoryEntity):
+    __tablename__ = "users_history"
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+
+
+class User(HistoryTracked, BaseEntity):
     __tablename__ = "users"
+    __history_model__ = UserHistory
+    # Never add the password hash or the Google id.
+    __history_columns__ = frozenset({"plan_tier", "is_active"})
     __table_args__ = (one_of("plan_tier", PlanTier), one_of("preferred_locale", PreferredLocale))
 
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
@@ -17,3 +29,6 @@ class User(BaseEntity):
     plan_tier: Mapped[str] = mapped_column(String(32), default="free")
     counselor_queries_used: Mapped[int] = mapped_column(Integer, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    def history_owner(self) -> Mapping[str, str]:
+        return {"user_id": self.id}

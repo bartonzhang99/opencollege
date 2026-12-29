@@ -1,11 +1,19 @@
+from collections.abc import Mapping
+
 from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.shared.entity import BaseEntity
+from src.shared.history import HistoryTracked, ProfileHistoryEntity
 
 
-class TransferPlanRecord(BaseEntity):
+class TransferPlanHistory(ProfileHistoryEntity):
+    __tablename__ = "transfer_plans_history"
+
+
+class TransferPlanRecord(HistoryTracked, BaseEntity):
     __tablename__ = "transfer_plans"
+    __history_model__ = TransferPlanHistory
 
     profile_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("student_profiles.id", ondelete="CASCADE"), unique=True, index=True
@@ -20,3 +28,6 @@ class TransferPlanRecord(BaseEntity):
     math_completed: Mapped[bool] = mapped_column(Boolean, default=False)
     course_statuses_json: Mapped[str] = mapped_column(Text, default="{}")
     cal_getc_statuses_json: Mapped[str] = mapped_column(Text, default="{}")
+
+    def history_owner(self) -> Mapping[str, str]:
+        return {"profile_id": self.profile_id}

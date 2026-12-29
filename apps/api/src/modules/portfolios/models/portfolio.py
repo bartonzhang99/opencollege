@@ -1,15 +1,30 @@
+from collections.abc import Mapping
 from datetime import date
 
-from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, ScalarSelect, String, Text, UniqueConstraint, select
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.modules.application_plan.dtos.plan import Pathway, TaskStatus
 from src.modules.portfolios.dtos.portfolio import Scope, Stage, Tier
 from src.shared.entity import AppendOnlyEntity, BaseEntity, one_of
+from src.shared.history import HistoryTracked, ProfileHistoryEntity
 
 
-class SchoolPortfolioRecord(BaseEntity):
+class SchoolPortfolioHistory(ProfileHistoryEntity):
+    __tablename__ = "school_portfolios_history"
+
+
+class PortfolioSchoolHistory(ProfileHistoryEntity):
+    __tablename__ = "portfolio_schools_history"
+
+
+class PortfolioStepHistory(ProfileHistoryEntity):
+    __tablename__ = "portfolio_steps_history"
+
+
+class SchoolPortfolioRecord(HistoryTracked, BaseEntity):
     __tablename__ = "school_portfolios"
+    __history_model__ = SchoolPortfolioHistory
     __table_args__ = (one_of("pathway", Pathway),)
 
     profile_id: Mapped[str] = mapped_column(String(36), ForeignKey("student_profiles.id", ondelete="CASCADE"), index=True)
@@ -22,9 +37,20 @@ class SchoolPortfolioRecord(BaseEntity):
     cc_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
+    def history_owner(self) -> Mapping[str, str]:
+        return {"profile_id": self.profile_id}
 
-class PortfolioSchoolRecord(BaseEntity):
+
+def _profile_of(portfolio_id: str) -> ScalarSelect[str]:
+    """Flush changes to steps and schools before deleting their portfolio, or this finds no owner."""
+    return (
+        select(SchoolPortfolioRecord.profile_id).where(SchoolPortfolioRecord.id == portfolio_id).scalar_subquery()
+    )
+
+
+class PortfolioSchoolRecord(HistoryTracked, BaseEntity):
     __tablename__ = "portfolio_schools"
+    __history_model__ = PortfolioSchoolHistory
     __table_args__ = (
         UniqueConstraint("portfolio_id", "school_id", name="uq_portfolio_school"),
         one_of("tier", Tier),
@@ -39,9 +65,13 @@ class PortfolioSchoolRecord(BaseEntity):
     tier: Mapped[str] = mapped_column(String(16))
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
+    def history_owner(self) -> Mapping[str, ScalarSelect[str]]:
+        return {"profile_id": _profile_of(self.portfolio_id)}
 
-class PortfolioStepRecord(BaseEntity):
+
+class PortfolioStepRecord(HistoryTracked, BaseEntity):
     __tablename__ = "portfolio_steps"
+    __history_model__ = PortfolioStepHistory
     __table_args__ = (
         UniqueConstraint("portfolio_id", "template_key", name="uq_portfolio_steps_template"),
         one_of("stage", Stage),
@@ -69,6 +99,9 @@ class PortfolioStepRecord(BaseEntity):
     is_custom: Mapped[bool] = mapped_column(Boolean, default=False)
     source_label: Mapped[str | None] = mapped_column(String(180), nullable=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    def history_owner(self) -> Mapping[str, ScalarSelect[str]]:
+        return {"profile_id": _profile_of(self.portfolio_id)}
 
 
 class PortfolioActivityDayRecord(AppendOnlyEntity):

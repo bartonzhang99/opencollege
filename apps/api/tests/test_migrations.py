@@ -166,11 +166,11 @@ async def test_sqlite_migration_cannot_leave_orphans(empty_database: None) -> No
         assert (await connection.execute(text("SELECT count(*) FROM users"))).scalar_one() == 0
 
 
-async def test_latest_migration_can_be_reversed_and_reapplied(empty_database: None) -> None:
+async def test_migrations_after_the_baseline_can_be_reversed_and_reapplied(empty_database: None) -> None:
     def downgrade(connection: Connection) -> None:
         config = Config(str(ALEMBIC_INI))
         config.attributes["connection"] = connection
-        command.downgrade(config, "-1")
+        command.downgrade(config, "0003_baseline")
 
     await db.init_db()
     async with db.engine.begin() as connection:
