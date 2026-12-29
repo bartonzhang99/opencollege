@@ -41,8 +41,8 @@ class TransferTrackerOrchestrator:
         if resolved_profile_id:
             saved = await self._tracker.find_plan_by_profile_id(resolved_profile_id)
             if saved is not None and user is not None:
-                saved = await self._tracker.attach_plan_to_user(resolved_profile_id, user.id)
-                await self._session.commit()
+                async with unit_of_work(self._session):
+                    saved = await self._tracker.attach_plan_to_user(resolved_profile_id, user.id)
         if saved is None and user is not None:
             saved = await self._tracker.find_plan_by_user_id(user.id)
             if saved is not None:

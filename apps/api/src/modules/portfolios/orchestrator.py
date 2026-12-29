@@ -86,7 +86,10 @@ class PortfolioOrchestrator:
         profile_id: str | None,
         portfolio_id: str,
     ) -> PortfolioWorkspaceResponse:
-        portfolio, portfolios, transfer = await self._context(user=user, profile_id=profile_id, portfolio_id=portfolio_id)
+        async with unit_of_work(self._session):
+            portfolio, portfolios, transfer = await self._context(
+                user=user, profile_id=profile_id, portfolio_id=portfolio_id
+            )
         workspace = await self._portfolios.build_workspace(
             portfolio,
             transfer=transfer,
@@ -306,7 +309,6 @@ class PortfolioOrchestrator:
         transfer = await self._transfer(portfolio.profile_id)
         if transfer is not None:
             await self._portfolios.sync_transfer(portfolios, transfer)
-            await self._session.commit()
         return portfolio, portfolios, transfer
 
     async def _mutation(

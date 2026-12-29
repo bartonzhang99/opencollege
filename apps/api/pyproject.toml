@@ -128,7 +128,13 @@ type = "forbidden"
 unmatched_ignored_imports_alerting = "error"
 source_modules = ["src.shared"]
 forbidden_modules = [
+    "src.api",
+    "src.data",
+    "src.integrations",
+    "src.main",
+    "src.middleware",
     "src.modules",
+    "src.orchestrators",
     "src.repositories",
     "src.schemas",
     "src.services",

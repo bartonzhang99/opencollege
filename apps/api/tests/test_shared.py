@@ -118,7 +118,9 @@ def test_repository_mappers_keep_every_column(repository: type[EntityRepository]
     dto = mapped._to_dto(dto_source)
     entity = mapped._to_entity(dto)
     filled = set(inspect(entity).dict)
-    assert {column.key for column in inspect(repository.model).column_attrs} - BASE_COLUMNS <= filled
+    columns = {column.key for column in inspect(repository.model).column_attrs}
+    assert columns - BASE_COLUMNS <= filled
+    assert repository.never_updated <= columns
     # Mappers may leave the timestamps to the base entity.
     entity.created_at = dto_source.created_at
     if isinstance(entity, BaseEntity) and isinstance(dto_source, BaseEntity):

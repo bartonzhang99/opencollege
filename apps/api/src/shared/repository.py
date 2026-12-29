@@ -50,7 +50,7 @@ class EntityRepository[EntityT: AppendOnlyEntity, DtoT](ABC):
         return self._to_dto(entity)
 
     async def _first(self, query: Select[tuple[EntityT]]) -> DtoT | None:
-        entity = (await self._session.execute(query)).scalars().first()
+        entity = (await self._session.execute(query.limit(1))).scalars().first()
         return self._to_dto(entity) if entity is not None else None
 
     async def _list(self, query: Select[tuple[EntityT]]) -> list[DtoT]:

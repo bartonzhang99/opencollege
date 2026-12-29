@@ -41,7 +41,7 @@ Older v1 modules (`kb`, `roadmap`, `institutions`, `counselor`, `billing`) still
 - Look in `apps/api/src/shared/` before you write a helper. When a second place needs the same code, move it there. `tests/test_no_duplicates.py` fails on a copied function or class.
 - `shared/` never imports a feature module. A helper that needs one belongs to that module's service.
 - Raise a subclass of `DomainError` for an expected failure. `main.py` turns it into the HTTP answer, so controllers do not catch it.
-- Wrap an orchestrator's write in `async with unit_of_work(self._session):`. It commits at the end, and rolls back on any error.
+- Wrap an orchestrator's write in `async with unit_of_work(self._session):`. It commits at the end, and rolls back on any error. `tests/test_unit_of_work.py` fails on any other commit in a request.
 - A repository for one table extends `EntityRepository`, which provides `find_by_id`, `insert`, `insert_many` and `update`.
 - Bilingual text and citations use the types in `shared/localized.py` and `shared/citation.py`.
 

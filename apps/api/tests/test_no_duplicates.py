@@ -11,9 +11,17 @@ MIN_CLASS_SIZE = 150
 
 # Copies that are meant to stay separate, and why.
 ALLOWED = {
-    frozenset({"LogoutRequest", "RefreshRequest"}): "two endpoints that may take different fields later",
-    frozenset({"TransferTrackerLinkDto", "TransferTrackerLinkResponse", "TransferSnapshotResponse"}): "the plan version goes away with /api/plan",
-    frozenset({"CatalogCitation", "SourceCitation"}): "the stored form and the response form",
+    frozenset(
+        {"modules/auth/requests/logout.py LogoutRequest", "modules/auth/requests/refresh.py RefreshRequest"}
+    ): "two endpoints that may take different fields later",
+    frozenset(
+        {
+            "modules/application_plan/dtos/plan.py TransferTrackerLinkDto",
+            "modules/application_plan/responses/plan.py TransferTrackerLinkResponse",
+            "modules/portfolios/responses/portfolio.py TransferSnapshotResponse",
+        }
+    ): "the plan version goes away with /api/plan",
+    frozenset({"shared/citation.py CatalogCitation", "shared/citation.py SourceCitation"}): "the stored form and the response form",
 }
 
 Definition = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
@@ -34,8 +42,9 @@ def _is_dto_and_response(places: list[Path]) -> bool:
     return len(modules) == 1 and layers == ["dtos", "responses"]
 
 
-def _find_copies(root: Path) -> dict[frozenset[str], list[str]]:
-    found: dict[str, list[tuple[Path, int, str]]] = defaultdict(list)
+def _find_copies(root: Path) -> set[frozenset[str]]:
+    """Each group of copies, as the file and name of every copy."""
+    found: dict[str, list[tuple[Path, str]]] = defaultdict(list)
     for path in sorted(root.rglob("*.py")):
         name = path.relative_to(root)
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
@@ -43,19 +52,19 @@ def _find_copies(root: Path) -> dict[frozenset[str], list[str]]:
                 continue
             body = _body(node)
             if len(body) >= (MIN_CLASS_SIZE if isinstance(node, ast.ClassDef) else MIN_FUNCTION_SIZE):
-                found[body].append((name, node.lineno, node.name))
+                found[body].append((name, node.name))
     return {
-        frozenset(name for _, _, name in copies): [f"{place}:{line} {name}" for place, line, name in copies]
+        frozenset(f"{place.as_posix()} {name}" for place, name in copies)
         for copies in found.values()
-        if len(copies) > 1 and not _is_dto_and_response([place for place, _, _ in copies])
+        if len(copies) > 1 and not _is_dto_and_response([place for place, _ in copies])
     }
 
 
 def test_no_function_or_class_is_copied() -> None:
     copies = _find_copies(SRC)
-    new = [places for names, places in copies.items() if names not in ALLOWED]
+    new = [sorted(places) for places in copies - set(ALLOWED)]
     assert not new, f"Move the shared part to src/shared/: {new}"
-    assert set(ALLOWED) <= set(copies), "Remove entries from ALLOWED that are no longer copies"
+    assert set(ALLOWED) <= copies, "Remove entries from ALLOWED that are no longer copies"
 
 
 def test_the_check_finds_a_dto_copied_into_another_module(tmp_path: Path) -> None:
@@ -63,11 +72,13 @@ def test_the_check_finds_a_dto_copied_into_another_module(tmp_path: Path) -> Non
     for place in ("modules/one/dtos", "modules/two/dtos"):
         (tmp_path / place).mkdir(parents=True)
         (tmp_path / place / "plan.py").write_text(source)
-    assert set(_find_copies(tmp_path)) == {frozenset({"TextDto"})}
+    assert _find_copies(tmp_path) == {
+        frozenset({"modules/one/dtos/plan.py TextDto", "modules/two/dtos/plan.py TextDto"})
+    }
 
 
 def test_the_check_finds_a_renamed_copy(tmp_path: Path) -> None:
     body = "(raw):\n    items = [part.strip() for part in raw.split(',')]\n    return sorted({item for item in items if item})\n"
     (tmp_path / "a.py").write_text(f"def first{body}")
     (tmp_path / "b.py").write_text(f"def second{body}")
-    assert set(_find_copies(tmp_path)) == {frozenset({"first", "second"})}
+    assert _find_copies(tmp_path) == {frozenset({"a.py first", "b.py second"})}
