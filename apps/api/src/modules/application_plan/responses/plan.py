@@ -1,84 +1,67 @@
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from src.modules.application_plan.dtos.plan import Pathway, SchoolKind, TaskStatus, TimelineGroupKey
-
-
-class LocalizedTextResponse(BaseModel):
-    en: str
-    zh_hans: str = Field(alias="zh-Hans")
-
-    model_config = {"populate_by_name": True}
-
-
-class CitationResponse(BaseModel):
-    sourceName: str
-    sourceUrl: str
-    cycleYear: str
-    lastVerified: str
-    snippet: str
+from src.shared.citation import SourceCitation
+from src.shared.localized import LocalizedText
+from src.shared.major import MajorOption
 
 
 class ApplicationPlanTaskResponse(BaseModel):
     id: str
     school_id: str | None
     template_key: str | None
-    title: LocalizedTextResponse
-    description: LocalizedTextResponse
+    title: LocalizedText
+    description: LocalizedText
     status: TaskStatus
     due_date: str | None
     notes: str
-    citation: CitationResponse | None
+    citation: SourceCitation | None
     sort_order: int
     is_custom: bool
     estimated_hours: float | None
 
 
-class MajorOptionResponse(BaseModel):
-    slug: str
-    name: LocalizedTextResponse
-
-
 class SchoolOptionResponse(BaseModel):
     id: str
-    name: LocalizedTextResponse
+    name: LocalizedText
     kind: SchoolKind
     tag_participates: bool
     pathways: list[Pathway]
-    citation: CitationResponse
+    citation: SourceCitation
 
 
 class CollegeOptionResponse(BaseModel):
     id: str
-    name: LocalizedTextResponse
-    citation: CitationResponse
+    name: LocalizedText
+    citation: SourceCitation
 
 
 class PlanOptionsResponse(BaseModel):
     pathways: list[Pathway]
     entry_terms: list[str]
-    majors: list[MajorOptionResponse]
+    majors: list[MajorOption]
     schools: list[SchoolOptionResponse]
     community_colleges: list[CollegeOptionResponse]
 
 
 class SchoolSummaryResponse(BaseModel):
     id: str
-    name: LocalizedTextResponse
+    name: LocalizedText
     kind: SchoolKind
     tag_participates: bool
     application_deadline: str | None
     readiness_pct: float
     completed_count: int
     total_count: int
-    pathway_badge: LocalizedTextResponse
-    citation: CitationResponse
+    pathway_badge: LocalizedText
+    citation: SourceCitation
     tasks: list[ApplicationPlanTaskResponse]
 
 
 class TimelineGroupResponse(BaseModel):
     key: TimelineGroupKey
-    label: LocalizedTextResponse
+    label: LocalizedText
     completed_count: int
     total_count: int
     tasks: list[ApplicationPlanTaskResponse]
@@ -118,4 +101,4 @@ class ApplicationPlanResponse(BaseModel):
     tasks: list[ApplicationPlanTaskResponse]
     summary: PlanSummaryResponse | None
     options: PlanOptionsResponse
-    citations: list[CitationResponse]
+    citations: list[SourceCitation]

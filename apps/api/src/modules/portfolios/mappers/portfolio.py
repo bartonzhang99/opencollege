@@ -1,11 +1,8 @@
 from datetime import date
 
-from src.modules.application_plan.dtos.plan import LocalizedTextDto as PlanTextDto
-from src.modules.application_plan.mappers.plan import localized_to_response, options_to_response
-from src.modules.application_plan.responses.plan import LocalizedTextResponse
+from src.modules.application_plan.mappers.plan import as_status, options_to_response
 from src.modules.portfolios.dtos.portfolio import (
     HeroDto,
-    LocalizedTextDto,
     MilestoneDto,
     PortfolioCardDto,
     PortfolioDashboardDto,
@@ -39,14 +36,8 @@ from src.modules.portfolios.responses.portfolio import (
     StepViewResponse,
     TransferSnapshotResponse,
 )
-
-
-def _iso(value: date | None) -> str | None:
-    return value.isoformat() if value is not None else None
-
-
-def _text(dto: LocalizedTextDto) -> LocalizedTextResponse:
-    return localized_to_response(PlanTextDto(en=dto.en, zh_hans=dto.zh_hans))
+from src.shared.localized import LocalizedTextDto, localized_to_response
+from src.shared.parsing import iso_date
 
 
 def portfolio_to_dto(entity: SchoolPortfolioRecord) -> PortfolioDto:
@@ -117,12 +108,6 @@ def _scope(value: str) -> str:
     return "shared"
 
 
-def _status(value: str) -> str:
-    if value in {"todo", "in_progress", "done"}:
-        return value
-    return "todo"
-
-
 def step_to_dto(entity: PortfolioStepRecord) -> PortfolioStepDto:
     return PortfolioStepDto(
         id=entity.id,
@@ -133,7 +118,7 @@ def step_to_dto(entity: PortfolioStepRecord) -> PortfolioStepDto:
         scope=_scope(entity.scope),  # type: ignore[arg-type]
         title=LocalizedTextDto(en=entity.title_en, zh_hans=entity.title_zh),
         tip=LocalizedTextDto(en=entity.tip_en, zh_hans=entity.tip_zh),
-        status=_status(entity.status),  # type: ignore[arg-type]
+        status=as_status(entity.status),
         due_date=entity.due_date,
         minutes=entity.minutes,
         sort_order=entity.sort_order,
@@ -176,24 +161,24 @@ def activity_date(entity: PortfolioActivityDayRecord) -> date:
 def _school(dto: SchoolProgressDto) -> SchoolProgressResponse:
     return SchoolProgressResponse(
         id=dto.id,
-        name=_text(dto.name),
+        name=localized_to_response(dto.name),
         kind=dto.kind,
         tier=dto.tier,
-        highlight=_text(dto.highlight),
+        highlight=localized_to_response(dto.highlight),
         tag_participates=dto.tag_participates,
-        deadline=_iso(dto.deadline),
+        deadline=iso_date(dto.deadline),
         readiness_pct=dto.readiness_pct,
         completed_count=dto.completed_count,
         total_count=dto.total_count,
         status_key=dto.status_key,
-        status=_text(dto.status),
+        status=localized_to_response(dto.status),
     )
 
 
 def _card(dto: PortfolioCardDto) -> PortfolioCardResponse:
     return PortfolioCardResponse(
         id=dto.id,
-        name=_text(dto.name),
+        name=localized_to_response(dto.name),
         pathway=dto.pathway,
         entry_term=dto.entry_term,
         major_slug=dto.major_slug,
@@ -201,7 +186,7 @@ def _card(dto: PortfolioCardDto) -> PortfolioCardResponse:
         readiness_pct=dto.readiness_pct,
         completed_count=dto.completed_count,
         total_count=dto.total_count,
-        next_deadline=_iso(dto.next_deadline),
+        next_deadline=iso_date(dto.next_deadline),
         schools=[_school(item) for item in dto.schools],
     )
 
@@ -209,8 +194,8 @@ def _card(dto: PortfolioCardDto) -> PortfolioCardResponse:
 def _milestone(dto: MilestoneDto) -> MilestoneResponse:
     return MilestoneResponse(
         key=dto.key,
-        title=_text(dto.title),
-        detail=_text(dto.detail),
+        title=localized_to_response(dto.title),
+        detail=localized_to_response(dto.detail),
         unlocked=dto.unlocked,
     )
 
@@ -219,7 +204,7 @@ def _hero(dto: HeroDto) -> HeroResponse:
     return HeroResponse(
         readiness_pct=dto.readiness_pct,
         stage_key=dto.stage_key,
-        stage=_text(dto.stage),
+        stage=localized_to_response(dto.stage),
         steps_completed=dto.steps_completed,
         steps_total=dto.steps_total,
         streak_days=dto.streak_days,
@@ -234,9 +219,9 @@ def _quick_win(dto: QuickWinDto | None) -> QuickWinResponse | None:
     return QuickWinResponse(
         step_id=dto.step_id,
         portfolio_id=dto.portfolio_id,
-        portfolio_name=_text(dto.portfolio_name),
-        title=_text(dto.title),
-        tip=_text(dto.tip),
+        portfolio_name=localized_to_response(dto.portfolio_name),
+        title=localized_to_response(dto.title),
+        tip=localized_to_response(dto.tip),
         minutes=dto.minutes,
         schools_moved=dto.schools_moved,
         scope=dto.scope,
@@ -265,7 +250,7 @@ def _transfer(dto: TransferSnapshotDto | None) -> TransferSnapshotResponse | Non
 def _stage_view(dto: StageProgressDto) -> StageProgressResponse:
     return StageProgressResponse(
         key=dto.key,
-        label=_text(dto.label),
+        label=localized_to_response(dto.label),
         completed_count=dto.completed_count,
         total_count=dto.total_count,
         state=dto.state,
@@ -277,14 +262,14 @@ def _step(dto: StepViewDto) -> StepViewResponse:
         id=dto.id,
         portfolio_id=dto.portfolio_id,
         school_id=dto.school_id,
-        school_name=_text(dto.school_name) if dto.school_name is not None else None,
+        school_name=localized_to_response(dto.school_name) if dto.school_name is not None else None,
         template_key=dto.template_key,
         stage=dto.stage,
         scope=dto.scope,
-        title=_text(dto.title),
-        tip=_text(dto.tip),
+        title=localized_to_response(dto.title),
+        tip=localized_to_response(dto.tip),
         status=dto.status,
-        due_date=_iso(dto.due_date),
+        due_date=iso_date(dto.due_date),
         minutes=dto.minutes,
         sort_order=dto.sort_order,
         is_custom=dto.is_custom,
@@ -323,6 +308,6 @@ def mutation_to_response(dto: PortfolioMutationDto) -> PortfolioMutationResponse
         dashboard=dashboard_to_response(dto.dashboard),
         workspace=workspace_to_response(dto.workspace) if dto.workspace is not None else None,
         notice=dto.notice,
-        notice_name=_text(dto.notice_name) if dto.notice_name is not None else None,
+        notice_name=localized_to_response(dto.notice_name) if dto.notice_name is not None else None,
         unlocked_milestone_keys=list(dto.unlocked_milestone_keys),
     )

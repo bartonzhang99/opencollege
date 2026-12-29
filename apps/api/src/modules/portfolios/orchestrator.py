@@ -24,6 +24,7 @@ from src.modules.transfer_tracker.dtos.plan import HydratedPlanDto
 from src.modules.transfer_tracker.service import TransferTrackerService
 from src.schemas.api import EnglishNone, StudentProfile, UndergradProfile
 from src.services.profile import ProfileError, ProfileService
+from src.shared.unit_of_work import unit_of_work
 
 
 class PortfolioOrchestrator:
@@ -48,7 +49,7 @@ class PortfolioOrchestrator:
         profile_id: str | None,
         bootstrap: bool,
     ) -> PortfolioDashboardResponse:
-        try:
+        async with unit_of_work(self._session):
             resolved = (
                 await self._resolve_or_create(user=user, profile_id=profile_id)
                 if bootstrap
@@ -68,10 +69,6 @@ class PortfolioOrchestrator:
             transfer = await self._transfer(resolved) if resolved else None
             if portfolios and transfer is not None:
                 await self._portfolios.sync_transfer(portfolios, transfer)
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         if resolved is None:
             return portfolio_mapper.dashboard_to_response(self._portfolios.empty_dashboard(None))
         fresh = await self._portfolios.list_for_profile(resolved)
@@ -103,7 +100,7 @@ class PortfolioOrchestrator:
         user: UserDto | None,
         request: CreatePortfolioRequest,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             profile_id = await self._resolve_or_create(user=user, profile_id=request.profile_id)
             before = await self._milestone_keys(profile_id)
             await self._portfolios.create_portfolio(
@@ -111,10 +108,6 @@ class PortfolioOrchestrator:
                 user_id=user.id if user is not None else None,
                 request=request,
             )
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(profile_id, before_keys=before)
 
     async def rename_portfolio(
@@ -124,7 +117,7 @@ class PortfolioOrchestrator:
         portfolio_id: str,
         request: RenamePortfolioRequest,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             portfolio, _, _ = await self._context(
                 user=user,
                 profile_id=request.profile_id,
@@ -136,11 +129,7 @@ class PortfolioOrchestrator:
                 user_id=user.id if user is not None else None,
                 name=request.name,
             )
-            await self._session.commit()
             profile_id = portfolio.profile_id
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(profile_id, before_keys=before, focus_id=portfolio_id)
 
     async def delete_portfolio(
@@ -150,18 +139,14 @@ class PortfolioOrchestrator:
         profile_id: str | None,
         portfolio_id: str,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             portfolio, _, _ = await self._context(user=user, profile_id=profile_id, portfolio_id=portfolio_id)
             before = await self._milestone_keys(portfolio.profile_id)
             await self._portfolios.delete_portfolio(
                 portfolio,
                 user_id=user.id if user is not None else None,
             )
-            await self._session.commit()
             owner = portfolio.profile_id
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(owner, before_keys=before)
 
     async def add_portfolio_school(
@@ -171,7 +156,7 @@ class PortfolioOrchestrator:
         portfolio_id: str,
         request: AddPortfolioSchoolRequest,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             portfolio, _, _ = await self._context(
                 user=user,
                 profile_id=request.profile_id,
@@ -183,10 +168,6 @@ class PortfolioOrchestrator:
                 user_id=user.id if user is not None else None,
                 school_id=request.school_id,
             )
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(portfolio.profile_id, before_keys=before, focus_id=portfolio_id)
 
     async def remove_portfolio_school(
@@ -197,7 +178,7 @@ class PortfolioOrchestrator:
         portfolio_id: str,
         school_id: str,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             portfolio, _, _ = await self._context(user=user, profile_id=profile_id, portfolio_id=portfolio_id)
             before = await self._milestone_keys(portfolio.profile_id)
             await self._portfolios.remove_school(
@@ -205,10 +186,6 @@ class PortfolioOrchestrator:
                 user_id=user.id if user is not None else None,
                 school_id=school_id,
             )
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(portfolio.profile_id, before_keys=before, focus_id=portfolio_id)
 
     async def add_school_from_explore(
@@ -217,7 +194,7 @@ class PortfolioOrchestrator:
         user: UserDto | None,
         request: AddSchoolToPortfolioRequest,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             profile_id = await self._resolve_or_create(user=user, profile_id=request.profile_id)
             portfolios = await self._load_owned(user=user, profile_id=profile_id)
             if not portfolios:
@@ -238,10 +215,6 @@ class PortfolioOrchestrator:
                 portfolio_id=request.portfolio_id,
                 portfolios=portfolios,
             )
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(
             profile_id,
             before_keys=before,
@@ -258,7 +231,7 @@ class PortfolioOrchestrator:
         step_id: str,
         request: UpdatePortfolioStepRequest,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             portfolio, _, _ = await self._context(
                 user=user,
                 profile_id=request.profile_id,
@@ -271,10 +244,6 @@ class PortfolioOrchestrator:
                 step_id=step_id,
                 request=request,
             )
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(portfolio.profile_id, before_keys=before, focus_id=portfolio_id)
 
     async def add_step(
@@ -284,7 +253,7 @@ class PortfolioOrchestrator:
         portfolio_id: str,
         request: CreatePortfolioStepRequest,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             portfolio, _, _ = await self._context(
                 user=user,
                 profile_id=request.profile_id,
@@ -296,10 +265,6 @@ class PortfolioOrchestrator:
                 user_id=user.id if user is not None else None,
                 request=request,
             )
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(portfolio.profile_id, before_keys=before, focus_id=portfolio_id)
 
     async def delete_step(
@@ -310,7 +275,7 @@ class PortfolioOrchestrator:
         portfolio_id: str,
         step_id: str,
     ) -> PortfolioMutationResponse:
-        try:
+        async with unit_of_work(self._session):
             portfolio, _, _ = await self._context(user=user, profile_id=profile_id, portfolio_id=portfolio_id)
             before = await self._milestone_keys(portfolio.profile_id)
             await self._portfolios.delete_step(
@@ -318,10 +283,6 @@ class PortfolioOrchestrator:
                 user_id=user.id if user is not None else None,
                 step_id=step_id,
             )
-            await self._session.commit()
-        except (PortfolioError, ProfileError):
-            await self._session.rollback()
-            raise
         return await self._mutation(portfolio.profile_id, before_keys=before, focus_id=portfolio_id)
 
     async def _context(
@@ -418,21 +379,7 @@ class PortfolioOrchestrator:
         return saved.profile
 
     async def _transfer(self, profile_id: str) -> HydratedPlanDto | None:
-        saved = await self._tracker.find_plan_by_profile_id(profile_id)
-        if saved is None:
-            return None
-        return self._tracker.hydrate_plan(
-            profile_id=saved.profile_id,
-            cc_id=saved.cc_id,
-            major_slug=saved.major_slug,
-            target_school_ids=saved.target_school_ids,
-            current_gpa=saved.current_gpa,
-            completed_transferable_units=saved.completed_transferable_units,
-            english_completed_count=saved.english_completed_count,
-            math_completed=saved.math_completed,
-            course_statuses=saved.course_statuses,
-            cal_getc_statuses=saved.cal_getc_statuses,
-        )
+        return await self._tracker.load_hydrated_plan(profile_id)
 
     async def _resolve_or_create(self, *, user: UserDto | None, profile_id: str | None) -> str:
         return await self._profiles.resolve_or_create_profile_id(

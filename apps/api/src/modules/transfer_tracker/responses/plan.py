@@ -1,23 +1,11 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from src.modules.transfer_tracker.dtos.plan import CourseStatus, RequirementPriority, TagStatus, UnitSystem
-
-
-class LocalizedTextResponse(BaseModel):
-    en: str
-    zh_hans: str = Field(alias="zh-Hans")
-
-    model_config = {"populate_by_name": True}
-
-
-class CitationResponse(BaseModel):
-    sourceName: str
-    sourceUrl: str
-    cycleYear: str
-    lastVerified: str
-    snippet: str
+from src.shared.citation import SourceCitation
+from src.shared.localized import LocalizedText
+from src.shared.major import MajorOption
 
 
 class CourseStatusResponse(BaseModel):
@@ -27,83 +15,78 @@ class CourseStatusResponse(BaseModel):
 
 class CollegeOptionResponse(BaseModel):
     id: str
-    name: LocalizedTextResponse
+    name: LocalizedText
     city: str
     unit_system: UnitSystem
-    citation: CitationResponse
+    citation: SourceCitation
 
 
 class CampusOptionResponse(BaseModel):
     id: str
-    name: LocalizedTextResponse
+    name: LocalizedText
     kind: Literal["uc", "csu"]
     tag_participates: bool
-    citation: CitationResponse
-
-
-class MajorOptionResponse(BaseModel):
-    slug: str
-    name: LocalizedTextResponse
+    citation: SourceCitation
 
 
 class CalGetcAreaMetaResponse(BaseModel):
     id: str
     code: str
-    title: LocalizedTextResponse
+    title: LocalizedText
     semester_units: float
     quarter_units: float
     course_count: int
     counts_toward_eleven: bool
-    citation: CitationResponse
+    citation: SourceCitation
 
 
 class TransferTrackerOptionsResponse(BaseModel):
     community_colleges: list[CollegeOptionResponse]
-    majors: list[MajorOptionResponse]
+    majors: list[MajorOption]
     campuses: list[CampusOptionResponse]
     cal_getc_areas: list[CalGetcAreaMetaResponse]
-    citations: list[CitationResponse]
+    citations: list[SourceCitation]
 
 
 class ArticulatedCourseResponse(BaseModel):
     code: str
-    title: LocalizedTextResponse
+    title: LocalizedText
     units: float
 
 
 class MajorPrepItemResponse(BaseModel):
     id: str
-    title: LocalizedTextResponse
+    title: LocalizedText
     priority: RequirementPriority
     courses: list[ArticulatedCourseResponse]
     status: CourseStatus
     grade: str | None
-    citation: CitationResponse
+    citation: SourceCitation
 
 
 class CalGetcAreaResponse(BaseModel):
     id: str
     code: str
-    title: LocalizedTextResponse
+    title: LocalizedText
     semester_units: float
     quarter_units: float
     status: CourseStatus
     counts_toward_eleven: bool
-    citation: CitationResponse
+    citation: SourceCitation
 
 
 class TagReasonResponse(BaseModel):
     code: str
-    message: LocalizedTextResponse
+    message: LocalizedText
 
 
 class TagEvaluationResponse(BaseModel):
     campus_id: str
-    campus_name: LocalizedTextResponse
+    campus_name: LocalizedText
     status: TagStatus
     gpa_floor: float | None
     reasons: list[TagReasonResponse]
-    citation: CitationResponse
+    citation: SourceCitation
 
 
 class ProgressMetricsResponse(BaseModel):
@@ -133,4 +116,4 @@ class HydratedPlanResponse(BaseModel):
     major_prep: list[MajorPrepItemResponse]
     cal_getc: list[CalGetcAreaResponse]
     tag_evaluations: list[TagEvaluationResponse]
-    citations: list[CitationResponse]
+    citations: list[SourceCitation]

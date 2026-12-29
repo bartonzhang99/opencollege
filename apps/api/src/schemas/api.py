@@ -3,21 +3,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from src.schemas.requests import ApiRequestModel
-
-
-class LocalizedText(BaseModel):
-    en: str
-    zh_hans: str = Field(alias="zh-Hans")
-
-    model_config = {"populate_by_name": True}
-
-
-class SourceCitation(BaseModel):
-    sourceName: str
-    sourceUrl: str
-    cycleYear: str
-    lastVerified: str
-    snippet: str
+from src.shared.citation import SourceCitation
+from src.shared.localized import LocalizedText
 
 
 class InstitutionSummary(BaseModel):
@@ -210,8 +197,3 @@ class Major(BaseModel):
 
 class MajorsResponse(BaseModel):
     majors: list[Major]
-
-
-class HealthResponse(BaseModel):
-    status: Literal["ok", "error"]
-    database: str

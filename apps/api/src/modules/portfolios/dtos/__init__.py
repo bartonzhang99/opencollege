@@ -1,6 +1,5 @@
 from src.modules.portfolios.dtos.portfolio import (
     HeroDto,
-    LocalizedTextDto,
     MilestoneDto,
     PortfolioDashboardDto,
     PortfolioDto,
@@ -16,7 +15,6 @@ from src.modules.portfolios.dtos.portfolio import (
 
 __all__ = [
     "HeroDto",
-    "LocalizedTextDto",
     "MilestoneDto",
     "PortfolioDashboardDto",
     "PortfolioDto",

@@ -54,13 +54,13 @@ class DataPlatformService:
     async def get_latest_published_release(self) -> DataReleaseDto:
         release = await self._repository.find_published_release()
         if release is None:
-            raise DataPlatformError("No published data release is available", 404)
+            raise DataPlatformError(404, "No published data release is available")
         return release
 
     async def get_institution_provenance(self, slug: str) -> InstitutionProvenanceDto:
         claims = await self._repository.list_claims_by_slug(slug)
         if not claims:
-            raise DataPlatformError("Institution provenance not found", 404)
+            raise DataPlatformError(404, "Institution provenance not found")
         release = await self._repository.find_published_release()
         ipeds = next((claim.ipeds_unitid for claim in claims if claim.ipeds_unitid is not None), None)
         return to_provenance_dto(slug=slug, ipeds_unitid=ipeds, release=release, claims=claims)

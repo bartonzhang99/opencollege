@@ -3,28 +3,29 @@ from typing import Literal
 from pydantic import BaseModel
 
 from src.modules.application_plan.dtos.plan import Pathway, SchoolKind, TaskStatus
-from src.modules.application_plan.responses.plan import LocalizedTextResponse, PlanOptionsResponse
+from src.modules.application_plan.responses.plan import PlanOptionsResponse
 from src.modules.portfolios.dtos.portfolio import HeroStage, SchoolStatus, Scope, Stage, StageState, Tier
+from src.shared.localized import LocalizedText
 
 
 class SchoolProgressResponse(BaseModel):
     id: str
-    name: LocalizedTextResponse
+    name: LocalizedText
     kind: SchoolKind
     tier: Tier
-    highlight: LocalizedTextResponse
+    highlight: LocalizedText
     tag_participates: bool
     deadline: str | None
     readiness_pct: float
     completed_count: int
     total_count: int
     status_key: SchoolStatus
-    status: LocalizedTextResponse
+    status: LocalizedText
 
 
 class PortfolioCardResponse(BaseModel):
     id: str
-    name: LocalizedTextResponse
+    name: LocalizedText
     pathway: Pathway
     entry_term: str
     major_slug: str
@@ -38,15 +39,15 @@ class PortfolioCardResponse(BaseModel):
 
 class MilestoneResponse(BaseModel):
     key: str
-    title: LocalizedTextResponse
-    detail: LocalizedTextResponse
+    title: LocalizedText
+    detail: LocalizedText
     unlocked: bool
 
 
 class HeroResponse(BaseModel):
     readiness_pct: float
     stage_key: HeroStage
-    stage: LocalizedTextResponse
+    stage: LocalizedText
     steps_completed: int
     steps_total: int
     streak_days: int
@@ -57,9 +58,9 @@ class HeroResponse(BaseModel):
 class QuickWinResponse(BaseModel):
     step_id: str
     portfolio_id: str
-    portfolio_name: LocalizedTextResponse
-    title: LocalizedTextResponse
-    tip: LocalizedTextResponse
+    portfolio_name: LocalizedText
+    title: LocalizedText
+    tip: LocalizedText
     minutes: int
     schools_moved: int
     scope: Scope
@@ -82,7 +83,7 @@ class TransferSnapshotResponse(BaseModel):
 
 class StageProgressResponse(BaseModel):
     key: Stage
-    label: LocalizedTextResponse
+    label: LocalizedText
     completed_count: int
     total_count: int
     state: StageState
@@ -92,12 +93,12 @@ class StepViewResponse(BaseModel):
     id: str
     portfolio_id: str
     school_id: str | None
-    school_name: LocalizedTextResponse | None
+    school_name: LocalizedText | None
     template_key: str | None
     stage: Stage
     scope: Scope
-    title: LocalizedTextResponse
-    tip: LocalizedTextResponse
+    title: LocalizedText
+    tip: LocalizedText
     status: TaskStatus
     due_date: str | None
     minutes: int
@@ -132,5 +133,5 @@ class PortfolioMutationResponse(BaseModel):
     dashboard: PortfolioDashboardResponse
     workspace: PortfolioWorkspaceResponse | None = None
     notice: Literal["added", "already_present"] | None = None
-    notice_name: LocalizedTextResponse | None = None
+    notice_name: LocalizedText | None = None
     unlocked_milestone_keys: list[str] = []

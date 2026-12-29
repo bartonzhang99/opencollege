@@ -2,25 +2,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
 
+from src.shared.citation import CitationDto
+from src.shared.localized import LocalizedTextDto
+
 CourseStatus = Literal["not_started", "in_progress", "completed"]
 TagStatus = Literal["eligible", "on_track", "at_risk", "not_eligible", "not_offered"]
 UnitSystem = Literal["semester", "quarter"]
 RequirementPriority = Literal["required", "strongly_recommended"]
-
-
-@dataclass(frozen=True)
-class LocalizedTextDto:
-    en: str
-    zh_hans: str
-
-
-@dataclass(frozen=True)
-class CitationDto:
-    source_name: str
-    source_url: str
-    cycle_year: str
-    last_verified: str
-    snippet: str
 
 
 @dataclass(frozen=True)

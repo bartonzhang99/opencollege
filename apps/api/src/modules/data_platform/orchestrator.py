@@ -6,6 +6,7 @@ from src.data.gold_cache import set_gold_serving_cache
 from src.modules.data_platform.dtos.platform import DataReleaseDto, InstitutionProvenanceDto
 from src.modules.data_platform.errors import DataPlatformError, DataQualityError
 from src.modules.data_platform.service import DataPlatformService
+from src.shared.unit_of_work import unit_of_work
 
 logger = logging.getLogger(__name__)
 
@@ -22,15 +23,11 @@ class DataPlatformOrchestrator:
         return await self._platform.get_institution_provenance(slug)
 
     async def sync_gold_release_from_overrides(self) -> DataReleaseDto | None:
-        try:
+        async with unit_of_work(self._session):
             release = await self._sync_or_keep_last_release()
             serving = await self._platform.serving_snapshot()
             set_gold_serving_cache(serving)
-            await self._session.commit()
             return release
-        except Exception:
-            await self._session.rollback()
-            raise
 
     async def _sync_or_keep_last_release(self) -> DataReleaseDto:
         try:

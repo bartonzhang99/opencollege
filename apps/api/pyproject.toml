@@ -123,6 +123,19 @@ forbidden_modules = [
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "Shared code does not import features"
+type = "forbidden"
+unmatched_ignored_imports_alerting = "error"
+source_modules = ["src.shared"]
+forbidden_modules = [
+    "src.modules",
+    "src.repositories",
+    "src.schemas",
+    "src.services",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "Only integrations import vendor packages"
 type = "forbidden"
 unmatched_ignored_imports_alerting = "error"

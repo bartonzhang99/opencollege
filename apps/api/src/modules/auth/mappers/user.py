@@ -42,10 +42,6 @@ def to_dto(entity: User) -> UserDto:
     )
 
 
-def to_dtos(entities: list[User]) -> list[UserDto]:
-    return [to_dto(entity) for entity in entities]
-
-
 def to_entity(dto: UserDto) -> User:
     return User(
         id=dto.id,

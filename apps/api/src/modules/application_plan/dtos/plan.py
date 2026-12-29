@@ -2,6 +2,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Literal
 
+from src.shared.citation import CitationDto
+from src.shared.localized import LocalizedTextDto
+
 Pathway = Literal["direct_undergrad", "ca_cc_transfer"]
 TaskStatus = Literal["todo", "in_progress", "done"]
 SchoolKind = Literal["uc", "csu", "private"]
@@ -15,21 +18,6 @@ TimelineGroupKey = Literal[
     "spring",
     "visa",
 ]
-
-
-@dataclass(frozen=True)
-class LocalizedTextDto:
-    en: str
-    zh_hans: str
-
-
-@dataclass(frozen=True)
-class CitationDto:
-    source_name: str
-    source_url: str
-    cycle_year: str
-    last_verified: str
-    snippet: str
 
 
 @dataclass(frozen=True)
