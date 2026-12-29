@@ -25,6 +25,7 @@ from src.modules.portfolios.controller import router as portfolio_router
 from src.modules.transfer_tracker.controller import router as transfer_tracker_router
 from src.repositories.history import HistoryRepository
 from src.seed import seed_if_empty
+from src.shared.errors import DomainError
 
 
 @asynccontextmanager
@@ -54,6 +55,11 @@ def _json_safe(value: Any) -> Any:
 
 
 app = FastAPI(title="OpenCollege API", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(DomainError)
+async def domain_error_handler(_request: Request, error: DomainError) -> JSONResponse:
+    return JSONResponse(status_code=error.status_code, content={"detail": error.detail}, headers=error.headers)
 
 
 @app.exception_handler(RequestValidationError)

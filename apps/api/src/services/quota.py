@@ -6,12 +6,12 @@ from src.schemas.auth import (
     ANONYMOUS_COUNSELOR_QUOTA,
     CounselorQuotaError,
 )
+from src.shared.errors import DomainError
 
 
-class CounselorQuotaExceeded(Exception):
+class CounselorQuotaExceeded(DomainError):
     def __init__(self, error: CounselorQuotaError) -> None:
-        super().__init__(error.message)
-        self.error = error
+        super().__init__(402, error.model_dump())
 
 
 class CounselorQuotaService:

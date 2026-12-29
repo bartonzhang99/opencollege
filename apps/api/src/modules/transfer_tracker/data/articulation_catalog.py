@@ -18,6 +18,9 @@ from src.data.loader import (
     ordered_colleges,
     ordered_universities,
 )
+from src.shared.citation import CatalogCitation
+from src.shared.localized import CatalogText
+from src.shared.major import MajorRecord, find_major
 
 UnitSystem = Literal["semester", "quarter"]
 CampusKind = Literal["uc", "csu"]
@@ -35,64 +38,46 @@ TAG_MATRIX_URL = str(_TRANSFER["urls"]["TAG_MATRIX_URL"])
 UC_TRANSFER_URL = str(_TRANSFER["urls"]["UC_TRANSFER_URL"])
 
 
-class Localized(TypedDict):
-    en: str
-    zh_Hans: str
-
-
-class Citation(TypedDict):
-    sourceName: str
-    sourceUrl: str
-    cycleYear: str
-    lastVerified: str
-    snippet: str
-
-
 class CollegeRecord(TypedDict):
     id: str
-    name: Localized
+    name: CatalogText
     city: str
     unit_system: UnitSystem
-    citation: Citation
+    citation: CatalogCitation
 
 
 class CampusRecord(TypedDict):
     id: str
-    name: Localized
+    name: CatalogText
     kind: CampusKind
     tag_participates: bool
-    citation: Citation
-
-
-class MajorRecord(TypedDict):
-    slug: str
-    name: Localized
+    citation: CatalogCitation
 
 
 class ArticulatedCourse(TypedDict):
     code: str
-    title: Localized
+    title: CatalogText
     units: float
 
 
 class MajorPrepRequirement(TypedDict):
     id: str
-    title: Localized
+    title: CatalogText
     priority: RequirementPriority
     courses: list[ArticulatedCourse]
     target_school_ids: list[str]
-    citation: Citation
+    citation: CatalogCitation
 
 
 class CalGetcArea(TypedDict):
     id: str
     code: str
-    title: Localized
+    title: CatalogText
     semester_units: float
     quarter_units: float
     course_count: int
     counts_toward_eleven: bool
-    citation: Citation
+    citation: CatalogCitation
 
 
 class TagCampusRule(TypedDict):
@@ -101,26 +86,12 @@ class TagCampusRule(TypedDict):
     default_gpa_floor: float | None
     major_gpa_floors: dict[str, float]
     excluded_majors: list[str]
-    exclusion_notes: dict[str, Localized]
-    citation: Citation
+    exclusion_notes: dict[str, CatalogText]
+    citation: CatalogCitation
 
 
-def L(en: str, zh: str) -> Localized:
-    return {"en": en, "zh_Hans": zh}
-
-
-def cite(source_name: str, url: str, snippet: str) -> Citation:
-    return {
-        "sourceName": source_name,
-        "sourceUrl": url,
-        "cycleYear": CYCLE,
-        "lastVerified": VERIFIED,
-        "snippet": snippet,
-    }
-
-
-def _citation(name: str) -> Citation:
-    return cast(Citation, _TRANSFER["citations"][name])
+def _citation(name: str) -> CatalogCitation:
+    return cast(CatalogCitation, _TRANSFER["citations"][name])
 
 
 ASSIST = _citation("ASSIST")
@@ -159,7 +130,7 @@ MAJORS: list[MajorRecord] = [cast(MajorRecord, item) for item in _TRANSFER["majo
 
 
 def course(code: str, en: str, zh: str, units: float) -> ArticulatedCourse:
-    return {"code": code, "title": L(en, zh), "units": units}
+    return {"code": code, "title": {"en": en, "zh_Hans": zh}, "units": units}
 
 
 def requirement(
@@ -172,7 +143,7 @@ def requirement(
 ) -> MajorPrepRequirement:
     return {
         "id": req_id,
-        "title": L(en, zh),
+        "title": {"en": en, "zh_Hans": zh},
         "priority": priority,
         "courses": courses,
         "target_school_ids": target_school_ids or [],
@@ -222,7 +193,7 @@ def campus_by_id(campus_id: str) -> CampusRecord | None:
 
 
 def major_by_slug(slug: str) -> MajorRecord | None:
-    return next((item for item in MAJORS if item["slug"] == slug), None)
+    return find_major(MAJORS, slug)
 
 
 def articulation_for(cc_id: str, major_slug: str) -> list[MajorPrepRequirement]:

@@ -1,13 +1,9 @@
 import json
-from datetime import date
 
-from src.modules.application_plan.data.plan_catalog import Citation, Localized
 from src.modules.application_plan.dtos.plan import (
     ApplicationPlanDto,
     ApplicationPlanTaskDto,
-    CitationDto,
     HydratedApplicationPlanDto,
-    LocalizedTextDto,
     Pathway,
     PlanOptionsDto,
     PlanSummaryDto,
@@ -22,10 +18,7 @@ from src.modules.application_plan.models.plan import ApplicationPlanRecord, Appl
 from src.modules.application_plan.responses.plan import (
     ApplicationPlanResponse,
     ApplicationPlanTaskResponse,
-    CitationResponse,
     CollegeOptionResponse,
-    LocalizedTextResponse,
-    MajorOptionResponse,
     PlanOptionsResponse,
     PlanSummaryResponse,
     SchoolOptionResponse,
@@ -33,6 +26,10 @@ from src.modules.application_plan.responses.plan import (
     TimelineGroupResponse,
     TransferTrackerLinkResponse,
 )
+from src.shared.citation import CitationDto, citation_to_response
+from src.shared.localized import LocalizedTextDto, localized_to_response
+from src.shared.major import MajorOption
+from src.shared.parsing import iso_date, parse_string_list
 
 
 def as_pathway(value: str) -> Pathway:
@@ -58,30 +55,6 @@ def as_timeline_key(value: str) -> TimelineGroupKey:
     if value in allowed:
         return value  # type: ignore[return-value]
     return "summer"
-
-
-def localized_from_catalog(value: Localized) -> LocalizedTextDto:
-    return LocalizedTextDto(en=value["en"], zh_hans=value["zh_Hans"])
-
-
-def citation_from_catalog(value: Citation) -> CitationDto:
-    return CitationDto(
-        source_name=value["sourceName"],
-        source_url=value["sourceUrl"],
-        cycle_year=value["cycleYear"],
-        last_verified=value["lastVerified"],
-        snippet=value["snippet"],
-    )
-
-
-def _parse_school_ids(raw: str) -> list[str]:
-    try:
-        payload = json.loads(raw or "[]")
-    except json.JSONDecodeError:
-        return []
-    if not isinstance(payload, list):
-        return []
-    return [item for item in payload if isinstance(item, str)]
 
 
 def _parse_citation(raw: str | None) -> CitationDto | None:
@@ -136,15 +109,11 @@ def to_dto(entity: ApplicationPlanRecord) -> ApplicationPlanDto:
         pathway=as_pathway(entity.pathway),
         entry_term=entity.entry_term,
         major_slug=entity.major_slug,
-        target_school_ids=_parse_school_ids(entity.target_school_ids_json),
+        target_school_ids=parse_string_list(entity.target_school_ids_json),
         cc_id=entity.cc_id,
         created_at=entity.created_at,
         updated_at=entity.updated_at,
     )
-
-
-def to_dtos(entities: list[ApplicationPlanRecord]) -> list[ApplicationPlanDto]:
-    return [to_dto(entity) for entity in entities]
 
 
 def to_entity(dto: ApplicationPlanDto) -> ApplicationPlanRecord:
@@ -182,10 +151,6 @@ def task_to_dto(entity: ApplicationPlanTaskRecord) -> ApplicationPlanTaskDto:
     )
 
 
-def tasks_to_dtos(entities: list[ApplicationPlanTaskRecord]) -> list[ApplicationPlanTaskDto]:
-    return [task_to_dto(entity) for entity in entities]
-
-
 def task_to_entity(dto: ApplicationPlanTaskDto) -> ApplicationPlanTaskRecord:
     return ApplicationPlanTaskRecord(
         id=dto.id,
@@ -208,24 +173,6 @@ def task_to_entity(dto: ApplicationPlanTaskDto) -> ApplicationPlanTaskRecord:
     )
 
 
-def localized_to_response(dto: LocalizedTextDto) -> LocalizedTextResponse:
-    return LocalizedTextResponse.model_validate({"en": dto.en, "zh-Hans": dto.zh_hans})
-
-
-def citation_to_response(dto: CitationDto) -> CitationResponse:
-    return CitationResponse(
-        sourceName=dto.source_name,
-        sourceUrl=dto.source_url,
-        cycleYear=dto.cycle_year,
-        lastVerified=dto.last_verified,
-        snippet=dto.snippet,
-    )
-
-
-def _iso(value: date | None) -> str | None:
-    return value.isoformat() if value is not None else None
-
-
 def task_to_response(dto: ApplicationPlanTaskDto) -> ApplicationPlanTaskResponse:
     return ApplicationPlanTaskResponse(
         id=dto.id,
@@ -234,7 +181,7 @@ def task_to_response(dto: ApplicationPlanTaskDto) -> ApplicationPlanTaskResponse
         title=localized_to_response(dto.title),
         description=localized_to_response(dto.description),
         status=dto.status,
-        due_date=_iso(dto.due_date),
+        due_date=iso_date(dto.due_date),
         notes=dto.notes,
         citation=citation_to_response(dto.citation) if dto.citation is not None else None,
         sort_order=dto.sort_order,
@@ -248,7 +195,7 @@ def options_to_response(dto: PlanOptionsDto) -> PlanOptionsResponse:
         pathways=list(dto.pathways),
         entry_terms=list(dto.entry_terms),
         majors=[
-            MajorOptionResponse(slug=item.slug, name=localized_to_response(item.name))
+            MajorOption(slug=item.slug, name=localized_to_response(item.name))
             for item in dto.majors
         ],
         schools=[
@@ -279,7 +226,7 @@ def school_to_response(dto: SchoolSummaryDto) -> SchoolSummaryResponse:
         name=localized_to_response(dto.name),
         kind=dto.kind,
         tag_participates=dto.tag_participates,
-        application_deadline=_iso(dto.application_deadline),
+        application_deadline=iso_date(dto.application_deadline),
         readiness_pct=dto.readiness_pct,
         completed_count=dto.completed_count,
         total_count=dto.total_count,

@@ -1,11 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.integrations.google_auth.exceptions import (
-    GoogleAuthNotConfiguredError,
-    GoogleTokenVerificationError,
-)
 from src.modules.auth.dtos.user import UserDto
-from src.modules.auth.errors import AuthError, DuplicateEmailError
 from src.modules.auth.mappers import session as session_mapper
 from src.modules.auth.mappers import user as user_mapper
 from src.modules.auth.requests.google_login import GoogleLoginRequest
@@ -18,6 +13,7 @@ from src.modules.auth.responses.token_refresh import TokenRefreshResponse
 from src.modules.auth.responses.user import UserResponse
 from src.modules.auth.service import AuthService
 from src.services.profile import ProfileService
+from src.shared.unit_of_work import unit_of_work
 
 
 class AuthOrchestrator:
@@ -32,7 +28,7 @@ class AuthOrchestrator:
         self._profiles = profiles
 
     async def register_user_and_claim_profile(self, request: RegisterRequest) -> AuthResponse:
-        try:
+        async with unit_of_work(self._session):
             user = await self._auth.create_user_account(
                 email=str(request.email),
                 password=request.password,
@@ -41,34 +37,26 @@ class AuthOrchestrator:
             )
             await self._claim_profile(user, request.claim_profile_id)
             tokens = await self._auth.issue_token_pair(user)
-            await self._session.commit()
             return session_mapper.to_response(
                 tokens,
                 profile_id=await self._profiles.find_latest_profile_id(user.id),
             )
-        except (AuthError, DuplicateEmailError):
-            await self._session.rollback()
-            raise
 
     async def authenticate_user_session(self, request: LoginRequest) -> AuthResponse:
-        try:
+        async with unit_of_work(self._session):
             user = await self._auth.verify_user_credentials(
                 email=str(request.email),
                 password=request.password,
             )
             await self._claim_profile(user, request.claim_profile_id)
             tokens = await self._auth.issue_token_pair(user)
-            await self._session.commit()
             return session_mapper.to_response(
                 tokens,
                 profile_id=await self._profiles.find_latest_profile_id(user.id),
             )
-        except AuthError:
-            await self._session.rollback()
-            raise
 
     async def authenticate_google_user_session(self, request: GoogleLoginRequest) -> AuthResponse:
-        try:
+        async with unit_of_work(self._session):
             identity = self._auth.verify_google_id_token(request.id_token)
             user = await self._auth.authenticate_google_identity(
                 identity=identity,
@@ -76,32 +64,19 @@ class AuthOrchestrator:
             )
             await self._claim_profile(user, request.claim_profile_id)
             tokens = await self._auth.issue_token_pair(user)
-            await self._session.commit()
             return session_mapper.to_response(
                 tokens,
                 profile_id=await self._profiles.find_latest_profile_id(user.id),
             )
-        except (
-            AuthError,
-            DuplicateEmailError,
-            GoogleAuthNotConfiguredError,
-            GoogleTokenVerificationError,
-        ):
-            await self._session.rollback()
-            raise
 
     async def rotate_user_session(self, request: RefreshRequest) -> TokenRefreshResponse:
-        try:
+        async with unit_of_work(self._session):
             tokens = await self._auth.rotate_refresh_token(request.refresh_token)
-            await self._session.commit()
             return session_mapper.to_refresh_response(tokens)
-        except AuthError:
-            await self._session.rollback()
-            raise
 
     async def logout_user_session(self, request: LogoutRequest) -> None:
-        await self._auth.revoke_refresh_token(request.refresh_token)
-        await self._session.commit()
+        async with unit_of_work(self._session):
+            await self._auth.revoke_refresh_token(request.refresh_token)
 
     async def get_current_user_account(self, user_id: str) -> UserResponse:
         user = await self._auth.get_active_user(user_id)

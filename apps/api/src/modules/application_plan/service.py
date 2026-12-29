@@ -24,10 +24,8 @@ from src.modules.application_plan.data.plan_catalog import (
 from src.modules.application_plan.dtos.plan import (
     ApplicationPlanDto,
     ApplicationPlanTaskDto,
-    CitationDto,
     CollegeOptionDto,
     HydratedApplicationPlanDto,
-    LocalizedTextDto,
     MajorOptionDto,
     PlanOptionsDto,
     PlanSummaryDto,
@@ -39,7 +37,6 @@ from src.modules.application_plan.dtos.plan import (
     TransferTrackerLinkDto,
 )
 from src.modules.application_plan.errors import ApplicationPlanError
-from src.modules.application_plan.mappers import plan as plan_mapper
 from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
 from src.modules.application_plan.requests.plan import (
     CreateApplicationPlanTaskRequest,
@@ -47,6 +44,8 @@ from src.modules.application_plan.requests.plan import (
     UpdateApplicationPlanTaskRequest,
 )
 from src.modules.transfer_tracker.dtos.plan import HydratedPlanDto
+from src.shared.citation import CitationDto, citation_from_catalog
+from src.shared.localized import LocalizedTextDto, localized_from_catalog
 
 STATUS_CYCLE: dict[TaskStatus, TaskStatus] = {
     "todo": "in_progress",
@@ -64,10 +63,6 @@ TIMELINE_LABELS: dict[TimelineGroupKey, LocalizedTextDto] = {
     "spring": LocalizedTextDto(en="Spring decisions", zh_hans="春季录取结果"),
     "visa": LocalizedTextDto(en="I-20 and visa", zh_hans="I-20 与签证"),
 }
-
-
-def _localized(en: str, zh: str) -> LocalizedTextDto:
-    return LocalizedTextDto(en=en, zh_hans=zh)
 
 
 def _entry_year(entry_term: str) -> int:
@@ -105,25 +100,25 @@ class ApplicationPlanService:
             pathways=("direct_undergrad", "ca_cc_transfer"),
             entry_terms=ENTRY_TERMS,
             majors=[
-                MajorOptionDto(slug=item["slug"], name=plan_mapper.localized_from_catalog(item["name"]))
+                MajorOptionDto(slug=item["slug"], name=localized_from_catalog(item["name"]))
                 for item in MAJORS
             ],
             schools=[
                 SchoolOptionDto(
                     id=item["id"],
-                    name=plan_mapper.localized_from_catalog(item["name"]),
+                    name=localized_from_catalog(item["name"]),
                     kind=item["kind"],
                     tag_participates=item["tag_participates"],
                     pathways=tuple(item["pathways"]),
-                    citation=plan_mapper.citation_from_catalog(item["citation"]),
+                    citation=citation_from_catalog(item["citation"]),
                 )
                 for item in list_schools()
             ],
             community_colleges=[
                 CollegeOptionDto(
                     id=item["id"],
-                    name=plan_mapper.localized_from_catalog(item["name"]),
-                    citation=plan_mapper.citation_from_catalog(item["citation"]),
+                    name=localized_from_catalog(item["name"]),
+                    citation=citation_from_catalog(item["citation"]),
                 )
                 for item in list_colleges()
             ],
@@ -292,155 +287,155 @@ class ApplicationPlanService:
 
         add(
             template_key="english-test",
-            title=_localized("Take TOEFL, IELTS, or Duolingo", "参加 TOEFL、IELTS 或 Duolingo"),
-            description=_localized(
+            title=LocalizedTextDto("Take TOEFL, IELTS, or Duolingo", "参加 TOEFL、IELTS 或 Duolingo"),
+            description=LocalizedTextDto(
                 "International applicants document English proficiency with an accepted exam or qualifying coursework.",
                 "国际申请者须通过认可的考试或合格课程证明英语能力。",
             ),
             due=_due(app_year, 8, 15),
-            citation=plan_mapper.citation_from_catalog(TOEFL),
+            citation=citation_from_catalog(TOEFL),
         )
         add(
             template_key="transcripts",
-            title=_localized("Request official transcripts", "申请官方成绩单"),
-            description=_localized(
+            title=LocalizedTextDto("Request official transcripts", "申请官方成绩单"),
+            description=LocalizedTextDto(
                 "Ask every high school or college you attended to send official transcripts before application deadlines.",
                 "请所有就读过的高中或大学在申请截止前寄出官方成绩单。",
             ),
             due=_due(app_year, 10, 1),
-            citation=plan_mapper.citation_from_catalog(UC_APPLY if plan.pathway == "direct_undergrad" else UC_TRANSFER),
+            citation=citation_from_catalog(UC_APPLY if plan.pathway == "direct_undergrad" else UC_TRANSFER),
         )
 
         if plan.pathway == "direct_undergrad":
             if has_uc:
                 add(
                     template_key="uc-piqs",
-                    title=_localized("Draft four UC Personal Insight Questions", "起草四篇 UC 个人洞察问题"),
-                    description=_localized(
+                    title=LocalizedTextDto("Draft four UC Personal Insight Questions", "起草四篇 UC 个人洞察问题"),
+                    description=LocalizedTextDto(
                         "The UC application includes four personal insight questions of 350 words each.",
                         "UC 申请包含四篇个人洞察问题，每篇 350 词。",
                     ),
                     due=_due(app_year, 11, 15),
-                    citation=plan_mapper.citation_from_catalog(UC_APPLY),
+                    citation=citation_from_catalog(UC_APPLY),
                 )
             if has_common_app:
                 add(
                     template_key="common-app-essay",
-                    title=_localized("Draft the Common Application essay", "起草 Common App 主文书"),
-                    description=_localized(
+                    title=LocalizedTextDto("Draft the Common Application essay", "起草 Common App 主文书"),
+                    description=LocalizedTextDto(
                         "Private and many out-of-state universities receive the Common Application essay with Regular Decision.",
                         "私立及许多外州大学通过 Common App 收取主文书，常规申请截止日期多在一月。",
                     ),
                     due=_due(app_year, 10, 15),
-                    citation=plan_mapper.citation_from_catalog(COMMON_APP),
+                    citation=citation_from_catalog(COMMON_APP),
                 )
             add(
                 template_key="recommendations",
-                title=_localized("Ask teachers for recommendation letters", "请老师撰写推荐信"),
-                description=_localized(
+                title=LocalizedTextDto("Ask teachers for recommendation letters", "请老师撰写推荐信"),
+                description=LocalizedTextDto(
                     "Give recommenders the school list and deadlines at least four weeks before the first due date.",
                     "至少在第一个截止日期前四周，把学校名单与截止日期交给推荐人。",
                 ),
                 due=_due(app_year, 10, 1),
-                citation=plan_mapper.citation_from_catalog(COMMON_APP if has_common_app else UC_APPLY),
+                citation=citation_from_catalog(COMMON_APP if has_common_app else UC_APPLY),
             )
         else:
             add(
                 template_key="assist-review",
-                title=_localized(
+                title=LocalizedTextDto(
                     f"Confirm {major_en} articulation on ASSIST",
                     f"在 ASSIST 核对{major_zh}课程对应",
                 ),
-                description=_localized(
+                description=LocalizedTextDto(
                     "ASSIST is the official source for California community college to UC and CSU major preparation.",
                     "ASSIST 是加州社区大学对接 UC 与 CSU 专业先修的官方来源。",
                 ),
                 due=_due(app_year, 8, 31),
-                citation=plan_mapper.citation_from_catalog(ASSIST),
+                citation=citation_from_catalog(ASSIST),
             )
             add(
                 template_key="cal-getc",
-                title=_localized("Finish Cal-GETC general education", "完成 Cal-GETC 通识教育"),
-                description=_localized(
+                title=LocalizedTextDto("Finish Cal-GETC general education", "完成 Cal-GETC 通识教育"),
+                description=LocalizedTextDto(
                     "Cal-GETC is the unified general education pattern for UC and CSU transfer. Confirm remaining areas on the official Cal-GETC page.",
                     "Cal-GETC 是 UC 与 CSU 转学的统一通识路径。请在官方 Cal-GETC 页面核对其余领域。",
                 ),
                 due=_due(entry_year, 5, 31),
-                citation=plan_mapper.citation_from_catalog(CAL_GETC),
+                citation=citation_from_catalog(CAL_GETC),
             )
             add(
                 template_key="major-prep",
-                title=_localized(
+                title=LocalizedTextDto(
                     f"Complete {major_en} major preparation",
                     f"完成{major_zh}专业先修课",
                 ),
-                description=_localized(
+                description=LocalizedTextDto(
                     "Finish required major preparation before transfer and confirm campus rules on ASSIST.",
                     "转学前完成必修专业先修课，并在 ASSIST 核对该校规则。",
                 ),
                 due=_due(entry_year, 5, 15),
-                citation=plan_mapper.citation_from_catalog(ASSIST),
+                citation=citation_from_catalog(ASSIST),
             )
             add(
                 template_key="transfer-units",
-                title=_localized("Reach 60 semester units of transferable credit", "完成 60 个可转学期学分"),
-                description=_localized(
+                title=LocalizedTextDto("Reach 60 semester units of transferable credit", "完成 60 个可转学期学分"),
+                description=LocalizedTextDto(
                     "UC transfer admission requires at least 60 semester units, or 90 quarter units, of UC-transferable credit.",
                     "UC 转学录取要求至少 60 个学期学分或 90 个季度学分的 UC 可转学分。",
                 ),
                 due=_due(entry_year, 5, 31),
-                citation=plan_mapper.citation_from_catalog(UC_TRANSFER),
+                citation=citation_from_catalog(UC_TRANSFER),
             )
             if has_uc:
                 add(
                     template_key="uc-transfer-piqs",
-                    title=_localized("Draft UC transfer personal insight questions", "起草 UC 转学个人陈述"),
-                    description=_localized(
+                    title=LocalizedTextDto("Draft UC transfer personal insight questions", "起草 UC 转学个人陈述"),
+                    description=LocalizedTextDto(
                         "UC transfer applicants answer personal insight questions on the UC application.",
                         "UC 转学申请者需在 UC 申请中回答个人洞察问题。",
                     ),
                     due=_due(app_year, 11, 15),
-                    citation=plan_mapper.citation_from_catalog(UC_TRANSFER),
+                    citation=citation_from_catalog(UC_TRANSFER),
                 )
             if has_tag:
                 add(
                     template_key="uc-tag",
-                    title=_localized("File UC TAG by September 30", "在 9 月 30 日前提交 UC TAG"),
-                    description=_localized(
+                    title=LocalizedTextDto("File UC TAG by September 30", "在 9 月 30 日前提交 UC TAG"),
+                    description=LocalizedTextDto(
                         "TAG is filed in September, before the UC application in October and November. UC Berkeley, UCLA, and UC San Diego do not participate.",
                         "TAG 于 9 月提交，早于 10 至 11 月的 UC 申请。伯克利、UCLA 与 UC San Diego 不参加 TAG。",
                     ),
                     due=_due(app_year, 9, 30),
-                    citation=plan_mapper.citation_from_catalog(TAG),
+                    citation=citation_from_catalog(TAG),
                 )
 
         for school in resolved:
             school_en = school["name"]["en"]
             school_zh = school["name"]["zh_Hans"]
-            citation = plan_mapper.citation_from_catalog(school["citation"])
+            citation = citation_from_catalog(school["citation"])
             if plan.pathway == "ca_cc_transfer" and school["kind"] == "uc" and school["tag_participates"]:
                 add(
                     template_key=f"tag-{school['id']}",
-                    title=_localized(f"Submit TAG for {school_en}", f"提交 {school_zh} TAG"),
-                    description=_localized(
+                    title=LocalizedTextDto(f"Submit TAG for {school_en}", f"提交 {school_zh} TAG"),
+                    description=LocalizedTextDto(
                         f"File the Transfer Admission Guarantee for {school_en} in September and confirm the campus TAG page.",
                         f"于 9 月提交 {school_zh} 的 TAG，并在该校 TAG 页面再次确认。",
                     ),
                     due=_due(app_year, 9, 30),
-                    citation=plan_mapper.citation_from_catalog(TAG),
+                    citation=citation_from_catalog(TAG),
                     school_id=school["id"],
                 )
             if school["uses_uc_app"]:
-                citation_uc = plan_mapper.citation_from_catalog(
+                citation_uc = citation_from_catalog(
                     UC_TRANSFER if plan.pathway == "ca_cc_transfer" else UC_APPLY
                 )
                 add(
                     template_key=f"apply-{school['id']}",
-                    title=_localized(
+                    title=LocalizedTextDto(
                         f"Submit the UC application for {school_en}",
                         f"为 {school_zh} 提交 UC 申请",
                     ),
-                    description=_localized(
+                    description=LocalizedTextDto(
                         f"The UC application for {school_en} is due November 30 of the filing year.",
                         f"{school_zh} 的 UC 申请须在申请年 11 月 30 日前提交。",
                     ),
@@ -451,27 +446,27 @@ class ApplicationPlanService:
             elif school["kind"] == "csu":
                 add(
                     template_key=f"apply-{school['id']}",
-                    title=_localized(
+                    title=LocalizedTextDto(
                         f"Submit Cal State Apply for {school_en}",
                         f"为 {school_zh} 提交 Cal State Apply",
                     ),
-                    description=_localized(
+                    description=LocalizedTextDto(
                         f"{school_en} receives transfer applications through Cal State Apply.",
                         f"{school_zh} 通过 Cal State Apply 接收转学申请。",
                     ),
                     due=_due(app_year, school["regular_month"], school["regular_day"]),
-                    citation=plan_mapper.citation_from_catalog(CSU_APPLY),
+                    citation=citation_from_catalog(CSU_APPLY),
                     school_id=school["id"],
                 )
             else:
                 if school["early_plan"] and school["early_month"] and school["early_day"]:
                     add(
                         template_key=f"early-{school['id']}",
-                        title=_localized(
+                        title=LocalizedTextDto(
                             f"Submit {school['early_plan']} for {school_en}",
                             f"为 {school_zh} 提交 {school['early_plan']}",
                         ),
-                        description=_localized(
+                        description=LocalizedTextDto(
                             f"{school_en} lists {school['early_plan']} on November 1 of the application year.",
                             f"{school_zh} 的 {school['early_plan']} 截止日期为申请年 11 月 1 日。",
                         ),
@@ -481,11 +476,11 @@ class ApplicationPlanService:
                     )
                 add(
                     template_key=f"rd-{school['id']}",
-                    title=_localized(
+                    title=LocalizedTextDto(
                         f"Submit Regular Decision for {school_en}",
                         f"为 {school_zh} 提交常规申请",
                     ),
-                    description=_localized(
+                    description=LocalizedTextDto(
                         f"{school_en} Regular Decision is due in January or February of the entry year. Confirm the date on the campus page.",
                         f"{school_zh} 常规申请截止日期在入学年一月或二月。请在学校官网再次确认。",
                     ),
@@ -496,48 +491,48 @@ class ApplicationPlanService:
             if plan.pathway == "ca_cc_transfer":
                 add(
                     template_key=f"assist-{school['id']}",
-                    title=_localized(
+                    title=LocalizedTextDto(
                         f"Review {school_en} articulation on ASSIST",
                         f"在 ASSIST 查阅 {school_zh} 课程对应",
                     ),
-                    description=_localized(
+                    description=LocalizedTextDto(
                         f"Confirm {major_en} major preparation for {school_en} on ASSIST before you apply.",
                         f"申请前请在 ASSIST 确认 {school_zh} 的{major_zh}专业先修对应。",
                     ),
                     due=_due(app_year, 8, 20),
-                    citation=plan_mapper.citation_from_catalog(ASSIST),
+                    citation=citation_from_catalog(ASSIST),
                     school_id=school["id"],
                 )
 
         add(
             template_key="financial-docs",
-            title=_localized("Prepare financial documents for Form I-20", "准备 I-20 所需资金证明"),
-            description=_localized(
+            title=LocalizedTextDto("Prepare financial documents for Form I-20", "准备 I-20 所需资金证明"),
+            description=LocalizedTextDto(
                 "After admission, schools issue Form I-20 once you show funding for tuition and living costs.",
                 "录取后，学校在你出示学费与生活费资金证明后签发 I-20。",
             ),
             due=_due(entry_year, 4, 15),
-            citation=plan_mapper.citation_from_catalog(F1),
+            citation=citation_from_catalog(F1),
         )
         add(
             template_key="i20",
-            title=_localized("Receive Form I-20", "领取 I-20 表"),
-            description=_localized(
+            title=LocalizedTextDto("Receive Form I-20", "领取 I-20 表"),
+            description=LocalizedTextDto(
                 "The school issues Form I-20 after you accept admission and show funding.",
                 "学校在你接受录取并出示资金证明后签发 I-20。",
             ),
             due=_due(entry_year, 5, 1),
-            citation=plan_mapper.citation_from_catalog(F1),
+            citation=citation_from_catalog(F1),
         )
         add(
             template_key="visa",
-            title=_localized("Pay SEVIS and attend the F-1 visa interview", "缴纳 SEVIS 费用并参加 F-1 签证面谈"),
-            description=_localized(
+            title=LocalizedTextDto("Pay SEVIS and attend the F-1 visa interview", "缴纳 SEVIS 费用并参加 F-1 签证面谈"),
+            description=LocalizedTextDto(
                 "Pay the I-901 SEVIS fee, complete DS-160, and attend the visa interview with the I-20 and financial documents.",
                 "缴纳 I-901 SEVIS 费用，填写 DS-160，并携带 I-20 与资金证明参加签证面谈。",
             ),
             due=_due(entry_year, 6, 15),
-            citation=plan_mapper.citation_from_catalog(F1),
+            citation=citation_from_catalog(F1),
         )
         return drafts
 
@@ -675,7 +670,7 @@ class ApplicationPlanService:
             schools.append(
                 SchoolSummaryDto(
                     id=school_id,
-                    name=plan_mapper.localized_from_catalog(school["name"]),
+                    name=localized_from_catalog(school["name"]),
                     kind=school["kind"],
                     tag_participates=school["tag_participates"],
                     application_deadline=deadline,
@@ -683,7 +678,7 @@ class ApplicationPlanService:
                     completed_count=school_done,
                     total_count=len(counted),
                     pathway_badge=self._pathway_badge(plan, school["kind"], school["tag_participates"]),
-                    citation=plan_mapper.citation_from_catalog(school["citation"]),
+                    citation=citation_from_catalog(school["citation"]),
                     tasks=school_tasks,
                 )
             )
@@ -782,14 +777,14 @@ class ApplicationPlanService:
 
     def _pathway_badge(self, plan: ApplicationPlanDto, kind: str, tag: bool) -> LocalizedTextDto:
         if plan.pathway == "ca_cc_transfer" and tag:
-            return _localized("UC TAG campus", "UC TAG 院校")
+            return LocalizedTextDto("UC TAG campus", "UC TAG 院校")
         if plan.pathway == "ca_cc_transfer" and kind == "csu":
-            return _localized("CSU transfer", "CSU 转学")
+            return LocalizedTextDto("CSU transfer", "CSU 转学")
         if plan.pathway == "ca_cc_transfer":
-            return _localized("UC transfer", "UC 转学")
+            return LocalizedTextDto("UC transfer", "UC 转学")
         if kind == "uc":
-            return _localized("UC application", "UC 申请")
-        return _localized("First-year application", "本科申请")
+            return LocalizedTextDto("UC application", "UC 申请")
+        return LocalizedTextDto("First-year application", "本科申请")
 
     def _collect_citations(
         self,
@@ -807,7 +802,7 @@ class ApplicationPlanService:
             school = school_by_id(school_id)
             if school is None:
                 continue
-            citation = plan_mapper.citation_from_catalog(school["citation"])
+            citation = citation_from_catalog(school["citation"])
             if citation.source_url in seen:
                 continue
             seen.add(citation.source_url)

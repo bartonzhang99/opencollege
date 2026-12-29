@@ -4,9 +4,9 @@ from src.config import settings
 from src.schemas.api import (
     CounselorResponse,
     InstitutionDetail,
-    SourceCitation,
     TransferPathway,
 )
+from src.shared.citation import SourceCitation
 
 
 class CounselorService:

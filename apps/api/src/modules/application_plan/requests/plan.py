@@ -4,6 +4,7 @@ from pydantic import Field, field_validator
 
 from src.modules.application_plan.dtos.plan import Pathway, TaskStatus
 from src.schemas.requests import ApiRequestModel
+from src.shared.parsing import required_text
 
 
 class SetupApplicationPlanRequest(ApiRequestModel):
@@ -43,7 +44,4 @@ class CreateApplicationPlanTaskRequest(ApiRequestModel):
     @field_validator("title")
     @classmethod
     def strip_title(cls, value: str) -> str:
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("Title is required")
-        return stripped
+        return required_text(value, "Title")

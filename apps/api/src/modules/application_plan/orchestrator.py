@@ -13,7 +13,8 @@ from src.modules.auth.dtos.user import UserDto
 from src.modules.transfer_tracker.dtos.plan import HydratedPlanDto
 from src.modules.transfer_tracker.service import TransferTrackerService
 from src.schemas.api import CcTransferProfile, EnglishNone, StudentProfile, UndergradProfile
-from src.services.profile import ProfileError, ProfileService
+from src.services.profile import ProfileService
+from src.shared.unit_of_work import unit_of_work
 
 
 class ApplicationPlanOrchestrator:
@@ -43,8 +44,8 @@ class ApplicationPlanOrchestrator:
         if resolved_profile_id:
             saved = await self._plans.find_plan_by_profile_id(resolved_profile_id)
             if saved is not None and user is not None:
-                saved = await self._plans.attach_plan_to_user(resolved_profile_id, user.id)
-                await self._session.commit()
+                async with unit_of_work(self._session):
+                    saved = await self._plans.attach_plan_to_user(resolved_profile_id, user.id)
         if saved is None and user is not None:
             saved = await self._plans.find_plan_by_user_id(user.id)
             if saved is not None:
@@ -61,7 +62,7 @@ class ApplicationPlanOrchestrator:
         user: UserDto | None,
         request: SetupApplicationPlanRequest,
     ) -> ApplicationPlanResponse:
-        try:
+        async with unit_of_work(self._session):
             profile_id = await self._profiles.resolve_or_create_profile_id(
                 user=user,
                 profile_id=request.profile_id,
@@ -72,10 +73,6 @@ class ApplicationPlanOrchestrator:
                 user_id=user.id if user is not None else None,
                 request=request,
             )
-            await self._session.commit()
-        except (ApplicationPlanError, ProfileError):
-            await self._session.rollback()
-            raise
         transfer_plan = await self._load_transfer_summary(saved.profile_id, saved.pathway)
         hydrated = await self._plans.hydrate_application_plan(saved, transfer_plan=transfer_plan)
         return plan_mapper.to_response(hydrated)
@@ -88,7 +85,7 @@ class ApplicationPlanOrchestrator:
         task_id: str,
         request: UpdateApplicationPlanTaskRequest,
     ) -> ApplicationPlanResponse:
-        try:
+        async with unit_of_work(self._session):
             plan = await self._require_writable_plan(user=user, profile_id=profile_id or request.profile_id)
             await self._plans.update_plan_task(
                 plan=plan,
@@ -96,10 +93,6 @@ class ApplicationPlanOrchestrator:
                 user_id=user.id if user is not None else None,
                 request=request,
             )
-            await self._session.commit()
-        except (ApplicationPlanError, ProfileError):
-            await self._session.rollback()
-            raise
         transfer_plan = await self._load_transfer_summary(plan.profile_id, plan.pathway)
         hydrated = await self._plans.hydrate_application_plan(plan, transfer_plan=transfer_plan)
         return plan_mapper.to_response(hydrated)
@@ -110,17 +103,13 @@ class ApplicationPlanOrchestrator:
         user: UserDto | None,
         request: CreateApplicationPlanTaskRequest,
     ) -> ApplicationPlanResponse:
-        try:
+        async with unit_of_work(self._session):
             plan = await self._require_writable_plan(user=user, profile_id=request.profile_id)
             await self._plans.add_custom_task(
                 plan=plan,
                 user_id=user.id if user is not None else None,
                 request=request,
             )
-            await self._session.commit()
-        except (ApplicationPlanError, ProfileError):
-            await self._session.rollback()
-            raise
         transfer_plan = await self._load_transfer_summary(plan.profile_id, plan.pathway)
         hydrated = await self._plans.hydrate_application_plan(plan, transfer_plan=transfer_plan)
         return plan_mapper.to_response(hydrated)
@@ -132,17 +121,13 @@ class ApplicationPlanOrchestrator:
         profile_id: str | None,
         task_id: str,
     ) -> ApplicationPlanResponse:
-        try:
+        async with unit_of_work(self._session):
             plan = await self._require_writable_plan(user=user, profile_id=profile_id)
             await self._plans.delete_plan_task(
                 plan=plan,
                 task_id=task_id,
                 user_id=user.id if user is not None else None,
             )
-            await self._session.commit()
-        except (ApplicationPlanError, ProfileError):
-            await self._session.rollback()
-            raise
         transfer_plan = await self._load_transfer_summary(plan.profile_id, plan.pathway)
         hydrated = await self._plans.hydrate_application_plan(plan, transfer_plan=transfer_plan)
         return plan_mapper.to_response(hydrated)
@@ -172,21 +157,7 @@ class ApplicationPlanOrchestrator:
     ) -> HydratedPlanDto | None:
         if pathway != "ca_cc_transfer":
             return None
-        saved = await self._tracker.find_plan_by_profile_id(profile_id)
-        if saved is None:
-            return None
-        return self._tracker.hydrate_plan(
-            profile_id=saved.profile_id,
-            cc_id=saved.cc_id,
-            major_slug=saved.major_slug,
-            target_school_ids=saved.target_school_ids,
-            current_gpa=saved.current_gpa,
-            completed_transferable_units=saved.completed_transferable_units,
-            english_completed_count=saved.english_completed_count,
-            math_completed=saved.math_completed,
-            course_statuses=saved.course_statuses,
-            cal_getc_statuses=saved.cal_getc_statuses,
-        )
+        return await self._tracker.load_hydrated_plan(profile_id)
 
     def _profile_from_setup(self, request: SetupApplicationPlanRequest) -> StudentProfile:
         if request.pathway == "ca_cc_transfer":

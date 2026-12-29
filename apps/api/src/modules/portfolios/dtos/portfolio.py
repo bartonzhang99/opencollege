@@ -3,6 +3,7 @@ from datetime import date, datetime
 from typing import Literal
 
 from src.modules.application_plan.dtos.plan import Pathway, PlanOptionsDto, SchoolKind, TaskStatus
+from src.shared.localized import LocalizedTextDto
 
 Stage = Literal["academics", "materials", "specifics", "submit"]
 Scope = Literal["shared", "school", "submission"]
@@ -11,12 +12,6 @@ HeroStage = Literal["getting_started", "making_progress", "strong_momentum", "re
 SchoolStatus = Literal["just_starting", "in_progress", "almost_ready", "ready"]
 StageState = Literal["complete", "current", "upcoming"]
 Notice = Literal["added", "already_present"]
-
-
-@dataclass(frozen=True)
-class LocalizedTextDto:
-    en: str
-    zh_hans: str
 
 
 @dataclass(frozen=True)

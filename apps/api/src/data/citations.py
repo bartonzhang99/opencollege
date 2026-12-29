@@ -1,5 +1,5 @@
 from src.data.loader import load_shared
-from src.schemas.api import SourceCitation
+from src.shared.citation import SourceCitation
 
 _EXPLORE = load_shared("explore-citations.json")
 CYCLE = str(_EXPLORE["cycleYear"])

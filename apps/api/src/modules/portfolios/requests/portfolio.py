@@ -5,6 +5,7 @@ from pydantic import Field, field_validator
 from src.modules.application_plan.dtos.plan import Pathway, TaskStatus
 from src.modules.portfolios.dtos.portfolio import Scope, Stage
 from src.schemas.requests import ApiRequestModel
+from src.shared.parsing import required_text
 
 
 class CreatePortfolioRequest(ApiRequestModel):
@@ -19,10 +20,7 @@ class CreatePortfolioRequest(ApiRequestModel):
     @field_validator("name")
     @classmethod
     def strip_name(cls, value: str) -> str:
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("Name is required")
-        return stripped
+        return required_text(value, "Name")
 
 
 class RenamePortfolioRequest(ApiRequestModel):
@@ -32,10 +30,7 @@ class RenamePortfolioRequest(ApiRequestModel):
     @field_validator("name")
     @classmethod
     def strip_name(cls, value: str) -> str:
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("Name is required")
-        return stripped
+        return required_text(value, "Name")
 
 
 class AddPortfolioSchoolRequest(ApiRequestModel):
@@ -66,7 +61,4 @@ class CreatePortfolioStepRequest(ApiRequestModel):
     @field_validator("title")
     @classmethod
     def strip_title(cls, value: str) -> str:
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("Title is required")
-        return stripped
+        return required_text(value, "Title")

@@ -7,6 +7,9 @@ from typing import Literal, TypedDict, cast
 from src.data.gold_cache import gold_list
 from src.data.loader import load_shared, ordered_colleges, ordered_universities
 from src.modules.application_plan.dtos.plan import Pathway, SchoolKind
+from src.shared.citation import CatalogCitation
+from src.shared.localized import CatalogText
+from src.shared.major import MajorRecord, find_major
 
 _PLAN = load_shared("plan-citations.json")
 CYCLE = str(_PLAN["cycleYear"])
@@ -14,26 +17,13 @@ VERIFIED = str(_PLAN["lastVerified"])
 _CITATIONS = _PLAN["citations"]
 
 
-class Localized(TypedDict):
-    en: str
-    zh_Hans: str
-
-
-class Citation(TypedDict):
-    sourceName: str
-    sourceUrl: str
-    cycleYear: str
-    lastVerified: str
-    snippet: str
-
-
 class SchoolRecord(TypedDict):
     id: str
-    name: Localized
+    name: CatalogText
     kind: SchoolKind
     tag_participates: bool
     pathways: list[Pathway]
-    citation: Citation
+    citation: CatalogCitation
     early_plan: Literal["EA", "ED", "REA"] | None
     early_month: int | None
     early_day: int | None
@@ -45,31 +35,12 @@ class SchoolRecord(TypedDict):
 
 class CollegeRecord(TypedDict):
     id: str
-    name: Localized
-    citation: Citation
+    name: CatalogText
+    citation: CatalogCitation
 
 
-class MajorRecord(TypedDict):
-    slug: str
-    name: Localized
-
-
-def L(en: str, zh: str) -> Localized:
-    return {"en": en, "zh_Hans": zh}
-
-
-def cite(source_name: str, url: str, snippet: str) -> Citation:
-    return {
-        "sourceName": source_name,
-        "sourceUrl": url,
-        "cycleYear": CYCLE,
-        "lastVerified": VERIFIED,
-        "snippet": snippet,
-    }
-
-
-def _citation(name: str) -> Citation:
-    return cast(Citation, _CITATIONS[name])
+def _citation(name: str) -> CatalogCitation:
+    return cast(CatalogCitation, _CITATIONS[name])
 
 
 UC_APPLY = _citation("UC_APPLY")
@@ -118,7 +89,7 @@ def college_by_id(college_id: str) -> CollegeRecord | None:
 
 
 def major_by_slug(slug: str) -> MajorRecord | None:
-    return next((item for item in MAJORS if item["slug"] == slug), None)
+    return find_major(MAJORS, slug)
 
 
 def schools_for_pathway(pathway: Pathway) -> list[SchoolRecord]:
