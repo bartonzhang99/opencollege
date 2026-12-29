@@ -95,3 +95,13 @@ or `client.py` + `mappers.py` + `dtos.py`.
 - Validate boundaries with Zod and derive TypeScript types via `z.infer`. Do not hand-duplicate schema types.
 - Keep effects minimal.
 - Interactive modals must be accessible: labelled dialog, Escape to close, initial focus, and `role="alert"` for errors.
+
+## Frontend checks
+
+CI enforces these on `apps/web`, `apps/mobile` and `packages`:
+
+- `pnpm lint` limits function and file size, and rejects text written directly in components. Put text in `packages/i18n`.
+- `eslint-suppressions.json` lists the old problems. Do not add to it. After fixing one, run `pnpm lint:prune`.
+- Every translation is used, and has the same `{placeholders}` in each language.
+- The Zod schemas in `packages/api-client` match the API. See "Change the API contract" in `CONTRIBUTING.md`.
+- Browser tests in `apps/web/e2e` cover saving, sign-in, onboarding, deletion, outages and accessibility.

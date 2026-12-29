@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiError, type CounselorResponseDto } from "@opencollege/api-client";
+import { ApiError, COUNSELOR_MESSAGE_MAX_LENGTH, type CounselorResponseDto } from "@opencollege/api-client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -171,6 +171,7 @@ export function CounselorView() {
             onChange={(event) => setInput(event.target.value)}
             placeholder={t.counselor.placeholder}
             className="field min-w-0"
+            maxLength={COUNSELOR_MESSAGE_MAX_LENGTH}
             enterKeyHint="send"
             autoComplete="off"
           />

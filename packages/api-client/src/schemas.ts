@@ -10,6 +10,12 @@ import {
 } from "@opencollege/shared";
 import { z } from "zod";
 
+// Limits in request schemas match the API. contract.test.ts fails when they differ.
+export const COUNSELOR_MESSAGE_MAX_LENGTH = 4000;
+
+const profileIdSchema = z.string().min(1).max(36);
+const catalogIdSchema = z.string().min(1).max(64);
+
 export const institutionSummarySchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -130,7 +136,7 @@ export const kbStatusResponseSchema = z.object({
 });
 
 export const counselorRequestSchema = z.object({
-  message: z.string().min(1),
+  message: z.string().min(1).max(COUNSELOR_MESSAGE_MAX_LENGTH),
   locale: z.enum(["en", "zh-Hans"]),
   profile: studentProfileSchema.optional(),
 });
@@ -173,7 +179,7 @@ export const transferCitationSchema = sourceCitationSchema;
 
 export const transferCourseStatusValueSchema = z.object({
   status: transferCourseStatusSchema,
-  grade: z.string().nullable().optional(),
+  grade: z.string().max(8).nullable().optional(),
 });
 
 export const transferCollegeOptionSchema = z.object({
@@ -288,9 +294,9 @@ export const transferTrackerPlanSchema = z.object({
 });
 
 export const saveTransferProgressRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
-  cc_id: z.string().min(1),
-  major_slug: z.string().min(1),
+  profile_id: profileIdSchema.optional(),
+  cc_id: catalogIdSchema,
+  major_slug: catalogIdSchema,
   target_school_ids: z.array(z.string().min(1)).min(1),
   current_gpa: z.number().min(0).max(4),
   completed_transferable_units: z.number().min(0).max(200),
@@ -417,29 +423,29 @@ export const applicationPlanSchema = z.object({
 });
 
 export const setupApplicationPlanRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
   pathway: applicationPlanPathwaySchema,
-  entry_term: z.string().min(1),
-  major_slug: z.string().min(1),
+  entry_term: z.string().min(1).max(32),
+  major_slug: catalogIdSchema,
   target_school_ids: z.array(z.string().min(1)).min(1).max(5),
-  cc_id: z.string().min(1).optional(),
+  cc_id: catalogIdSchema.optional(),
 });
 
 export const updateApplicationPlanTaskRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
   status: applicationPlanTaskStatusSchema.optional(),
-  title: z.string().min(1).optional(),
+  title: z.string().min(1).max(240).optional(),
   due_date: z.string().min(1).optional(),
-  notes: z.string().optional(),
+  notes: z.string().max(4000).optional(),
   estimated_hours: z.number().min(0).max(200).optional(),
 });
 
 export const createApplicationPlanTaskRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
-  title: z.string().min(1),
-  school_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
+  title: z.string().min(1).max(240),
+  school_id: catalogIdSchema.optional(),
   due_date: z.string().min(1).optional(),
-  notes: z.string().optional(),
+  notes: z.string().max(4000).optional(),
   estimated_hours: z.number().min(0).max(200).optional(),
 });
 
@@ -589,48 +595,47 @@ export const portfolioMutationSchema = z.object({
   unlocked_milestone_keys: z.array(z.string()),
 });
 
-// These limits match the API request models.
 export const PORTFOLIO_NAME_MAX_LENGTH = 80;
 export const PORTFOLIO_STEP_TITLE_MAX_LENGTH = 240;
 export const PORTFOLIO_SCHOOLS_MAX = 8;
 
 export const createPortfolioRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
   name: z.string().min(1).max(PORTFOLIO_NAME_MAX_LENGTH),
   pathway: applicationPlanPathwaySchema,
-  entry_term: z.string().min(1),
-  major_slug: z.string().min(1),
+  entry_term: z.string().min(1).max(32),
+  major_slug: catalogIdSchema,
   school_ids: z.array(z.string().min(1)).min(1).max(PORTFOLIO_SCHOOLS_MAX),
-  cc_id: z.string().min(1).optional(),
+  cc_id: catalogIdSchema.optional(),
 });
 
 export const renamePortfolioRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
   name: z.string().min(1).max(PORTFOLIO_NAME_MAX_LENGTH),
 });
 
 export const addPortfolioSchoolRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
-  school_id: z.string().min(1),
+  profile_id: profileIdSchema.optional(),
+  school_id: catalogIdSchema,
 });
 
 export const addSchoolToPortfolioRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
-  school_id: z.string().min(1),
-  portfolio_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
+  school_id: catalogIdSchema,
+  portfolio_id: z.string().min(1).max(36).optional(),
 });
 
 export const updatePortfolioStepRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
   status: applicationPlanTaskStatusSchema,
 });
 
 export const createPortfolioStepRequestSchema = z.object({
-  profile_id: z.string().min(1).optional(),
+  profile_id: profileIdSchema.optional(),
   title: z.string().min(1).max(PORTFOLIO_STEP_TITLE_MAX_LENGTH),
   scope: portfolioScopeSchema,
   stage: portfolioStageSchema,
-  school_id: z.string().min(1).optional(),
+  school_id: catalogIdSchema.optional(),
   minutes: z.number().int().min(5).max(180).optional(),
   due_date: z.string().min(1).optional(),
 });

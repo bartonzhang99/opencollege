@@ -21,7 +21,7 @@ export function SiteTabBar() {
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-paper/95 backdrop-blur-xl lg:hidden"
       style={{ paddingBottom: "var(--safe-bottom)" }}
-      aria-label="Primary"
+      aria-label={t.nav.primary}
     >
       <div className="mx-auto grid max-w-6xl grid-cols-6">
         {tabs.map((tab) => {
