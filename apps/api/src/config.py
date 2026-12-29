@@ -85,6 +85,7 @@ class Settings(BaseSettings):
     history_retention_days: int = Field(
         default=365,
         ge=1,
+        le=3650,
         validation_alias=AliasChoices("HISTORY_RETENTION_DAYS", "history_retention_days"),
     )
     counselor_rate_limit_requests: int = Field(

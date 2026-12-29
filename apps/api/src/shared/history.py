@@ -5,7 +5,7 @@ writes to that table in the same transaction as the change.
 """
 
 from collections.abc import Mapping
-from datetime import date, timedelta
+from datetime import date, datetime
 from typing import Any, ClassVar, Literal
 
 from sqlalchemy import (
@@ -16,7 +16,6 @@ from sqlalchemy import (
     ScalarSelect,
     String,
     UniqueConstraint,
-    delete,
     event,
     func,
     insert,
@@ -28,7 +27,7 @@ from sqlalchemy.orm import Mapped, ORMExecuteState, Session, UOWTransaction, dec
 
 from src.db import Base
 from src.models.ids import utcnow
-from src.shared.entity import AppendOnlyEntity, one_of
+from src.shared.entity import AppendOnlyEntity, UtcDateTime, one_of
 
 Operation = Literal["update", "delete"]
 
@@ -44,6 +43,10 @@ class HistoryEntity(AppendOnlyEntity):
 
     __abstract__ = True
 
+    # The cleanup at startup finds old rows through this index.
+    created_at: Mapped[datetime] = mapped_column(
+        UtcDateTime, default=utcnow, server_default=func.now(), index=True, sort_order=1000
+    )
     # No foreign key: the history of a deleted row outlives the row.
     entity_id: Mapped[str] = mapped_column(String(36))
     version: Mapped[int] = mapped_column(Integer)
@@ -71,6 +74,7 @@ class ProfileHistoryEntity(HistoryEntity):
 class HistoryTracked:
     """Mixin for a model whose old versions are kept."""
 
+    id: Mapped[str]
     __history_model__: ClassVar[type[HistoryEntity]]
     # Limit history to these columns. None keeps every column.
     __history_columns__: ClassVar[frozenset[str] | None] = None
@@ -90,14 +94,6 @@ async def delete_tracked(session: AsyncSession, model: type[Base], *where: Colum
     for row in (await session.execute(select(model).where(*where))).scalars().all():
         await session.delete(row)
     await session.flush()
-
-
-async def purge_history(session: AsyncSession, keep_days: int) -> None:
-    """Delete history older than `keep_days`."""
-    cutoff = utcnow() - timedelta(days=keep_days)
-    for mapper in Base.registry.mappers:
-        if issubclass(mapper.class_, HistoryEntity):
-            await session.execute(delete(mapper.class_).where(mapper.class_.created_at < cutoff))
 
 
 def _json_value(value: Any) -> Any:
@@ -148,7 +144,7 @@ def _keep_history(session: Session, _context: UOWTransaction) -> None:
                 _write(session, row, "update", snapshot)
     for row in session.deleted:
         # A profile or account is erased together with its history.
-        if isinstance(row, HistoryTracked) and row.id not in row.history_owner().values():  # type: ignore[attr-defined]
+        if isinstance(row, HistoryTracked) and row.id not in row.history_owner().values():
             _write(session, row, "delete", _values_before(row)[0])
 
 

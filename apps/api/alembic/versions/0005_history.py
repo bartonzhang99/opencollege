@@ -48,6 +48,7 @@ def upgrade() -> None:
             ),
         )
         op.create_index(op.f(f"ix_{table}_{owner_column}"), table, [owner_column])
+        op.create_index(op.f(f"ix_{table}_created_at"), table, ["created_at"])
 
 
 def downgrade() -> None:

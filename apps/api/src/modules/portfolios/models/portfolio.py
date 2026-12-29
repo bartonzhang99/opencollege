@@ -42,6 +42,7 @@ class SchoolPortfolioRecord(HistoryTracked, BaseEntity):
 
 
 def _profile_of(portfolio_id: str) -> ScalarSelect[str]:
+    """Flush changes to steps and schools before deleting their portfolio, or this finds no owner."""
     return (
         select(SchoolPortfolioRecord.profile_id).where(SchoolPortfolioRecord.id == portfolio_id).scalar_subquery()
     )

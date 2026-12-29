@@ -18,7 +18,9 @@ from src.modules.portfolios.models.portfolio import (
     SchoolPortfolioHistory,
 )
 from src.modules.transfer_tracker.models.transfer_plan import TransferPlanHistory
-from src.shared.history import HistoryEntity, purge_history
+from src.repositories.history import HistoryRepository
+from src.shared.history import HistoryEntity
+from tests.test_concurrency import PROFILE
 
 
 async def _rows(model: type[HistoryEntity]) -> list[Any]:
@@ -68,7 +70,7 @@ async def test_deleted_portfolio_can_be_read_back_from_history(client: AsyncClie
     assert {row.profile_id for row in [*steps, *schools]} == {portfolios[0].profile_id}
 
 
-async def test_transfer_progress_and_profile_keep_history(client: AsyncClient) -> None:
+async def test_transfer_progress_keeps_history(client: AsyncClient) -> None:
     headers, user_id, _ = await _student(client)
     progress = {
         "cc_id": "de-anza",
@@ -84,8 +86,38 @@ async def test_transfer_progress_and_profile_keep_history(client: AsyncClient) -
         assert saved.status_code == 200
     rows = await _rows(TransferPlanHistory)
     assert [(row.snapshot["current_gpa"], row.changed_by) for row in rows] == [(3.5, user_id)]
-    # Every profile version is a complete payload.
-    assert all(json.loads(row.snapshot["payload"]) for row in await _rows(StudentProfileHistory))
+
+
+async def test_profile_history_keeps_edits_and_the_claim(client: AsyncClient) -> None:
+    created = (await client.post("/api/profiles", json=PROFILE)).json()
+    edited = await client.post(
+        "/api/profiles", json={**PROFILE, "gpa": 2.5}, headers={"X-Profile-Id": created["id"]}
+    )
+    assert edited.json()["id"] == created["id"]
+    account = await client.post(
+        "/api/auth/register",
+        json={"email": "owner@example.com", "password": "long-password-1", "claim_profile_id": created["id"]},
+    )
+    assert account.status_code == 201
+    rows = await _rows(StudentProfileHistory)
+    assert [json.loads(row.snapshot["payload"])["gpa"] for row in rows] == [PROFILE["gpa"], 2.5]
+    assert [row.snapshot["user_id"] for row in rows] == [None, None]
+
+
+async def test_expired_row_must_be_loaded_again_before_a_change(client: AsyncClient) -> None:
+    _, user_id, _ = await _student(client)
+    async with db.SessionLocal() as session:
+        user = await session.get_one(User, user_id)
+        session.expire(user)
+        user.is_active = False
+        with pytest.raises(RuntimeError, match="Load User.is_active before changing it"):
+            await session.flush()
+        await session.rollback()
+        # A rollback expires every row. Repositories select the row first, which loads it again.
+        user = (await session.execute(select(User).where(User.id == user_id))).scalar_one()
+        user.is_active = False
+        await session.commit()
+    assert [row.snapshot["is_active"] for row in await _rows(UserHistory)] == [True]
 
 
 async def test_user_history_holds_only_the_plan_tier_and_active_status(client: AsyncClient) -> None:
@@ -153,7 +185,7 @@ async def test_old_history_is_purged(client: AsyncClient) -> None:
                 old=utcnow() - timedelta(days=31)
             )
         )
-        await purge_history(session, keep_days=30)
+        await HistoryRepository(session).delete_older_than(utcnow() - timedelta(days=30))
         await session.commit()
     assert await _rows(PortfolioStepHistory) == []
     assert await _rows(SchoolPortfolioHistory)

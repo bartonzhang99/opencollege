@@ -1,5 +1,6 @@
 import math
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -12,6 +13,7 @@ from src import db
 from src.api.routers import billing, counselor, institutions, kb, profiles, roadmap
 from src.config import settings
 from src.middleware.body_size import RequestBodySizeLimitMiddleware
+from src.models.ids import utcnow
 from src.modules.application_plan.controller import router as application_plan_router
 from src.modules.auth.controller import router as auth_router
 from src.modules.data_platform.controller import router as data_platform_router
@@ -21,15 +23,17 @@ from src.modules.data_platform.service import DataPlatformService
 from src.modules.health.controller import router as health_router
 from src.modules.portfolios.controller import router as portfolio_router
 from src.modules.transfer_tracker.controller import router as transfer_tracker_router
+from src.repositories.history import HistoryRepository
 from src.seed import seed_if_empty
-from src.shared.history import purge_history
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     await db.init_db()
     async with db.SessionLocal() as session:
-        await purge_history(session, settings.history_retention_days)
+        await HistoryRepository(session).delete_older_than(
+            utcnow() - timedelta(days=settings.history_retention_days)
+        )
         await session.commit()
         await seed_if_empty(session)
         platform = DataPlatformOrchestrator(session, DataPlatformService(DataPlatformRepository(session)))
