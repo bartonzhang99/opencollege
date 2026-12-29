@@ -4,28 +4,15 @@ import { ApiError } from "@opencollege/api-client";
 import { useEffect, useState } from "react";
 import { Dialog } from "@/components/dialog";
 import { api } from "@/lib/api";
-import { loadProfile, loadProfileId, saveProfileId } from "@/lib/profile-store";
 import { useLanguage } from "@/features/language/language-provider";
 import { useAuth } from "@/features/auth/auth-provider";
+import { claimableProfileId } from "@/features/auth/claimable-profile";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in-button";
+import { ResetPasswordDialog } from "@/features/auth/reset-password-dialog";
+import { VerifyEmailDialog } from "@/features/auth/verify-email-dialog";
 
 function googleClientId(): string {
   return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ?? "";
-}
-
-async function claimableProfileId(): Promise<string | undefined> {
-  let profileId = loadProfileId() ?? undefined;
-  const localProfile = loadProfile();
-  if (!profileId && localProfile) {
-    try {
-      const saved = await api().saveProfile(localProfile);
-      saveProfileId(saved.id);
-      profileId = saved.id;
-    } catch {
-      profileId = undefined;
-    }
-  }
-  return profileId;
 }
 
 export function AuthModal() {
@@ -48,10 +35,20 @@ export function AuthModal() {
   if (!modalOpen) {
     return null;
   }
+  if (modalMode === "verify") {
+    return <VerifyEmailDialog />;
+  }
+  if (modalMode === "reset") {
+    return <ResetPasswordDialog />;
+  }
 
   const finishSession = async () => {
-    await refreshUser();
-    closeAuth();
+    const user = await refreshUser();
+    if (modalMode === "signup" && user && !user.email_verified) {
+      setModalMode("verify");
+    } else {
+      closeAuth();
+    }
   };
 
   const submit = async () => {
@@ -203,6 +200,15 @@ export function AuthModal() {
         </button>
       </form>
 
+      {modalMode === "signin" ? (
+        <button
+          type="button"
+          className="touch mt-4 w-full text-[14px] text-mute"
+          onClick={() => setModalMode("reset")}
+        >
+          {t.auth.forgotPassword}
+        </button>
+      ) : null}
       <button
         type="button"
         className="touch mt-4 w-full text-[14px] text-mute"

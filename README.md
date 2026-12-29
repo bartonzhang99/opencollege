@@ -34,6 +34,8 @@ Set `JWT_SECRET` in production. Local development generates an ephemeral secret 
 
 Set `GOOGLE_CLIENT_ID` on the API and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the web app to the same Google OAuth Web client ID to enable Continue with Google. Leave both unset to keep email/password only.
 
+Email confirmation and password reset send a 6-digit code with Resend. Locally, leave `RESEND_API_KEY` unset and copy the code from the API log. To send real email, set `RESEND_API_KEY` and `EMAIL_FROM` as described in [DEPLOY.md](./DEPLOY.md).
+
 For the free Vercel + Render POC, follow [DEPLOY.md](./DEPLOY.md).
 
 ## Auth API
@@ -52,12 +54,16 @@ Anonymous browsing stays open. Accounts are optional and used to save a profile 
 
 | Method | Path | Auth | Result |
 | --- | --- | --- | --- |
-| `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Optional `claim_profile_id` attaches an unclaimed profile. |
+| `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Emails a code to confirm the address. Optional `claim_profile_id` attaches an unclaimed profile. |
 | `POST` | `/api/auth/login` | none | `200` with the same session payload. `401` on invalid credentials. Optional `claim_profile_id`, ignored when the account already has a profile. |
-| `POST` | `/api/auth/google` | none | `200` with the same session payload from a Google ID token (`id_token`). Creates or links a user by verified email / `google_sub`. Linking an account that had a password removes the password and ends its earlier sessions, because registration does not verify the email. Optional `claim_profile_id` and `preferred_locale`. `401` on an invalid or unverified token. `503` if `GOOGLE_CLIENT_ID` is unset. |
+| `POST` | `/api/auth/google` | none | `200` with the same session payload from a Google ID token (`id_token`). Creates or links a user by verified email / `google_sub`. If the account has a password but its email was never confirmed, linking removes the password and ends its earlier sessions, because someone else may have set it. Optional `claim_profile_id` and `preferred_locale`. `401` on an invalid or unverified token. `503` if `GOOGLE_CLIENT_ID` is unset. |
 | `POST` | `/api/auth/refresh` | refresh token body | Rotates the refresh token and returns a new pair. Each refresh token works once. |
 | `POST` | `/api/auth/logout` | refresh token body | Revokes the refresh token. `204`. |
-| `GET` | `/api/auth/me` | Bearer access token | Current user, `plan_tier`, counselor quota, and linked `profile_id`. |
+| `POST` | `/api/auth/email/send-code` | Bearer access token | Emails a new code. `204`, also when the email is already confirmed. `429` with `Retry-After` past 1 a minute, 5 an hour or 10 a day. `503` if the email could not be sent. |
+| `POST` | `/api/auth/email/verify` | Bearer access token | Confirms the email with `code` and returns the user. `400` on a wrong, used or expired code. A code lasts 15 minutes and allows 5 attempts. |
+| `POST` | `/api/auth/password/forgot` | none | Emails a reset code. Always `204`, so it does not reveal whether the account exists. Same limits as above, applied silently. |
+| `POST` | `/api/auth/password/reset` | none | Sets `new_password` with `email` and `code`, ends every earlier session, and returns a new session. Also confirms the email. `400` on a wrong, used or expired code. |
+| `GET` | `/api/auth/me` | Bearer access token | Current user, `email_verified`, `plan_tier`, counselor quota, and linked `profile_id`. |
 
 ## Architecture & Coding Standards
 

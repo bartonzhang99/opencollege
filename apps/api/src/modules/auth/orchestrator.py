@@ -1,17 +1,23 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.integrations.email.dtos import EmailMessageDto
 from src.modules.auth.dtos.user import UserDto
+from src.modules.auth.errors import EmailNotSentError, InvalidEmailCodeError, TooManyEmailCodesError
 from src.modules.auth.mappers import session as session_mapper
 from src.modules.auth.mappers import user as user_mapper
+from src.modules.auth.passwords import hash_password
+from src.modules.auth.requests.forgot_password import ForgotPasswordRequest
 from src.modules.auth.requests.google_login import GoogleLoginRequest
 from src.modules.auth.requests.login import LoginRequest
 from src.modules.auth.requests.logout import LogoutRequest
 from src.modules.auth.requests.refresh import RefreshRequest
 from src.modules.auth.requests.register import RegisterRequest
+from src.modules.auth.requests.reset_password import ResetPasswordRequest
+from src.modules.auth.requests.verify_email import VerifyEmailRequest
 from src.modules.auth.responses.auth import AuthResponse
 from src.modules.auth.responses.token_refresh import TokenRefreshResponse
 from src.modules.auth.responses.user import UserResponse
-from src.modules.auth.service import AuthService
+from src.modules.auth.service import AuthService, EmailCodeService
 from src.services.profile import ProfileService
 from src.shared.unit_of_work import unit_of_work
 
@@ -22,12 +28,17 @@ class AuthOrchestrator:
         session: AsyncSession,
         auth: AuthService,
         profiles: ProfileService,
+        codes: EmailCodeService,
     ) -> None:
         self._session = session
         self._auth = auth
         self._profiles = profiles
+        self._codes = codes
 
-    async def register_user_and_claim_profile(self, request: RegisterRequest) -> AuthResponse:
+    async def register_user_and_claim_profile(
+        self, request: RegisterRequest
+    ) -> tuple[AuthResponse, EmailMessageDto]:
+        """Return the session, and the email to send after the answer."""
         async with unit_of_work(self._session):
             user = await self._auth.create_user_account(
                 email=str(request.email),
@@ -35,12 +46,8 @@ class AuthOrchestrator:
                 display_name=request.display_name,
                 preferred_locale=request.preferred_locale,
             )
-            await self._claim_profile(user, request.claim_profile_id)
-            tokens = await self._auth.issue_token_pair(user)
-            return session_mapper.to_response(
-                tokens,
-                profile_id=await self._profiles.find_latest_profile_id(user.id),
-            )
+            email = await self._codes.issue_code(user, "verify_email")
+            return await self._start_session(user, request.claim_profile_id), email
 
     async def authenticate_user_session(self, request: LoginRequest) -> AuthResponse:
         async with unit_of_work(self._session):
@@ -48,12 +55,7 @@ class AuthOrchestrator:
                 email=str(request.email),
                 password=request.password,
             )
-            await self._claim_profile(user, request.claim_profile_id)
-            tokens = await self._auth.issue_token_pair(user)
-            return session_mapper.to_response(
-                tokens,
-                profile_id=await self._profiles.find_latest_profile_id(user.id),
-            )
+            return await self._start_session(user, request.claim_profile_id)
 
     async def authenticate_google_user_session(self, request: GoogleLoginRequest) -> AuthResponse:
         async with unit_of_work(self._session):
@@ -62,12 +64,7 @@ class AuthOrchestrator:
                 identity=identity,
                 preferred_locale=request.preferred_locale,
             )
-            await self._claim_profile(user, request.claim_profile_id)
-            tokens = await self._auth.issue_token_pair(user)
-            return session_mapper.to_response(
-                tokens,
-                profile_id=await self._profiles.find_latest_profile_id(user.id),
-            )
+            return await self._start_session(user, request.claim_profile_id)
 
     async def rotate_user_session(self, request: RefreshRequest) -> TokenRefreshResponse:
         async with unit_of_work(self._session):
@@ -82,6 +79,64 @@ class AuthOrchestrator:
         user = await self._auth.get_active_user(user_id)
         return user_mapper.to_response(
             user,
+            profile_id=await self._profiles.find_latest_profile_id(user.id),
+        )
+
+    async def send_verification_code(self, user_id: str) -> None:
+        async with unit_of_work(self._session):
+            user = await self._auth.lock_active_user(user_id)
+            if user.email_verified_at is not None:
+                return
+            email = await self._codes.issue_code(user, "verify_email")
+        if not await self._codes.send_email(email):
+            raise EmailNotSentError()
+
+    async def verify_email(self, user_id: str, request: VerifyEmailRequest) -> UserResponse:
+        async with unit_of_work(self._session):
+            user = await self._auth.lock_active_user(user_id)
+            is_verified = user.email_verified_at is not None
+            if not is_verified and await self._codes.use_code(user, "verify_email", request.code):
+                await self._auth.confirm_email(user)
+                is_verified = True
+        # Raise after the commit, which counts the failed attempt.
+        if not is_verified:
+            raise InvalidEmailCodeError()
+        return await self.get_current_user_account(user_id)
+
+    async def request_password_reset(self, request: ForgotPasswordRequest) -> EmailMessageDto | None:
+        """Return the email to send. The caller must answer the same with or without one."""
+        async with unit_of_work(self._session):
+            user = await self._auth.lock_active_user_by_email(str(request.email))
+            if user is None:
+                return None
+            try:
+                return await self._codes.issue_code(user, "reset_password")
+            except TooManyEmailCodesError:
+                return None
+
+    async def reset_password(self, request: ResetPasswordRequest) -> AuthResponse:
+        # Hash first, so that the time to answer doesn't tell whether the account exists.
+        password_hash = hash_password(request.new_password)
+        response: AuthResponse | None = None
+        async with unit_of_work(self._session):
+            user = await self._auth.lock_active_user_by_email(str(request.email))
+            if user is not None and await self._codes.use_code(user, "reset_password", request.code):
+                user = await self._auth.replace_password(user, password_hash)
+                response = await self._start_session(user, request.claim_profile_id)
+        # Raise after the commit, which counts the failed attempt.
+        if response is None:
+            raise InvalidEmailCodeError()
+        return response
+
+    async def send_email(self, email: EmailMessageDto) -> None:
+        """Send without reporting a failure. The person can ask for another code."""
+        await self._codes.send_email(email)
+
+    async def _start_session(self, user: UserDto, claim_profile_id: str | None) -> AuthResponse:
+        await self._claim_profile(user, claim_profile_id)
+        tokens = await self._auth.issue_token_pair(user)
+        return session_mapper.to_response(
+            tokens,
             profile_id=await self._profiles.find_latest_profile_id(user.id),
         )
 

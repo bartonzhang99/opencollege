@@ -23,3 +23,4 @@ class UserDto:
     updated_at: datetime
     google_sub: str | None = None
     token_version: int = 0
+    email_verified_at: datetime | None = None

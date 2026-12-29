@@ -13,6 +13,8 @@ This is a free proof-of-concept path: Render Free for the FastAPI service, Verce
    - `OPENAI_API_KEY`: leave unset to keep the grounded counselor
    - `JWT_SECRET`: generated automatically by the Blueprint (`generateValue: true`). Keep this value stable so signed-in sessions survive restarts.
    - `GOOGLE_CLIENT_ID`: leave unset to disable Google Sign-In, or paste the Google Cloud OAuth Web client ID.
+   - `RESEND_API_KEY` and `EMAIL_FROM`: leave unset to turn off email, or see step 4. Without them, accounts work, but nobody can confirm an email or reset a password.
+   - `EMAIL_LOG_WITHOUT_KEY`: keep `false`, so that codes are never printed to the server log.
 5. Deploy. Copy the service URL, for example `https://opencollege-api.onrender.com`.
 6. Check `https://opencollege-api.onrender.com/health`. It should return `{"status":"ok",...}` quickly.
 
@@ -38,3 +40,13 @@ Local templates: [`apps/api/.env.example`](./apps/api/.env.example) and [`apps/w
 3. Optionally set `OPENAI_API_KEY` to enable the live counselor. Without a key, answers stay grounded in the knowledge base.
 
 SQLite on Render Free is ephemeral: a restart reseeds the catalog. Use Neon when you want the database to survive deploys.
+
+## 4. Email with Resend
+
+Email confirmation and password reset send a 6-digit code.
+
+1. Create a [Resend](https://resend.com) account, and add a domain that you own. A `vercel.app` address can't send email.
+2. Add the DNS records that Resend shows, and wait until the domain is verified.
+3. Create an API key that may only send email. On Render, set it as `RESEND_API_KEY`.
+4. Set `EMAIL_FROM` to an address on that domain, for example `OpenCollege <hello@example.com>`.
+5. Create test accounts with QQ and 163 addresses, and check that the codes arrive. These providers filter foreign senders strictly.

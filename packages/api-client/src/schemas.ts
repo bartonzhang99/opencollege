@@ -646,6 +646,19 @@ export const googleLoginRequestSchema = z.object({
   preferred_locale: localeSchema.optional(),
 });
 
+const emailCodeSchema = z.string().min(6).max(6);
+
+export const verifyEmailRequestSchema = z.object({ code: emailCodeSchema });
+
+export const forgotPasswordRequestSchema = z.object({ email: z.string().email() });
+
+export const resetPasswordRequestSchema = z.object({
+  email: z.string().email(),
+  code: emailCodeSchema,
+  new_password: z.string().min(8).max(128),
+  claim_profile_id: z.string().min(1).max(36).optional(),
+});
+
 export {
   authSessionSchema,
   authUserSchema,
@@ -692,6 +705,9 @@ export type AddSchoolToPortfolioRequestDto = z.infer<typeof addSchoolToPortfolio
 export type UpdatePortfolioStepRequestDto = z.infer<typeof updatePortfolioStepRequestSchema>;
 export type CreatePortfolioStepRequestDto = z.infer<typeof createPortfolioStepRequestSchema>;
 export type GoogleLoginRequestDto = z.infer<typeof googleLoginRequestSchema>;
+export type VerifyEmailRequestDto = z.infer<typeof verifyEmailRequestSchema>;
+export type ForgotPasswordRequestDto = z.infer<typeof forgotPasswordRequestSchema>;
+export type ResetPasswordRequestDto = z.infer<typeof resetPasswordRequestSchema>;
 export type AuthSessionDto = z.infer<typeof authSessionSchema>;
 export type AuthUserDto = z.infer<typeof authUserSchema>;
 export type TokenRefreshDto = z.infer<typeof tokenRefreshSchema>;

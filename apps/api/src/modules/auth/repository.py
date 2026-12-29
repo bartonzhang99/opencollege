@@ -1,12 +1,17 @@
-from sqlalchemy import select, update
+from datetime import datetime
+
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 
 from src.models.ids import utcnow
+from src.modules.auth.dtos.email_code import EmailCodeDto, EmailCodePurpose
 from src.modules.auth.dtos.refresh_token import RefreshTokenDto
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.errors import DuplicateEmailError
+from src.modules.auth.mappers import email_code as email_code_mapper
 from src.modules.auth.mappers import refresh_token as refresh_token_mapper
 from src.modules.auth.mappers import user as user_mapper
+from src.modules.auth.models.email_code import EmailCode
 from src.modules.auth.models.refresh_token import RefreshToken
 from src.modules.auth.models.user import User
 from src.shared.history import SKIP_HISTORY
@@ -87,5 +92,29 @@ class RefreshTokenRepository(EntityRepository[RefreshToken, RefreshTokenDto]):
             update(RefreshToken)
             .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
             .values(revoked_at=utcnow())
+            .execution_options(synchronize_session=False)
+        )
+
+
+class EmailCodeRepository(EntityRepository[EmailCode, EmailCodeDto]):
+    model = EmailCode
+
+    def _to_dto(self, entity: EmailCode) -> EmailCodeDto:
+        return email_code_mapper.to_dto(entity)
+
+    def _to_entity(self, dto: EmailCodeDto) -> EmailCode:
+        return email_code_mapper.to_entity(dto)
+
+    async def list_newest_first(self, user_id: str, purpose: EmailCodePurpose) -> list[EmailCodeDto]:
+        return await self._list(
+            select(EmailCode)
+            .where(EmailCode.user_id == user_id, EmailCode.purpose == purpose)
+            .order_by(EmailCode.created_at.desc())
+        )
+
+    async def delete_older_than(self, user_id: str, cutoff: datetime) -> None:
+        await self._session.execute(
+            delete(EmailCode)
+            .where(EmailCode.user_id == user_id, EmailCode.created_at < cutoff)
             .execution_options(synchronize_session=False)
         )

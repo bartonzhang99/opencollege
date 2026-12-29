@@ -1,0 +1,267 @@
+"""Email confirmation and password reset."""
+
+import json
+import logging
+import re
+from collections.abc import Iterator
+from datetime import timedelta
+
+import httpx
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import update
+
+from src import db as db_module
+from src.api.deps import email_sender, google_auth_verifier
+from src.config import settings
+from src.integrations.email import EmailDeliveryError, EmailMessageDto, LogEmailSender
+from src.integrations.google_auth.dtos import GoogleIdentityDto
+from src.integrations.resend import ResendEmailWrapper
+from src.main import app
+from src.models.ids import utcnow
+from src.modules.auth.models.email_code import EmailCode
+
+EMAIL = "student@example.com"
+PASSWORD = "long-password-1"
+NEW_PASSWORD = "long-password-2"
+
+
+class FakeEmailSender:
+    def __init__(self) -> None:
+        self.sent: list[EmailMessageDto] = []
+        self.is_down = False
+
+    async def send(self, message: EmailMessageDto) -> None:
+        if self.is_down:
+            raise EmailDeliveryError("down")
+        self.sent.append(message)
+
+    def last_code(self) -> str:
+        found = re.search(r"\b[0-9]{6}\b", self.sent[-1].text)
+        assert found is not None
+        return found.group()
+
+
+@pytest.fixture
+def mailbox() -> Iterator[FakeEmailSender]:
+    fake = FakeEmailSender()
+    app.dependency_overrides[email_sender] = lambda: fake
+    yield fake
+    app.dependency_overrides.pop(email_sender, None)
+
+
+def wrong(code: str) -> str:
+    return f"{(int(code) + 1) % 1_000_000:06d}"
+
+
+async def register(client: AsyncClient, **extra: str) -> dict[str, str]:
+    response = await client.post("/api/auth/register", json={"email": EMAIL, "password": PASSWORD, **extra})
+    assert response.status_code == 201, response.text
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+async def login_status(client: AsyncClient, password: str) -> int:
+    response = await client.post("/api/auth/login", json={"email": EMAIL, "password": password})
+    return response.status_code
+
+
+async def verify(client: AsyncClient, headers: dict[str, str], code: str) -> httpx.Response:
+    return await client.post("/api/auth/email/verify", json={"code": code}, headers=headers)
+
+
+async def forgot(client: AsyncClient, email: str = EMAIL) -> httpx.Response:
+    return await client.post("/api/auth/password/forgot", json={"email": email})
+
+
+async def reset(client: AsyncClient, code: str, email: str = EMAIL) -> httpx.Response:
+    return await client.post(
+        "/api/auth/password/reset", json={"email": email, "code": code, "new_password": NEW_PASSWORD}
+    )
+
+
+async def age_codes(age: timedelta, **values: object) -> None:
+    async with db_module.SessionLocal() as session:
+        await session.execute(update(EmailCode).values(created_at=utcnow() - age, **values))
+        await session.commit()
+
+
+async def test_a_new_account_confirms_its_email(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    headers = await register(client)
+    assert mailbox.sent[-1].to == EMAIL
+    assert (await client.get("/api/auth/me", headers=headers)).json()["email_verified"] is False
+
+    code = mailbox.last_code()
+    assert (await verify(client, headers, wrong(code))).status_code == 400
+    confirmed = await verify(client, headers, code)
+    assert confirmed.status_code == 200
+    assert confirmed.json()["email_verified"] is True
+    # Pressing the button twice is not an error, and no other email is sent.
+    assert (await verify(client, headers, code)).status_code == 200
+    assert (await client.post("/api/auth/email/send-code", headers=headers)).status_code == 204
+    assert len(mailbox.sent) == 1
+
+
+async def test_emails_use_the_language_of_the_account(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    await register(client, preferred_locale="zh-Hans")
+    assert "验证码" in mailbox.sent[-1].subject
+    assert "15 分钟" in mailbox.sent[-1].text
+
+
+async def test_five_wrong_codes_use_up_the_code(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    headers = await register(client)
+    code = mailbox.last_code()
+    for _ in range(5):
+        assert (await verify(client, headers, wrong(code))).status_code == 400
+    assert (await verify(client, headers, code)).status_code == 400
+
+
+async def test_a_new_code_replaces_the_last_one(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    headers = await register(client)
+    first = mailbox.last_code()
+    limited = await client.post("/api/auth/email/send-code", headers=headers)
+    assert limited.status_code == 429
+    assert 0 < int(limited.headers["Retry-After"]) <= 60
+
+    await age_codes(timedelta(minutes=2))
+    assert (await client.post("/api/auth/email/send-code", headers=headers)).status_code == 204
+    second = mailbox.last_code()
+    if first != second:
+        assert (await verify(client, headers, first)).status_code == 400
+    assert (await verify(client, headers, second)).status_code == 200
+
+
+async def test_an_expired_code_is_refused(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    headers = await register(client)
+    await age_codes(timedelta(minutes=16), expires_at=utcnow() - timedelta(minutes=1))
+    assert (await verify(client, headers, mailbox.last_code())).status_code == 400
+
+
+async def test_an_account_gets_five_codes_an_hour(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    await register(client)
+    for _ in range(7):
+        assert (await forgot(client)).status_code == 204
+        await age_codes(timedelta(minutes=2))
+    assert len(mailbox.sent) == 1 + 5
+
+
+async def test_a_failed_email_is_reported_only_when_signed_in(
+    client: AsyncClient, mailbox: FakeEmailSender
+) -> None:
+    mailbox.is_down = True
+    headers = await register(client)
+    await age_codes(timedelta(minutes=2))
+    assert (await client.post("/api/auth/email/send-code", headers=headers)).status_code == 503
+    assert (await forgot(client)).status_code == 204
+
+
+async def test_reset_password_replaces_it_and_ends_other_sessions(
+    client: AsyncClient, mailbox: FakeEmailSender
+) -> None:
+    headers = await register(client)
+    assert (await forgot(client, "  Student@Example.com ")).status_code == 204
+    code = mailbox.last_code()
+    assert (await reset(client, wrong(code))).status_code == 400
+    session = await reset(client, code)
+    assert session.status_code == 200
+    # The code came by email, so it confirms the email too.
+    assert session.json()["user"]["email_verified"] is True
+
+    assert (await client.get("/api/auth/me", headers=headers)).status_code == 401
+    renewed = {"Authorization": f"Bearer {session.json()['access_token']}"}
+    assert (await client.get("/api/auth/me", headers=renewed)).status_code == 200
+    assert await login_status(client, PASSWORD) == 401
+    assert await login_status(client, NEW_PASSWORD) == 200
+    assert (await reset(client, code)).status_code == 400
+
+
+async def test_reset_does_not_tell_whether_an_account_exists(
+    client: AsyncClient, mailbox: FakeEmailSender
+) -> None:
+    await register(client)
+    known, unknown = await forgot(client), await forgot(client, "nobody@example.com")
+    assert (known.status_code, known.content) == (unknown.status_code, unknown.content)
+    assert len(mailbox.sent) == 2
+    bad = wrong(mailbox.last_code())
+    known, unknown = await reset(client, bad), await reset(client, bad, "nobody@example.com")
+    assert (known.status_code, known.json()) == (unknown.status_code, unknown.json())
+
+
+async def test_a_code_works_only_for_its_purpose(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    await register(client)
+    assert (await reset(client, mailbox.last_code())).status_code == 400
+
+
+async def test_a_confirmed_account_keeps_its_password_after_google(
+    client: AsyncClient, mailbox: FakeEmailSender
+) -> None:
+    headers = await register(client)
+    await verify(client, headers, mailbox.last_code())
+
+    class FakeGoogle:
+        def verify_id_token(self, token: str) -> GoogleIdentityDto:
+            return GoogleIdentityDto(
+                sub="google-1", email=EMAIL, email_verified=True, display_name=None, avatar_url=None
+            )
+
+    app.dependency_overrides[google_auth_verifier] = FakeGoogle
+    try:
+        assert (await client.post("/api/auth/google", json={"id_token": "x"})).status_code == 200
+    finally:
+        app.dependency_overrides.pop(google_auth_verifier, None)
+    assert (await client.get("/api/auth/me", headers=headers)).status_code == 200
+    assert await login_status(client, PASSWORD) == 200
+
+
+MESSAGE = EmailMessageDto(to=EMAIL, subject="123456 is your code", text="123456", html="<p>123456</p>")
+
+
+async def send_through_resend(monkeypatch: pytest.MonkeyPatch, answer: httpx.Response) -> httpx.Request:
+    requests: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return answer
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        "src.integrations.resend.wrapper.httpx.AsyncClient",
+        lambda **options: real_client(transport=httpx.MockTransport(handle), **options),
+    )
+    sender = ResendEmailWrapper(api_key="key", sender="App <a@example.com>", base_url="https://resend.test/")
+    await sender.send(MESSAGE)
+    return requests[0]
+
+
+async def test_resend_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    request = await send_through_resend(monkeypatch, httpx.Response(200, json={"id": "1"}))
+    assert str(request.url) == "https://resend.test/emails"
+    assert request.headers["Authorization"] == "Bearer key"
+    assert json.loads(request.content) == {
+        "from": "App <a@example.com>",
+        "to": [EMAIL],
+        "subject": MESSAGE.subject,
+        "text": MESSAGE.text,
+        "html": MESSAGE.html,
+    }
+
+
+async def test_resend_errors_do_not_contain_the_code(monkeypatch: pytest.MonkeyPatch) -> None:
+    answer = httpx.Response(429, json={"name": "daily_quota_exceeded", "message": "123456"})
+    with pytest.raises(EmailDeliveryError) as caught:
+        await send_through_resend(monkeypatch, answer)
+    assert str(caught.value) == "Resend answered 429 (daily_quota_exceeded)"
+
+
+async def test_codes_reach_the_log_only_when_allowed(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(settings, "resend_api_key", "")
+    monkeypatch.setattr(settings, "email_log_without_key", True)
+    with caplog.at_level(logging.WARNING):
+        await email_sender().send(MESSAGE)
+    assert "123456" in caplog.text
+    monkeypatch.setattr(settings, "email_log_without_key", False)
+    sender = email_sender()
+    assert not isinstance(sender, LogEmailSender)
+    with pytest.raises(EmailDeliveryError):
+        await sender.send(MESSAGE)

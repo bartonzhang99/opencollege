@@ -30,6 +30,7 @@ def to_dto(entity: User) -> UserDto:
     return UserDto(
         id=entity.id,
         email=entity.email,
+        email_verified_at=entity.email_verified_at,
         password_hash=entity.password_hash,
         google_sub=entity.google_sub,
         display_name=entity.display_name,
@@ -47,6 +48,7 @@ def to_entity(dto: UserDto) -> User:
     return User(
         id=dto.id,
         email=dto.email,
+        email_verified_at=dto.email_verified_at,
         password_hash=dto.password_hash,
         google_sub=dto.google_sub,
         display_name=dto.display_name,
@@ -64,6 +66,7 @@ def to_response(dto: UserDto, *, profile_id: str | None) -> UserResponse:
     return UserResponse(
         id=dto.id,
         email=dto.email,
+        email_verified=dto.email_verified_at is not None,
         display_name=dto.display_name,
         preferred_locale=dto.preferred_locale,
         plan_tier=dto.plan_tier,

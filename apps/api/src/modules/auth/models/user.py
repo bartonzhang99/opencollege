@@ -1,10 +1,11 @@
 from collections.abc import Mapping
+from datetime import datetime
 
 from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.modules.auth.dtos.user import PlanTier, PreferredLocale
-from src.shared.entity import BaseEntity, one_of
+from src.shared.entity import BaseEntity, UtcDateTime, one_of
 from src.shared.history import HistoryEntity, HistoryTracked
 
 
@@ -22,6 +23,8 @@ class User(HistoryTracked, BaseEntity):
     __table_args__ = (one_of("plan_tier", PlanTier), one_of("preferred_locale", PreferredLocale))
 
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    # Set once the person proved that they own the email, with a code or through Google.
+    email_verified_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     display_name: Mapped[str | None] = mapped_column(String(120), nullable=True)

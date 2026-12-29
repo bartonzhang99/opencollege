@@ -42,7 +42,7 @@ NOT_TRACKED = {
     "application_plan_tasks": "due to be replaced by portfolios",
     "refresh_tokens": "short-lived",
 }
-FIXED_VALUES = re.compile(r"^(status|stage|scope|tier|pathway|plan_tier|preferred_locale)$")
+FIXED_VALUES = re.compile(r"^(status|stage|scope|tier|pathway|plan_tier|preferred_locale|purpose)$")
 
 
 def _checked_columns(table: Table) -> set[str]:
