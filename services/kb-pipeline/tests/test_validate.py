@@ -1,11 +1,13 @@
 from pathlib import Path
 
 import pytest
+from test_platform import AGREEMENT_URL
 
 from kb_pipeline.cli import main
 from kb_pipeline.registry import source_by_id
 from kb_pipeline.sources.manifests import discover_sources, source_ids_for_school
 from kb_pipeline.validators.catalog import validate_data_dir
+from kb_pipeline.validators.citations import agreement_citation_error, is_agreement_url
 
 
 def test_validate_accepts_repo_manifests() -> None:
@@ -51,3 +53,27 @@ def test_sync_dry_run_does_not_write_store(tmp_path: Path) -> None:
     except SystemExit as error:
         assert error.code == 0
     assert not store.exists()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://assist.org/",
+        "https://assist.org/transfer/results?year=75&institution=58&agreement=79",
+        AGREEMENT_URL.replace("institution=58", "institution=59"),
+        AGREEMENT_URL.replace("https://assist.org", "https://assist.org.example.com"),
+    ],
+)
+def test_other_urls_are_not_agreements(url: str) -> None:
+    assert is_agreement_url(AGREEMENT_URL)
+    assert not is_agreement_url(url)
+
+
+def test_transfer_records_are_linked_or_flagged() -> None:
+    home = "https://assist.org/"
+    assert agreement_citation_error({"sourceUrl": home, "agreementStatus": "unverified"}, []) is None
+    assert agreement_citation_error({"sourceUrl": AGREEMENT_URL, "agreementStatus": "linked"}, ["ucla"]) is None
+    assert agreement_citation_error({"sourceUrl": home}, []) is not None
+    assert agreement_citation_error({"sourceUrl": home, "agreementStatus": "linked"}, ["ucla"]) is not None
+    assert agreement_citation_error({"sourceUrl": AGREEMENT_URL, "agreementStatus": "unverified"}, []) is not None
+    assert agreement_citation_error({"sourceUrl": AGREEMENT_URL, "agreementStatus": "linked"}, []) is not None

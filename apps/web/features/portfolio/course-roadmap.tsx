@@ -98,7 +98,7 @@ export function CourseRoadmapSection() {
               <h3 className="text-[16px] font-medium">{localize(finding.title, locale)}</h3>
               <p className="mt-2 text-[14px] leading-6 text-mute">{localize(finding.detail, locale)}</p>
               <div className="mt-3">
-                <CitationChip citation={finding.citation} verifiedLabel={t.citation.verified} />
+                <CitationChip citation={finding.citation} labels={t.citation} />
               </div>
             </article>
           ))}

@@ -3,12 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
-import httpx
-
-from kb_pipeline.connectors.base import Claim, DiscoveredItem, ExtractedRecord, FetchedPayload
+from kb_pipeline.connectors.base import Claim, DiscoveredItem, ExtractedRecord, FetchedPayload, SourceUnavailableError
 from kb_pipeline.paths import resolve_data_root
-from kb_pipeline.safety import assert_safe_fetch_url
+from kb_pipeline.safety import ASSIST_ACCESS_NOTE
+from kb_pipeline.validators.citations import ASSIST_HOME, is_agreement_url
 
 
 def _sha256(text: str) -> str:
@@ -16,23 +16,18 @@ def _sha256(text: str) -> str:
 
 
 class AssistOrgConnector:
-    """Fetch live or fixture ASSIST snapshots. Local YAML is not labeled assist_org."""
+    """Read ASSIST agreement files from a folder. It never downloads anything from assist.org.
+
+    ASSIST prohibits automated access to its data without permission, and its API needs a key
+    issued under a license. Add the API client here once OpenCollege holds one.
+    """
 
     connector_id = "assist_org"
     source_tier = "assist_org"
 
-    def __init__(
-        self,
-        *,
-        data_root: Path | None = None,
-        fixture_dir: Path | None = None,
-        client: httpx.Client | None = None,
-        allow_live: bool = False,
-    ) -> None:
+    def __init__(self, *, data_root: Path | None = None, fixture_dir: Path | None = None) -> None:
         self._root = data_root or resolve_data_root()
         self._fixture_dir = fixture_dir
-        self._client = client
-        self._allow_live = allow_live
 
     def discover(self, school: str | None = None) -> list[DiscoveredItem]:
         items: list[DiscoveredItem] = []
@@ -44,38 +39,20 @@ class AssistOrgConnector:
                 DiscoveredItem(
                     connector_id=self.connector_id,
                     external_id=directory.name,
-                    source_url="https://assist.org/",
+                    source_url=ASSIST_HOME,
                     institution_slug=directory.name,
                 )
             )
         return items
 
     def fetch(self, item: DiscoveredItem) -> FetchedPayload:
-        if self._fixture_dir is not None:
-            fixture = self._fixture_dir / f"assist-{item.external_id}.json"
-            if fixture.is_file():
-                body = fixture.read_text(encoding="utf-8")
-                return FetchedPayload(item=item, http_status=200, body=body, content_sha256=_sha256(body))
+        if self._fixture_dir is None:
+            raise SourceUnavailableError(ASSIST_ACCESS_NOTE)
+        fixture = self._fixture_dir / f"assist-{item.external_id}.json"
+        if not fixture.is_file():
             return FetchedPayload(item=item, http_status=599, body="", content_sha256="")
-        if not self._allow_live:
-            return FetchedPayload(item=item, http_status=599, body="", content_sha256="")
-        assert_safe_fetch_url(item.source_url)
-        client = self._client or httpx.Client(timeout=20, follow_redirects=False)
-        close = self._client is None
-        try:
-            response = client.get(item.source_url, follow_redirects=False)
-            body = response.text
-            return FetchedPayload(
-                item=item,
-                http_status=response.status_code,
-                body=body,
-                content_sha256=_sha256(body) if response.status_code < 400 else "",
-            )
-        except httpx.HTTPError:
-            return FetchedPayload(item=item, http_status=599, body="", content_sha256="")
-        finally:
-            if close:
-                client.close()
+        body = fixture.read_text(encoding="utf-8")
+        return FetchedPayload(item=item, http_status=200, body=body, content_sha256=_sha256(body))
 
     def extract(self, fetched: FetchedPayload) -> ExtractedRecord:
         if not fetched.body:
@@ -84,20 +61,23 @@ class AssistOrgConnector:
         return ExtractedRecord(item=fetched.item, payload=payload if isinstance(payload, dict) else {})
 
     def emit_claims(self, extracted: ExtractedRecord) -> list[Claim]:
-        if not extracted.payload:
-            return []
         slug = extracted.item.institution_slug or extracted.item.external_id
-        articulation = extracted.payload.get("articulation") or extracted.payload.get("agreements") or {}
-        return [
-            Claim(
-                institution_slug=slug,
-                ipeds_unitid=None,
-                cycle_year="Fall 2028",
-                domain="transfer",
-                field_key="articulation",
-                value=articulation,
-                source_tier=self.source_tier,
-                source_url="https://assist.org/",
-                confidence=0.92,
-            )
-        ]
+        return [self._claim(slug, agreement) for agreement in extracted.payload.get("agreements") or []]
+
+    def _claim(self, slug: str, agreement: dict[str, Any]) -> Claim:
+        """One claim per agreement, so that each one cites its own page."""
+        url = str(agreement.get("url") or "")
+        linked = is_agreement_url(url)
+        return Claim(
+            institution_slug=slug,
+            ipeds_unitid=None,
+            cycle_year=agreement.get("academic_year"),
+            domain="transfer",
+            field_key=f"agreement:{agreement['target']}:{agreement['major']}",
+            value=agreement.get("courses") or [],
+            source_tier=self.source_tier,
+            source_url=url if linked else ASSIST_HOME,
+            confidence=0.92,
+            quarantined=not linked,
+            quarantine_reason=None if linked else "no link to a specific ASSIST agreement",
+        )

@@ -15,7 +15,7 @@ from pydantic import ValidationError
 from referencing import Registry, Resource
 
 from kb_pipeline.paths import resolve_data_root
-from kb_pipeline.validators.citations import citation_url_error
+from kb_pipeline.validators.citations import agreement_citation_error, citation_url_error, is_assist_citation
 from kb_pipeline.validators.models import (
     AdmissionsCycleOverride,
     ProfileOverride,
@@ -274,6 +274,11 @@ def validate_data_dir(data_root: Path | None = None) -> ValidationReport:
             articulation = transfer.get("articulation") or {}
             for major, requirements in articulation.items():
                 for requirement in requirements:
+                    problem = agreement_citation_error(
+                        requirement.get("citation") or {}, requirement.get("target_school_ids") or []
+                    )
+                    if problem:
+                        report.failed.append(f"community-colleges/{slug}: {major}.{requirement.get('id')}: {problem}")
                     for target in requirement.get("target_school_ids") or []:
                         if target not in university_slugs:
                             report.failed.append(
@@ -291,6 +296,16 @@ def validate_data_dir(data_root: Path | None = None) -> ValidationReport:
             if sources:
                 for source in sources.get("kbSources") or []:
                     source_ids.append(str(source.get("id")))
+
+    for pathway in _load_json(root / "shared" / "explore-pathways.json"):
+        target = [str(pathway["universityId"])]
+        cited = [("pathway", pathway["citation"])]
+        # General education courses cite the Cal-GETC page, which is not an agreement.
+        cited += [(c["code"], c["citation"]) for c in pathway["requiredCourses"] if is_assist_citation(c["citation"])]
+        for name, citation in cited:
+            problem = agreement_citation_error(citation, target)
+            if problem:
+                report.failed.append(f"explore-pathways.json: {pathway['id']}.{name}: {problem}")
 
     system_sources = _load_json(root / "shared" / "system-sources.json")
     for source in system_sources:

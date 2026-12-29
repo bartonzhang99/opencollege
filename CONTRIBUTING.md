@@ -29,7 +29,11 @@ PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipel
 ## How to add or fix a CA CC articulation
 
 1. Open `data/overrides/community-colleges/<slug>/transfer/articulation.yaml`.
-2. Keep ASSIST citations on every agreement (`https://assist.org/`).
+2. Give every course a citation with an `agreementStatus`:
+   - `linked`: a person opened the agreement on assist.org and the course matches it. Copy that page's address into `sourceUrl`, name the one campus it covers in `target_school_ids`, and set `lastVerified` to the day you checked. If the row covered several campuses, make one row per campus with its own `id`.
+   - `unverified`: nobody has checked it. Keep `https://assist.org/` as `sourceUrl`. Students see that the course is not checked.
+
+   Never guess an agreement address, and never collect agreements with a script or an AI tool: the [ASSIST terms](https://assist.org/terms-of-use) prohibit both without permission. `validate` checks the form of a link, not what the page says.
 3. Update `profile.yaml` if the unit system or official URL changed.
 4. Run `validate` and `pytest`.
 

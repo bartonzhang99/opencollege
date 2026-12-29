@@ -124,7 +124,7 @@ export function CounselorView() {
                     <CitationChip
                       key={citation.sourceUrl + citation.snippet}
                       citation={citation}
-                      verifiedLabel={t.citation.verified}
+                      labels={t.citation}
                     />
                   ))}
                 </div>

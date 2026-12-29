@@ -57,6 +57,8 @@ export type SourceCitation = {
   readonly cycleYear: string;
   readonly lastVerified: string;
   readonly snippet: string;
+  /** Set only on transfer courses and pathways: whether the link opens the exact ASSIST agreement. */
+  readonly agreementStatus?: "linked" | "unverified" | null | undefined;
 };
 
 export type EnglishProficiency =

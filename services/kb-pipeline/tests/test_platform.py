@@ -3,8 +3,9 @@ from pathlib import Path
 import pytest
 from sqlalchemy import create_engine, text
 
+from kb_pipeline.cli import main
 from kb_pipeline.connectors.assist import AssistOrgConnector
-from kb_pipeline.connectors.base import Claim
+from kb_pipeline.connectors.base import Claim, ExtractedRecord
 from kb_pipeline.connectors.registry import default_registry
 from kb_pipeline.connectors.scorecard import CollegeScorecardConnector
 from kb_pipeline.connectors.yaml_overrides import YamlOverridesConnector
@@ -15,6 +16,12 @@ from kb_pipeline.quality import QualityGateRunner
 from kb_pipeline.resolver import ResolverEngine
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+# A real agreement page: Berkeley City College to UC Berkeley, Data Science, 2024-2025.
+AGREEMENT_URL = (
+    "https://assist.org/transfer/results?year=75&institution=58&agreement=79&agreementType=to"
+    "&viewAgreementsOptions=true&view=agreement&viewBy=major&viewSendingAgreements=false"
+    "&viewByKey=75%2F58%2Fto%2F79%2FMajor%2F648bdbf3-f87d-4a4e-7e0b-08dcb87d5deb"
+)
 
 
 def test_yaml_overrides_connector_emits_human_claims() -> None:
@@ -59,15 +66,29 @@ def test_assist_connector_reads_fixture() -> None:
     item = connector.discover("de-anza")[0]
     claims = connector.emit_claims(connector.extract(connector.fetch(item)))
     assert claims[0].source_tier == "assist_org"
-    assert claims[0].source_url == "https://assist.org/"
+    assert claims[0].quarantined
+    assert claims[0].quarantine_reason == "no link to a specific ASSIST agreement"
 
 
-def test_assist_connector_does_not_label_local_yaml() -> None:
+def test_assist_connector_cites_each_agreement() -> None:
     connector = AssistOrgConnector()
     item = connector.discover("de-anza")[0]
-    fetched = connector.fetch(item)
-    assert fetched.http_status == 599
-    assert connector.emit_claims(connector.extract(fetched)) == []
+    agreement = {"target": "uc-berkeley", "major": "data-science", "courses": [], "url": AGREEMENT_URL}
+    claim = connector.emit_claims(ExtractedRecord(item=item, payload={"agreements": [agreement]}))[0]
+    assert claim.source_url == AGREEMENT_URL
+    assert claim.field_key == "agreement:uc-berkeley:data-science"
+    assert not claim.quarantined
+
+
+def test_assist_import_says_why_it_was_skipped(capsys: pytest.CaptureFixture[str]) -> None:
+    result = run_ingest(connector_name="assist_org", dry_run=True)
+    assert result.claims == []
+    assert "licensed key" in result.skipped["assist_org"]
+    for command in ("ingest", "sync"):
+        with pytest.raises(SystemExit) as stopped:
+            main([command, "--connector", "assist_org", "--dry-run"])
+        assert stopped.value.code == 1
+    assert "licensed key" in capsys.readouterr().err
 
 
 def test_resolver_prefers_human_override_over_scorecard() -> None:

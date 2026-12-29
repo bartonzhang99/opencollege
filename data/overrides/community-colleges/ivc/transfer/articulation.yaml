@@ -1,4 +1,5 @@
-# Curated transfer overrides. Cite assist.org on each agreement.
+# Curated transfer overrides. See "How to add or fix a CA CC articulation" in CONTRIBUTING.md
+# before you change a citation or its agreementStatus.
 assist_url: https://assist.org/
 unit_system: semester
 articulation:
@@ -20,8 +21,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: cs-prog-2
     title:
       en: Programming II
@@ -39,8 +41,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: cs-ds
     title:
       en: Data structures
@@ -58,8 +61,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: discrete
     title:
       en: Discrete mathematics
@@ -77,8 +81,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: arch
     title:
       en: Computer organization
@@ -96,8 +101,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-1
     title:
       en: Calculus I
@@ -115,8 +121,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-2
     title:
       en: Calculus II
@@ -134,8 +141,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-3
     title:
       en: Multivariable calculus
@@ -153,8 +161,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: linear
     title:
       en: Linear algebra
@@ -172,8 +181,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: de
     title:
       en: Differential equations
@@ -191,8 +201,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-1
     title:
       en: Physics I
@@ -210,8 +221,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-2
     title:
       en: Physics II
@@ -229,8 +241,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-3
     title:
       en: Physics III
@@ -248,8 +261,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   data-science:
   - id: calc-1
     title:
@@ -268,8 +282,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-2
     title:
       en: Calculus II
@@ -287,8 +302,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-3
     title:
       en: Multivariable calculus
@@ -306,8 +322,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: linear
     title:
       en: Linear algebra
@@ -325,8 +342,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: cs-prog-1
     title:
       en: Programming I
@@ -344,8 +362,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: stats
     title:
       en: Statistics
@@ -363,8 +382,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   economics:
   - id: econ-micro
     title:
@@ -383,8 +403,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: econ-macro
     title:
       en: Macroeconomics
@@ -402,8 +423,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-1
     title:
       en: Calculus
@@ -421,8 +443,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: stats
     title:
       en: Statistics
@@ -440,8 +463,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: acct
     title:
       en: Financial accounting
@@ -459,8 +483,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   electrical-engineering:
   - id: calc-1
     title:
@@ -479,8 +504,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-2
     title:
       en: Calculus II
@@ -498,8 +524,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-3
     title:
       en: Multivariable calculus
@@ -517,8 +544,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: linear
     title:
       en: Linear algebra
@@ -536,8 +564,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: de
     title:
       en: Differential equations
@@ -555,8 +584,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-1
     title:
       en: Physics I
@@ -574,8 +604,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-2
     title:
       en: Physics II
@@ -593,8 +624,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-3
     title:
       en: Physics III
@@ -612,8 +644,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: chem-1
     title:
       en: General chemistry
@@ -631,8 +664,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: prog
     title:
       en: Programming for engineers
@@ -650,8 +684,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   mechanical-engineering:
   - id: calc-1
     title:
@@ -670,8 +705,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-2
     title:
       en: Calculus II
@@ -689,8 +725,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: calc-3
     title:
       en: Multivariable calculus
@@ -708,8 +745,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: linear
     title:
       en: Linear algebra
@@ -727,8 +765,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: de
     title:
       en: Differential equations
@@ -746,8 +785,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-1
     title:
       en: Physics I
@@ -765,8 +805,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-2
     title:
       en: Physics II
@@ -784,8 +825,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: phys-3
     title:
       en: Physics III
@@ -803,8 +845,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: chem-1
     title:
       en: General chemistry
@@ -822,8 +865,9 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
   - id: statics
     title:
       en: Statics
@@ -841,7 +885,8 @@ articulation:
       sourceUrl: https://assist.org/
       cycleYear: Fall 2028
       lastVerified: '2026-12-15'
-      snippet: ASSIST is the official repository of articulation agreements between
-        California community colleges and UC or CSU.
+      snippet: Not checked against a specific ASSIST agreement. Confirm this course
+        on ASSIST before you rely on it.
+      agreementStatus: unverified
 verified_at: '2026-12-15'
 stale_after_days: 365

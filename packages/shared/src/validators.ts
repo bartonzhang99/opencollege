@@ -50,6 +50,7 @@ export const sourceCitationSchema = z.object({
   cycleYear: z.string().min(1),
   lastVerified: z.string().min(1),
   snippet: z.string().min(1),
+  agreementStatus: z.enum(["linked", "unverified"]).nullish(),
 });
 
 export const englishProficiencySchema = z.discriminatedUnion("kind", [
