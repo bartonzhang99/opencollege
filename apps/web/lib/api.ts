@@ -2,6 +2,7 @@ import {
   createClient,
   createLocalStorageTokenStorage,
   type OpenCollegeClient,
+  type RefreshLock,
 } from "@opencollege/api-client";
 import { getAnonymousId, loadProfileId } from "@/lib/profile-store";
 
@@ -15,6 +16,21 @@ export function apiBaseUrl(): string {
   }
   return "/backend";
 }
+
+const sessionEndedListeners = new Set<() => void>();
+
+/** Runs `listener` when the server rejects the saved session. Returns the unsubscribe function. */
+export function onSessionEnded(listener: () => void): () => void {
+  sessionEndedListeners.add(listener);
+  return () => {
+    sessionEndedListeners.delete(listener);
+  };
+}
+
+// Refresh tokens work once, so two tabs that renew together would sign each other out.
+// Web Locks needs HTTPS or localhost; without it, the client still re-reads the saved tokens.
+const takeTurnsAcrossTabs: RefreshLock = async (renew) =>
+  "locks" in navigator ? await navigator.locks.request("opencollege.refresh", renew) : renew();
 
 let browserClient: OpenCollegeClient | null = null;
 let serverClient: OpenCollegeClient | null = null;
@@ -31,6 +47,8 @@ export function api(): OpenCollegeClient {
       tokenStorage: createLocalStorageTokenStorage(window.localStorage),
       getAnonymousId: () => getAnonymousId(),
       getProfileId: () => loadProfileId(),
+      withRefreshLock: takeTurnsAcrossTabs,
+      onSessionEnded: () => sessionEndedListeners.forEach((listener) => listener()),
     });
   }
   return browserClient;

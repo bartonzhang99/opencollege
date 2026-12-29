@@ -1,11 +1,20 @@
 export { ApiError, OpenCollegeClient, createClient } from "./client";
-export type { ApiClientOptions, ExplorerQuery, TransferTrackerPlanQuery } from "./client";
+export type {
+  ApiClientOptions,
+  ExplorerQuery,
+  RefreshLock,
+  RefreshResult,
+  TransferTrackerPlanQuery,
+} from "./client";
 export {
   createLocalStorageTokenStorage,
   createMemoryTokenStorage,
 } from "./token-storage";
 export type { KeyValueStorage, MemoryTokenStorage, TokenStorage } from "./token-storage";
 export {
+  PORTFOLIO_NAME_MAX_LENGTH,
+  PORTFOLIO_SCHOOLS_MAX,
+  PORTFOLIO_STEP_TITLE_MAX_LENGTH,
   authSessionSchema,
   authUserSchema,
   counselorQuotaErrorSchema,

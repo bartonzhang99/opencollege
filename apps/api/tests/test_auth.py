@@ -493,3 +493,13 @@ async def test_legacy_sqlite_users_gain_google_sub_and_nullable_password(tmp_pat
     assert user_row[0] == "legacy@example.com"
     assert user_row[1] == "hash"
     assert user_row[2] is None
+
+
+@pytest.mark.asyncio
+async def test_optional_sign_in_rejects_a_bad_token_instead_of_treating_it_as_signed_out(
+    client: AsyncClient,
+) -> None:
+    signed_out = await client.get("/api/transfer-tracker/plan")
+    expired = await client.get("/api/transfer-tracker/plan", headers=auth_header("expired"))
+    assert signed_out.status_code == 200
+    assert expired.status_code == 401

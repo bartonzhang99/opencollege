@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
 import { loadProfileId, saveProfileId } from "@/lib/profile-store";
-import { fill } from "./format";
+import { fill } from "@/lib/fill";
 
 export function AddToPortfolioButton({ schoolId }: { readonly schoolId: string }) {
   const { t, locale } = useLanguage();

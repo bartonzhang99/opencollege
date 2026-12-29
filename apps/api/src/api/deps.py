@@ -262,15 +262,8 @@ async def get_optional_user(
 ) -> UserDto | None:
     if credentials is None or credentials.scheme.lower() != "bearer":
         return None
-    user_id = decode_access_token(credentials.credentials)
-    if user_id is None:
-        return None
-    try:
-        user = await auth.get_active_user(user_id)
-    except AuthError:
-        return None
-    record_changes_as(session, user.id)
-    return user
+    # A rejected token is an error, not a signed-out visitor. The web app renews the session on 401.
+    return await get_current_user(credentials, auth, session)
 
 
 async def get_current_user(

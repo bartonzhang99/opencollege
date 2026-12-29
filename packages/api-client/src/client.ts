@@ -103,7 +103,19 @@ export type ApiClientOptions = {
   readonly tokenStorage?: TokenStorage;
   readonly getAnonymousId?: () => string | null | Promise<string | null>;
   readonly getProfileId?: () => string | null | Promise<string | null>;
+  /** Runs one session renewal at a time. The web app uses it to take turns across tabs. */
+  readonly withRefreshLock?: RefreshLock;
+  /** Called when the server rejects the saved session, after its tokens are cleared. */
+  readonly onSessionEnded?: () => void;
 };
+
+export type RefreshLock = (renew: () => Promise<RefreshResult>) => Promise<RefreshResult>;
+
+/** `ended` means the server rejected the session. Any other failure throws and keeps the tokens. */
+export type RefreshResult = "renewed" | "ended";
+
+// 401: expired or already used. 422: malformed. Anything else is a server problem, so keep the session.
+const REJECTED_REFRESH_STATUSES: ReadonlySet<number> = new Set([401, 422]);
 
 type RequestOptions = {
   readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -122,7 +134,9 @@ export class OpenCollegeClient {
   private readonly getProfileId:
     | (() => string | null | Promise<string | null>)
     | undefined;
-  private refreshInFlight: Promise<boolean> | null = null;
+  private readonly withRefreshLock: RefreshLock;
+  private readonly onSessionEnded: (() => void) | undefined;
+  private refreshInFlight: Promise<RefreshResult> | null = null;
 
   constructor(options: ApiClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
@@ -130,6 +144,8 @@ export class OpenCollegeClient {
     this.tokenStorage = options.tokenStorage;
     this.getAnonymousId = options.getAnonymousId;
     this.getProfileId = options.getProfileId;
+    this.withRefreshLock = options.withRefreshLock ?? ((renew) => renew());
+    this.onSessionEnded = options.onSessionEnded;
   }
 
   explore(query: ExplorerQuery = {}): Promise<ExplorerResponseDto> {
@@ -215,10 +231,6 @@ export class OpenCollegeClient {
     });
     await this.persistSession(session);
     return session;
-  }
-
-  async refresh(): Promise<boolean> {
-    return this.refreshTokens();
   }
 
   async logout(): Promise<void> {
@@ -459,31 +471,36 @@ export class OpenCollegeClient {
     schema: z.ZodType<T>,
     options: RequestOptions = {},
   ): Promise<T> {
-    const response = await this.send(path, options);
+    const accessToken =
+      options.auth !== false && this.tokenStorage ? await this.tokenStorage.getAccessToken() : null;
+    const response = await this.send(path, options, accessToken);
     if (
-      response.status === 401 &&
-      options.retryOnUnauthorized !== false &&
-      this.tokenStorage
+      response.status !== 401 ||
+      options.retryOnUnauthorized === false ||
+      !this.tokenStorage
     ) {
-      const refreshed = await this.refreshTokens();
-      if (refreshed) {
-        const retried = await this.send(path, options);
-        return this.parse(retried, schema);
-      }
+      return this.parse(response, schema);
     }
-    return this.parse(response, schema);
+    const result = await this.refreshTokens(accessToken);
+    const isRead = (options.method ?? "GET") === "GET";
+    if (result === "ended" && !isRead) {
+      return this.parse(response, schema);
+    }
+    const currentToken = await this.tokenStorage.getAccessToken();
+    return this.parse(await this.send(path, options, currentToken), schema);
   }
 
-  private async send(path: string, options: RequestOptions): Promise<Response> {
+  private async send(
+    path: string,
+    options: RequestOptions,
+    accessToken: string | null,
+  ): Promise<Response> {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (options.body !== undefined) {
       headers["Content-Type"] = "application/json";
     }
-    if (options.auth !== false && this.tokenStorage) {
-      const accessToken = await this.tokenStorage.getAccessToken();
-      if (accessToken) {
-        headers.Authorization = `Bearer ${accessToken}`;
-      }
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
     }
     if (this.getAnonymousId) {
       const anonymousId = await this.getAnonymousId();
@@ -507,47 +524,56 @@ export class OpenCollegeClient {
     return this.fetchImpl(`${this.baseUrl}${path}`, init);
   }
 
-  private async refreshTokens(): Promise<boolean> {
-    if (!this.tokenStorage) {
-      return false;
-    }
+  private async refreshTokens(rejectedAccessToken: string | null): Promise<RefreshResult> {
     if (this.refreshInFlight) {
       return this.refreshInFlight;
     }
-    this.refreshInFlight = this.performRefresh().finally(() => {
+    this.refreshInFlight = this.withRefreshLock(() =>
+      this.performRefresh(rejectedAccessToken),
+    ).finally(() => {
       this.refreshInFlight = null;
     });
     return this.refreshInFlight;
   }
 
-  private async performRefresh(): Promise<boolean> {
+  private async performRefresh(rejectedAccessToken: string | null): Promise<RefreshResult> {
     if (!this.tokenStorage) {
-      return false;
+      return "ended";
+    }
+    const accessToken = await this.tokenStorage.getAccessToken();
+    if (accessToken && accessToken !== rejectedAccessToken) {
+      // Another request or tab renewed the session while this one waited.
+      return "renewed";
     }
     const refreshToken = await this.tokenStorage.getRefreshToken();
     if (!refreshToken) {
-      return false;
+      await this.endSession();
+      return "ended";
     }
-    const response = await this.send("/api/auth/refresh", {
+    const options: RequestOptions = {
       method: "POST",
       body: { refresh_token: refreshToken },
       auth: false,
-    });
-    if (!response.ok) {
-      await this.tokenStorage.clear();
-      return false;
+    };
+    const response = await this.send("/api/auth/refresh", options, null);
+    if (REJECTED_REFRESH_STATUSES.has(response.status)) {
+      if ((await this.tokenStorage.getRefreshToken()) !== refreshToken) {
+        return "renewed";
+      }
+      await this.endSession();
+      return "ended";
     }
-    const payload: unknown = await response.json().catch(() => null);
-    const parsed = tokenRefreshSchema.safeParse(payload);
-    if (!parsed.success) {
-      await this.tokenStorage.clear();
-      return false;
-    }
+    const tokens = await this.parse(response, tokenRefreshSchema);
     await this.tokenStorage.setTokens({
-      accessToken: parsed.data.access_token,
-      refreshToken: parsed.data.refresh_token,
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
     });
-    return true;
+    return "renewed";
+  }
+
+  private async endSession(): Promise<void> {
+    await this.tokenStorage?.clear();
+    this.onSessionEnded?.();
   }
 
   private async parse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {

@@ -1,28 +1,36 @@
 "use client";
 
-import type {
-  ApplicationPlanPathway,
-  PortfolioDashboardDto,
-  PortfolioMutationDto,
-  PortfolioQuickWinDto,
+import {
+  PORTFOLIO_NAME_MAX_LENGTH,
+  PORTFOLIO_SCHOOLS_MAX,
+  type ApplicationPlanPathway,
+  type PortfolioDashboardDto,
+  type PortfolioMutationDto,
+  type PortfolioQuickWinDto,
 } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Dialog } from "@/components/dialog";
+import { LoadError } from "@/components/load-error";
+import { ProgressMeter } from "@/components/progress-meter";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
+import { fill } from "@/lib/fill";
 import { loadProfileId, saveProfileId } from "@/lib/profile-store";
 import { CourseRoadmapSection } from "./course-roadmap";
-import { Dialog, ProgressMeter } from "./dialog";
-import { fill, formatPortfolioDate } from "./format";
+import { formatPortfolioDate } from "./format";
 
 export function PortfolioDashboard() {
   const { t, locale } = useLanguage();
-  const { user, openAuth } = useAuth();
+  const { user, ready, signedOut, openAuth } = useAuth();
+  const userId = user?.id;
   const [dashboard, setDashboard] = useState<PortfolioDashboardDto | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [pending, setPending] = useState(false);
@@ -43,6 +51,9 @@ export function PortfolioDashboard() {
   }, [toast]);
 
   useEffect(() => {
+    if (!ready) {
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       try {
@@ -59,10 +70,10 @@ export function PortfolioDashboard() {
         if (firstTerm) {
           setEntryTerm(firstTerm);
         }
-        setError(null);
+        setLoadFailed(false);
       } catch {
         if (!cancelled) {
-          setError(t.portfolio.error);
+          setLoadFailed(true);
         }
       }
     };
@@ -70,7 +81,7 @@ export function PortfolioDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [t.portfolio.error, user]);
+  }, [ready, userId, loadAttempt]);
 
   const schoolChoices = useMemo(() => {
     return (dashboard?.options.schools ?? []).filter((school) => school.pathways.includes(pathway));
@@ -133,12 +144,16 @@ export function PortfolioDashboard() {
     if (!dashboard) {
       return;
     }
-    if (selected.length < 1 || selected.length > 8 || !name.trim()) {
-      setSaveError(t.portfolio.schoolHint);
+    if (!name.trim()) {
+      setCreateError(t.portfolio.nameRequired);
+      return;
+    }
+    if (selected.length < 1) {
+      setCreateError(t.portfolio.schoolHint);
       return;
     }
     setPending(true);
-    setSaveError(null);
+    setCreateError(null);
     try {
       const profileId = dashboard.profile_id ?? loadProfileId() ?? undefined;
       const saved = await api().createPortfolio({
@@ -155,19 +170,20 @@ export function PortfolioDashboard() {
       setName("");
       setSelected([]);
     } catch {
-      setSaveError(t.portfolio.saveError);
+      setCreateError(t.portfolio.saveError);
     } finally {
       setPending(false);
     }
   };
 
-  if (error) {
+  if (loadFailed) {
     return (
       <div className="page">
         <h1 className="page-title">{t.portfolio.title}</h1>
-        <p className="mt-4 text-[15px]" role="alert">
-          {error}
-        </p>
+        <LoadError
+          message={t.portfolio.error}
+          onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
+        />
       </div>
     );
   }
@@ -270,7 +286,10 @@ export function PortfolioDashboard() {
           <h2 className="text-[22px] font-semibold tracking-tight md:text-[28px]">{t.portfolio.portfoliosTitle}</h2>
           <button
             type="button"
-            onClick={() => setCreating(true)}
+            onClick={() => {
+              setCreateError(null);
+              setCreating(true);
+            }}
             className="touch inline-flex items-center justify-center rounded-full border border-ink px-4 text-[14px]"
           >
             {t.portfolio.create}
@@ -350,7 +369,7 @@ export function PortfolioDashboard() {
         </ol>
       </section>
 
-      {!user ? (
+      {signedOut ? (
         <div className="mt-8 rounded-3xl border border-line bg-white px-5 py-4">
           <p className="text-[15px] leading-6">{t.portfolio.signInPrompt}</p>
           <button
@@ -368,13 +387,18 @@ export function PortfolioDashboard() {
       <Dialog
         open={creating}
         title={t.portfolio.createTitle}
-        closeLabel={t.portfolio.close}
         onClose={() => setCreating(false)}
+        error={createError}
       >
         <p className="text-[14px] leading-6 text-mute">{t.portfolio.createSubtitle}</p>
         <label className="mt-4 block text-[13px] text-mute">
           {t.portfolio.name}
-          <input value={name} onChange={(event) => setName(event.target.value)} className="field mt-2" />
+          <input
+            value={name}
+            maxLength={PORTFOLIO_NAME_MAX_LENGTH}
+            onChange={(event) => setName(event.target.value)}
+            className="field mt-2"
+          />
         </label>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-[13px] text-mute">
@@ -437,7 +461,7 @@ export function PortfolioDashboard() {
                     checked={checked}
                     onChange={() =>
                       setSelected((current) =>
-                        checked ? current.filter((id) => id !== school.id) : [...current, school.id].slice(0, 8),
+                        checked ? current.filter((id) => id !== school.id) : [...current, school.id].slice(0, PORTFOLIO_SCHOOLS_MAX),
                       )
                     }
                   />
@@ -447,11 +471,6 @@ export function PortfolioDashboard() {
             })}
           </div>
         </fieldset>
-        {saveError ? (
-          <p className="mt-3 text-[14px]" role="alert">
-            {saveError}
-          </p>
-        ) : null}
         <button
           type="button"
           disabled={pending}

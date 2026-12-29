@@ -96,7 +96,7 @@ jobs:
         run: PYTHONPATH=services/kb-pipeline/src python -m pytest services/kb-pipeline/tests -q
 
   typescript:
-    name: TypeScript typecheck and shared tests
+    name: TypeScript typecheck and tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -111,5 +111,5 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Typecheck
         run: pnpm typecheck
-      - name: Shared package tests
-        run: pnpm --filter @opencollege/shared test
+      - name: Tests
+        run: pnpm test:ts

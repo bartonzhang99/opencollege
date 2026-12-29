@@ -1,7 +1,8 @@
 "use client";
 
 import type { KbStatusResponseDto } from "@opencollege/api-client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { LoadError } from "@/components/load-error";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/features/language/language-provider";
 
@@ -9,12 +10,17 @@ export function KnowledgeView() {
   const { t } = useLanguage();
   const [data, setData] = useState<KbStatusResponseDto | null>(null);
 
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(() => {
+    setFailed(false);
     api()
       .knowledge()
       .then(setData)
-      .catch(() => setData(null));
+      .catch(() => setFailed(true));
   }, []);
+
+  useEffect(load, [load]);
 
   const diffLabel = (status: string) => {
     if (status === "unchanged") return t.knowledge.unchanged;
@@ -33,6 +39,7 @@ export function KnowledgeView() {
     <div className="page fade-up">
       <h1 className="page-title">{t.knowledge.title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">{t.knowledge.subtitle}</p>
+      {failed ? <LoadError onRetry={load} /> : null}
 
       <div className="mt-8 space-y-3 lg:hidden">
         {data?.sources.map((source) => (
