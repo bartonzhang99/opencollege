@@ -16,10 +16,10 @@ class CourseStatusRequest(ApiRequestModel):
 
     @field_validator("grade")
     @classmethod
-    def grade_is_printable(cls, value: str | None) -> str | None:
+    def grade_can_be_stored(cls, value: str | None) -> str | None:
         if value is not None and not value.isprintable():
             raise ValueError("A grade cannot hold control characters")
-        return value
+        return value if value and value.strip() else None
 
 
 class SaveTransferProgressRequest(ApiRequestModel):

@@ -127,6 +127,11 @@ def _copy_plans(schools: sa.Table, requirements: sa.Table) -> None:
                 if _is_key(key) and (progress := _progress(item)) is not None
             ]
             _report_skipped(plan["id"], column, len(statuses) - len(rows))
+            unknown = sum(_status(item) not in STATUSES for item in statuses.values() if isinstance(item, str | dict))
+            if unknown:
+                logger.warning(
+                    "transfer_plans %s: %s unknown statuses of %s count as not_started", plan["id"], unknown, column
+                )
             if rows:
                 bind.execute(sa.insert(requirements), rows)
 
@@ -147,14 +152,18 @@ def _is_key(value: object) -> bool:
     return isinstance(value, str) and KEY.fullmatch(value) is not None
 
 
+def _status(item: str | dict[str, Any]) -> str:
+    return str(item.get("status", "not_started")) if isinstance(item, dict) else item
+
+
 def _progress(item: object) -> dict[str, str | None] | None:
-    status, grade = (item.get("status"), item.get("grade")) if isinstance(item, dict) else (item, None)
     if not isinstance(item, str | dict):
         return None
+    status, grade = _status(item), item.get("grade") if isinstance(item, dict) else None
     if isinstance(grade, str) and (len(grade) > 8 or not grade.isprintable()):
         return None
     return {
-        "status": status if isinstance(status, str) and status in STATUSES else "not_started",
+        "status": status if status in STATUSES else "not_started",
         "grade": grade if isinstance(grade, str) and grade.strip() else None,
     }
 

@@ -14,10 +14,12 @@ from sqlalchemy import Connection, select, text
 from src import db
 from src.migrations import ALEMBIC_INI, migration_connection
 from src.modules.transfer_tracker.models.transfer_plan import (
+    TransferPlanRecord,
     TransferPlanRequirementHistory,
     TransferPlanSchoolHistory,
 )
 from src.modules.transfer_tracker.repository import TransferPlanRepository
+from src.shared.history import delete_tracked
 
 URL = "/api/transfer-tracker/progress"
 PLAN = {
@@ -197,7 +199,34 @@ async def test_migration_skips_values_that_do_not_fit(
     }
     assert (await _load(client, broken))["course_statuses"] == {}
     assert "skipped 4 values of course_statuses_json" in caplog.text
+    assert "1 unknown statuses of course_statuses_json" in caplog.text
     assert "course_statuses_json is unreadable" in caplog.text
     # Nothing is lost: the original text is still there.
     kept = {row[0] for row in await _execute("SELECT course_statuses_json FROM transfer_plans")}
     assert kept == {courses, '{"calc-1": '}
+
+    # Signing in changes the owner of the plan, and must not overwrite that text.
+    account = await client.post(
+        "/api/auth/register",
+        json={"email": "a@example.com", "password": "long-password-1", "claim_profile_id": broken},
+    )
+    headers = {"Authorization": f"Bearer {account.json()['access_token']}"}
+    assert (await client.get("/api/transfer-tracker/plan", headers=headers)).json()["profile_id"] == broken
+    owned = await _execute("SELECT course_statuses_json FROM transfer_plans WHERE user_id IS NOT NULL")
+    assert [row[0] for row in owned] == ['{"calc-1": ']
+
+
+async def test_deleting_a_plan_keeps_the_history_of_its_rows(client: AsyncClient) -> None:
+    profile_id = (await _save(client))["profile_id"]
+    async with db.SessionLocal() as session:
+        await delete_tracked(session, TransferPlanRecord, TransferPlanRecord.profile_id == profile_id)
+        await session.commit()
+        schools = (await session.execute(select(TransferPlanSchoolHistory))).scalars().all()
+        requirements = (await session.execute(select(TransferPlanRequirementHistory))).scalars().all()
+    assert (len(schools), len(requirements)) == (2, 3)
+    assert {(row.operation, row.profile_id) for row in [*schools, *requirements]} == {("delete", profile_id)}
+
+
+async def test_blank_grade_is_saved_as_no_grade(client: AsyncClient) -> None:
+    saved = await _save(client, course_statuses={"calc-1": {"status": "completed", "grade": "  "}})
+    assert saved["course_statuses"]["calc-1"]["grade"] is None

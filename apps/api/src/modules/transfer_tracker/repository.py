@@ -36,6 +36,15 @@ class TransferPlanRepository(EntityRepository[TransferPlanRecord, TransferPlanDt
         await self._save_requirements(entity, list(wanted.requirements))
         return await super().update(dto)
 
+    async def assign_user(self, plan_id: str, user_id: str) -> TransferPlanDto:
+        """Change the owner only. `update` would also rewrite the JSON columns and the child rows."""
+        entity = await lock_row(self._session, TransferPlanRecord, plan_id)
+        if entity is None:
+            raise LookupError(f"Transfer plan {plan_id} does not exist")
+        entity.user_id = user_id
+        await self._session.flush()
+        return self._to_dto(entity)
+
     async def _save_schools(self, entity: TransferPlanRecord, wanted: list[TransferPlanSchoolRecord]) -> None:
         saved = {row.school_id: row for row in entity.schools}
         kept = []
