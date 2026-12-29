@@ -13,6 +13,7 @@ export {
 } from "./token-storage";
 export type { KeyValueStorage, MemoryTokenStorage, TokenStorage } from "./token-storage";
 export {
+  COUNSELOR_MESSAGE_MAX_LENGTH,
   PORTFOLIO_NAME_MAX_LENGTH,
   PORTFOLIO_SCHOOLS_MAX,
   PORTFOLIO_STEP_TITLE_MAX_LENGTH,

@@ -38,3 +38,6 @@ android/
 *.log
 .idea/
 .vscode/
+
+playwright-report/
+test-results/

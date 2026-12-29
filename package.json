@@ -16,6 +16,14 @@
     "test": "pnpm test:py && pnpm test:ts",
     "test:py": "python3 -m pytest apps/api/tests -q && PYTHONPATH=services/kb-pipeline/src python3 -m pytest services/kb-pipeline/tests -q",
     "test:ts": "pnpm -r --if-present test",
-    "lint": "pnpm --filter @opencollege/web lint"
+    "lint": "eslint .",
+    "lint:prune": "eslint . --prune-suppressions",
+    "test:e2e": "pnpm --filter @opencollege/web test:e2e"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "typescript": "^5.9.3"
   }
 }

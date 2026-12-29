@@ -70,6 +70,7 @@ export function ExplorerView() {
         />
         <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
           <select
+            aria-label={t.explore.trackLabel}
             value={track}
             onChange={(event) => setTrack(event.target.value as TrackFilter)}
             className="field"
@@ -79,6 +80,7 @@ export function ExplorerView() {
             <option value="cc_transfer">{t.explore.trackTransfer}</option>
           </select>
           <select
+            aria-label={t.explore.majorLabel}
             value={major}
             onChange={(event) => setMajor(event.target.value)}
             className="field"

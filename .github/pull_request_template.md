@@ -16,5 +16,6 @@
 - [ ] `PYTHONPATH=services/kb-pipeline/src python -m kb_pipeline validate`
 - [ ] `pytest apps/api/tests`
 - [ ] `pytest services/kb-pipeline/tests`
+- [ ] `pnpm lint`
 - [ ] `pnpm typecheck`
 - [ ] `pnpm test:ts`
