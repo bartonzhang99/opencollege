@@ -1,13 +1,15 @@
 from pathlib import Path
 
 import pytest
-from test_platform import AGREEMENT_URL
+from samples import AGREEMENT_URL
 
 from kb_pipeline.cli import main
 from kb_pipeline.registry import source_by_id
 from kb_pipeline.sources.manifests import discover_sources, source_ids_for_school
-from kb_pipeline.validators.catalog import validate_data_dir
+from kb_pipeline.validators.catalog import ValidationReport, _validate_pathways, validate_data_dir
 from kb_pipeline.validators.citations import agreement_citation_error, is_agreement_url
+
+UNVERIFIED = {"sourceUrl": "https://assist.org/", "agreementStatus": "unverified"}
 
 
 def test_validate_accepts_repo_manifests() -> None:
@@ -65,8 +67,28 @@ def test_sync_dry_run_does_not_write_store(tmp_path: Path) -> None:
     ],
 )
 def test_other_urls_are_not_agreements(url: str) -> None:
-    assert is_agreement_url(AGREEMENT_URL)
     assert not is_agreement_url(url)
+
+
+def test_agreement_urls_are_recognized() -> None:
+    assert is_agreement_url(AGREEMENT_URL)
+    assert is_agreement_url("https://www.assist.org/transfer/report/24146299")
+
+
+@pytest.mark.parametrize(
+    "pathway",
+    [
+        "text",
+        {},
+        {"id": "a", "requiredCourses": []},
+        {"id": "a", "requiredCourses": [{"code": "MATH 1"}], "citation": UNVERIFIED},
+        {"id": "a", "requiredCourses": [], "citation": {**UNVERIFIED, "agreementStatus": "linked"}},
+    ],
+)
+def test_bad_pathways_are_reported(pathway: object) -> None:
+    report = ValidationReport()
+    _validate_pathways(report, [pathway])
+    assert len(report.failed) == 1
 
 
 def test_transfer_records_are_linked_or_flagged() -> None:

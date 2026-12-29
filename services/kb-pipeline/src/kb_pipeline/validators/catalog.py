@@ -145,6 +145,30 @@ def _validate_payload(
     return payload
 
 
+def _validate_pathways(report: ValidationReport, pathways: Any) -> None:
+    label = "explore-pathways.json"
+    if not isinstance(pathways, list):
+        report.failed.append(f"{label}: expected a list")
+        return
+    for index, pathway in enumerate(pathways):
+        courses = pathway.get("requiredCourses") if isinstance(pathway, dict) else None
+        if not isinstance(courses, list) or not all(isinstance(course, dict) for course in courses):
+            report.failed.append(f"{label}: entry {index} is not a pathway with a list of requiredCourses")
+            continue
+        targets = [pathway["universityId"]] if pathway.get("universityId") else []
+        cited = [("pathway", pathway.get("citation"))]
+        # General education courses cite the Cal-GETC page, which is not an agreement.
+        cited += [
+            (str(course.get("code")), course.get("citation"))
+            for course in courses
+            if course.get("citation") is None or is_assist_citation(course["citation"])
+        ]
+        for name, citation in cited:
+            problem = agreement_citation_error(citation, targets)
+            if problem:
+                report.failed.append(f"{label}: {pathway.get('id')}.{name}: {problem}")
+
+
 def validate_data_dir(data_root: Path | None = None) -> ValidationReport:
     root = data_root or resolve_data_root()
     report = ValidationReport()
@@ -297,15 +321,7 @@ def validate_data_dir(data_root: Path | None = None) -> ValidationReport:
                 for source in sources.get("kbSources") or []:
                     source_ids.append(str(source.get("id")))
 
-    for pathway in _load_json(root / "shared" / "explore-pathways.json"):
-        target = [str(pathway["universityId"])]
-        cited = [("pathway", pathway["citation"])]
-        # General education courses cite the Cal-GETC page, which is not an agreement.
-        cited += [(c["code"], c["citation"]) for c in pathway["requiredCourses"] if is_assist_citation(c["citation"])]
-        for name, citation in cited:
-            problem = agreement_citation_error(citation, target)
-            if problem:
-                report.failed.append(f"explore-pathways.json: {pathway['id']}.{name}: {problem}")
+    _validate_pathways(report, _load_json(root / "shared" / "explore-pathways.json"))
 
     system_sources = _load_json(root / "shared" / "system-sources.json")
     for source in system_sources:

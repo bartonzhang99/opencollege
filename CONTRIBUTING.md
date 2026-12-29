@@ -49,6 +49,7 @@ PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipel
 - **Bronze** `source_snapshots` stores immutable, content-hashed raw payloads.
 - **Silver** `institution_claims` stores field-level observations with source tier and citation URL.
 - **Gold** resolves claims by precedence: `human_override > official_cds > ipeds_scorecard > assist_org > web_scraper`, then confidence, then recency.
+- An imported ASSIST agreement has its own field, `agreement:<campus>:<major>`. It never replaces the curated `articulation` field, and a `human_override` claim for the same agreement still wins.
 - Quality gates quarantine claims for invalid IPEDS IDs, null core fields, or acceptance-rate swings greater than 15 points without a human override.
 
 Inspect a published release:

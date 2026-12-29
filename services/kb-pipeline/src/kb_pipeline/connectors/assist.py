@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,12 @@ from kb_pipeline.connectors.base import Claim, DiscoveredItem, ExtractedRecord, 
 from kb_pipeline.paths import resolve_data_root
 from kb_pipeline.safety import ASSIST_ACCESS_NOTE
 from kb_pipeline.validators.citations import ASSIST_HOME, is_agreement_url
+
+# Two slugs of this size and the prefix fit the 128 characters of institution_claims.field_key.
+SLUG_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+MAX_SLUG_LENGTH = 50
+ACADEMIC_YEAR_RE = re.compile(r"20[0-9]{2}-20[0-9]{2}")
+MAX_URL_LENGTH = 1024
 
 
 def _sha256(text: str) -> str:
@@ -57,27 +64,78 @@ class AssistOrgConnector:
     def extract(self, fetched: FetchedPayload) -> ExtractedRecord:
         if not fetched.body:
             return ExtractedRecord(item=fetched.item, payload={})
-        payload = json.loads(fetched.body)
-        return ExtractedRecord(item=fetched.item, payload=payload if isinstance(payload, dict) else {})
+        try:
+            payload = json.loads(fetched.body)
+        except json.JSONDecodeError:
+            payload = None
+        # A payload without a list of agreements becomes one quarantined claim in emit_claims.
+        return ExtractedRecord(item=fetched.item, payload=payload if isinstance(payload, dict) else {"agreements": None})
 
     def emit_claims(self, extracted: ExtractedRecord) -> list[Claim]:
-        slug = extracted.item.institution_slug or extracted.item.external_id
-        return [self._claim(slug, agreement) for agreement in extracted.payload.get("agreements") or []]
+        """One claim per agreement, so that each one cites its own page.
 
-    def _claim(self, slug: str, agreement: dict[str, Any]) -> Claim:
-        """One claim per agreement, so that each one cites its own page."""
-        url = str(agreement.get("url") or "")
-        linked = is_agreement_url(url)
-        return Claim(
-            institution_slug=slug,
-            ipeds_unitid=None,
-            cycle_year=agreement.get("academic_year"),
-            domain="transfer",
-            field_key=f"agreement:{agreement['target']}:{agreement['major']}",
-            value=agreement.get("courses") or [],
-            source_tier=self.source_tier,
-            source_url=url if linked else ASSIST_HOME,
-            confidence=0.92,
-            quarantined=not linked,
-            quarantine_reason=None if linked else "no link to a specific ASSIST agreement",
-        )
+        The keys differ from the hand-curated `articulation` field on purpose: that field maps majors
+        to rows for every campus, so a single agreement must never replace it.
+        """
+        if not extracted.payload:
+            return []
+        slug = extracted.item.institution_slug or extracted.item.external_id
+        agreements = extracted.payload.get("agreements")
+        if not isinstance(agreements, list):
+            return [_claim(slug, "agreement:invalid", agreements, problem="the file has no list of agreements")]
+        claims: list[Claim] = []
+        seen: set[str] = set()
+        for index, agreement in enumerate(agreements):
+            key = f"agreement:invalid:{index}"
+            problem = _entry_problem(agreement)
+            if problem is None:
+                named = f"agreement:{agreement['target']}:{agreement['major']}"
+                if named in seen:
+                    problem = f"more than one entry for {named}"
+                else:
+                    seen.add(named)
+                    key = named
+                    problem = _source_problem(agreement)
+            claims.append(_claim(slug, key, agreement, problem=problem))
+        return claims
+
+
+def _entry_problem(agreement: Any) -> str | None:
+    """Say why an entry cannot be stored under its own key."""
+    if not isinstance(agreement, dict):
+        return "the entry is not a mapping"
+    for name in ("target", "major"):
+        value = agreement.get(name)
+        if not isinstance(value, str) or len(value) > MAX_SLUG_LENGTH or not SLUG_RE.fullmatch(value):
+            return f"{name} is missing or is not a slug"
+    return None
+
+
+def _source_problem(agreement: dict[str, Any]) -> str | None:
+    """Say why an entry cannot be traced to one agreement."""
+    if not isinstance(agreement.get("courses"), list):
+        return "courses must be a list"
+    year = agreement.get("academic_year")
+    if not isinstance(year, str) or not ACADEMIC_YEAR_RE.fullmatch(year):
+        return "academic_year must look like 2024-2025"
+    url = agreement.get("url")
+    if not isinstance(url, str) or len(url) > MAX_URL_LENGTH or not is_agreement_url(url):
+        return "no link to a specific ASSIST agreement"
+    return None
+
+
+def _claim(slug: str, field_key: str, agreement: Any, *, problem: str | None) -> Claim:
+    """A claim with a problem is quarantined and keeps the whole entry, so a person can look at it."""
+    return Claim(
+        institution_slug=slug,
+        ipeds_unitid=None,
+        cycle_year=agreement["academic_year"] if problem is None else None,
+        domain="transfer",
+        field_key=field_key,
+        value=agreement["courses"] if problem is None else agreement,
+        source_tier=AssistOrgConnector.source_tier,
+        source_url=agreement["url"] if problem is None else ASSIST_HOME,
+        confidence=0.92,
+        quarantined=problem is not None,
+        quarantine_reason=problem,
+    )

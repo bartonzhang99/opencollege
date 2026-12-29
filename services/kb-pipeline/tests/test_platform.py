@@ -1,12 +1,15 @@
+import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from samples import AGREEMENT_URL
 from sqlalchemy import create_engine, text
 
 from kb_pipeline.cli import main
 from kb_pipeline.connectors.assist import AssistOrgConnector
 from kb_pipeline.connectors.base import Claim, ExtractedRecord
-from kb_pipeline.connectors.registry import default_registry
+from kb_pipeline.connectors.registry import ConnectorRegistry, default_registry
 from kb_pipeline.connectors.scorecard import CollegeScorecardConnector
 from kb_pipeline.connectors.yaml_overrides import YamlOverridesConnector
 from kb_pipeline.db import normalize_pipeline_database_url
@@ -16,12 +19,6 @@ from kb_pipeline.quality import QualityGateRunner
 from kb_pipeline.resolver import ResolverEngine
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-# A real agreement page: Berkeley City College to UC Berkeley, Data Science, 2024-2025.
-AGREEMENT_URL = (
-    "https://assist.org/transfer/results?year=75&institution=58&agreement=79&agreementType=to"
-    "&viewAgreementsOptions=true&view=agreement&viewBy=major&viewSendingAgreements=false"
-    "&viewByKey=75%2F58%2Fto%2F79%2FMajor%2F648bdbf3-f87d-4a4e-7e0b-08dcb87d5deb"
-)
 
 
 def test_yaml_overrides_connector_emits_human_claims() -> None:
@@ -67,13 +64,63 @@ def test_assist_connector_reads_fixture() -> None:
     claims = connector.emit_claims(connector.extract(connector.fetch(item)))
     assert claims[0].source_tier == "assist_org"
     assert claims[0].quarantined
-    assert claims[0].quarantine_reason == "no link to a specific ASSIST agreement"
+    assert claims[0].quarantine_reason == "academic_year must look like 2024-2025"
+
+
+AGREEMENT = {
+    "target": "uc-berkeley",
+    "major": "data-science",
+    "academic_year": "2024-2025",
+    "courses": [],
+    "url": AGREEMENT_URL,
+}
+
+
+@pytest.mark.parametrize(
+    ("body", "reason"),
+    [
+        ("<html>", "no list of agreements"),
+        ("[]", "no list of agreements"),
+        ({"agreements": {}}, "no list of agreements"),
+        ({"agreements": ["text"]}, "not a mapping"),
+        ({"agreements": [{**AGREEMENT, "target": None}]}, "target is missing"),
+        ({"agreements": [{**AGREEMENT, "major": "a" * 200}]}, "major is missing or is not a slug"),
+        ({"agreements": [{**AGREEMENT, "academic_year": "2" * 40}]}, "academic_year"),
+        ({"agreements": [{**AGREEMENT, "url": "https://assist.org/"}]}, "no link"),
+        ({"agreements": [AGREEMENT, AGREEMENT]}, "more than one entry"),
+    ],
+)
+def test_assist_connector_quarantines_bad_files(tmp_path: Path, body: object, reason: str) -> None:
+    text_body = body if isinstance(body, str) else json.dumps(body)
+    (tmp_path / "assist-de-anza.json").write_text(text_body, encoding="utf-8")
+    registry = ConnectorRegistry()
+    registry.register(AssistOrgConnector(fixture_dir=tmp_path))
+    store = PlatformStore(tmp_path / "platform.db")
+    claims = run_ingest(connector_name="assist_org", school="de-anza", store=store, registry=registry).claims
+    assert store.count_claims() == len(claims)
+    store.close()
+    assert claims[-1].quarantined
+    assert reason in str(claims[-1].quarantine_reason)
+    # The limits of institution_claims on Postgres. SQLite does not enforce them.
+    assert all(len(claim.field_key) <= 128 and len(claim.cycle_year or "") <= 32 for claim in claims)
+
+
+def test_agreement_claims_never_replace_curated_articulation() -> None:
+    connector = AssistOrgConnector()
+    item = connector.discover("de-anza")[0]
+    imported = connector.emit_claims(ExtractedRecord(item=item, payload={"agreements": [AGREEMENT]}))
+    curated = {"data-science": [{"id": "calc-1"}]}
+    human = Claim("de-anza", None, None, "transfer", "articulation", curated, "human_override", "file://x", 1.0)
+    correction = replace(imported[0], value=["fixed"], source_tier="human_override")
+    resolved = ResolverEngine().resolve([human, correction, *imported])["de-anza"]
+    assert resolved["transfer.articulation"] == curated
+    assert resolved["transfer.agreement:uc-berkeley:data-science"] == ["fixed"]
 
 
 def test_assist_connector_cites_each_agreement() -> None:
     connector = AssistOrgConnector()
     item = connector.discover("de-anza")[0]
-    agreement = {"target": "uc-berkeley", "major": "data-science", "courses": [], "url": AGREEMENT_URL}
+    agreement = AGREEMENT
     claim = connector.emit_claims(ExtractedRecord(item=item, payload={"agreements": [agreement]}))[0]
     assert claim.source_url == AGREEMENT_URL
     assert claim.field_key == "agreement:uc-berkeley:data-science"

@@ -1,3 +1,6 @@
+import type { z } from "zod";
+import type { sourceCitationSchema } from "./validators";
+
 export type Locale = "en" | "zh-Hans";
 
 export type PlanTier = "free" | "pro_monthly" | "cycle_pass";
@@ -51,15 +54,7 @@ export type LocalizedText = {
   readonly "zh-Hans": string;
 };
 
-export type SourceCitation = {
-  readonly sourceName: string;
-  readonly sourceUrl: string;
-  readonly cycleYear: string;
-  readonly lastVerified: string;
-  readonly snippet: string;
-  /** Set only on transfer courses and pathways: whether the link opens the exact ASSIST agreement. */
-  readonly agreementStatus?: "linked" | "unverified" | null | undefined;
-};
+export type SourceCitation = Readonly<z.infer<typeof sourceCitationSchema>>;
 
 export type EnglishProficiency =
   | { readonly kind: "toefl"; readonly score: number }

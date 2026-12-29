@@ -53,8 +53,10 @@ def is_agreement_url(url: str) -> bool:
     return re.fullmatch(rf"{year}/{sending}/to/{receiving}/Major/[0-9a-fA-F-]+", key) is not None
 
 
-def agreement_citation_error(citation: dict[str, Any], targets: list[str]) -> str | None:
+def agreement_citation_error(citation: Any, targets: list[str]) -> str | None:
     """Check that a transfer record links to its agreement, or says that it is unverified."""
+    if not isinstance(citation, dict):
+        return "the citation is missing"
     url = str(citation.get("sourceUrl") or "")
     status = citation.get("agreementStatus")
     if status == "unverified":
@@ -68,5 +70,5 @@ def agreement_citation_error(citation: dict[str, Any], targets: list[str]) -> st
     return None
 
 
-def is_assist_citation(citation: dict[str, Any]) -> bool:
-    return is_assist_host(urlparse(str(citation.get("sourceUrl") or "")).hostname or "")
+def is_assist_citation(citation: Any) -> bool:
+    return isinstance(citation, dict) and is_assist_host(urlparse(str(citation.get("sourceUrl") or "")).hostname or "")
