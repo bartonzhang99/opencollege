@@ -17,6 +17,7 @@ from src.shared.repository import EntityRepository
 
 class UserRepository(EntityRepository[User, UserDto]):
     model = User
+    never_updated = frozenset({"counselor_queries_used"})
 
     def _to_dto(self, entity: User) -> UserDto:
         return user_mapper.to_dto(entity)
