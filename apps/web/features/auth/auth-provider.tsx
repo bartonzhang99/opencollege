@@ -6,6 +6,7 @@ import {
   createLocalStorageTokenStorage,
 } from "@opencollege/api-client";
 import type { AuthUser } from "@opencollege/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useCallback,
@@ -17,6 +18,7 @@ import {
 } from "react";
 import { api, onSessionEnded } from "@/lib/api";
 import { clearProfile, saveProfile, saveProfileId } from "@/lib/profile-store";
+import { PERSONAL_KEY, VISITOR } from "@/lib/query-provider";
 
 type AuthMode = "signin" | "signup";
 
@@ -45,6 +47,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { readonly children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(false);
   const [failedChecks, setFailedChecks] = useState(0);
@@ -97,6 +100,13 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   useEffect(() => {
     void refreshUser().finally(() => setReady(true));
   }, [refreshUser]);
+
+  const owner = user?.id ?? VISITOR;
+  useEffect(
+    // The next person on this device must not see what was loaded for this one.
+    () => () => queryClient.removeQueries({ queryKey: [PERSONAL_KEY, owner] }),
+    [queryClient, owner],
+  );
 
   useEffect(
     () =>

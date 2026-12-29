@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/features/language/language-provider";
 
 export function LoadError({
@@ -7,19 +8,15 @@ export function LoadError({
   onRetry,
 }: {
   readonly message?: string;
-  readonly onRetry: () => void;
+  readonly onRetry: () => unknown;
 }) {
   const { t } = useLanguage();
   return (
     <div className="mt-6" role="alert">
       <p className="text-[15px] leading-7">{message ?? t.common.loadError}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="touch mt-3 inline-flex items-center rounded-full border border-ink px-4 text-[14px]"
-      >
+      <Button variant="outline" onClick={() => void onRetry()} className="mt-3">
         {t.common.retry}
-      </button>
+      </Button>
     </div>
   );
 }

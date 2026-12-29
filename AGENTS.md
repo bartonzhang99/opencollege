@@ -94,6 +94,8 @@ or `client.py` + `mappers.py` + `dtos.py`.
 - Use zero `any` and zero `@ts-ignore`.
 - Validate boundaries with Zod and derive TypeScript types via `z.infer`. Do not hand-duplicate schema types.
 - Keep effects minimal.
+- `apps/web/components/ui` holds the shared buttons, cards, fields, dialogs and messages. Extend one of these instead of copying its classes.
+- Load API data through the hooks in a feature's `queries.ts`, not in an effect. The key of data that belongs to one person starts with `PERSONAL_KEY` and their id, so that signing out removes it.
 - Interactive modals must be accessible: labelled dialog, Escape to close, initial focus, and `role="alert"` for errors.
 
 ## Frontend checks

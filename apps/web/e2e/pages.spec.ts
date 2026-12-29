@@ -20,6 +20,22 @@ for (const [path, endpoint] of [
   });
 }
 
+test("typing a search sends one request", async ({ page }) => {
+  const searches: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.searchParams.has("q")) {
+      searches.push(url.searchParams.get("q") ?? "");
+    }
+  });
+  await page.goto("/explore");
+  await expect(page.getByRole("heading", { name: /Berkeley/ })).toBeVisible();
+  await page.getByPlaceholder("Search").pressSequentially("davis", { delay: 30 });
+  await expect(page.getByRole("heading", { name: /Berkeley/ })).toBeHidden();
+  await expect(page.getByRole("heading", { name: /Davis/ })).toBeVisible();
+  expect(searches).toEqual(["davis"]);
+});
+
 test("an unknown school is reported as not found", async ({ page }) => {
   await page.goto("/explore/no-such-school");
   await expect(page.getByText("Campus not found.")).toBeVisible();

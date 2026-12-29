@@ -68,6 +68,31 @@ test("signing back in shows the account's own plan", async ({ page, context, req
   await expect(page.getByRole("heading", { name: "My own plan" })).toBeVisible();
 });
 
+test("an answer that arrives after signing out is dropped", async ({ page, context, request }) => {
+  await useSession(context, await register(request));
+  let release = () => {};
+  const signedOut = new Promise<void>((resolve) => (release = resolve));
+  let late = "";
+  await page.route("**/api/portfolios*", async (route) => {
+    if (late) {
+      return route.fulfill({ status: 503, json: {} });
+    }
+    const response = await route.fetch();
+    late = (await response.json()).profile_id;
+    await signedOut;
+    return route.fulfill({ response });
+  });
+  await page.goto("/plan");
+  await expect.poll(() => late).not.toBe("");
+  await signOut(page);
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  const answered = page.waitForResponse((response) => response.ok());
+  release();
+  await (await answered).finished();
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => localStorage.getItem("opencollege.profile_id"))).not.toBe(late);
+});
+
 test("signing out in one tab signs out the other", async ({ page, context, request }) => {
   await useSession(context, await register(request));
   const other = await context.newPage();

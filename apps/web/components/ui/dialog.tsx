@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { ErrorText } from "@/components/ui/error-text";
 import { useLanguage } from "@/features/language/language-provider";
 
 type DialogProps = {
@@ -70,11 +72,7 @@ function OpenDialog({ title, onClose, children, error }: DialogProps) {
           </button>
         </div>
         <div className="mt-4">{children}</div>
-        {error ? (
-          <p className="mt-3 text-[14px] leading-6" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <ErrorText className="mt-3">{error}</ErrorText>
       </div>
     </dialog>
   );
@@ -102,22 +100,12 @@ export function ConfirmDialog({
     <Dialog open title={title} onClose={onClose} error={error}>
       <p className="text-[15px] leading-7">{message}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={onConfirm}
-          className="touch rounded-full bg-ink px-4 text-[14px] text-white disabled:opacity-60"
-        >
+        <Button disabled={pending} onClick={onConfirm}>
           {confirmLabel}
-        </button>
-        <button
-          type="button"
-          data-autofocus
-          onClick={onClose}
-          className="touch rounded-full border border-line px-4 text-[14px]"
-        >
+        </Button>
+        <Button variant="secondary" data-autofocus onClick={onClose}>
           {t.common.cancel}
-        </button>
+        </Button>
       </div>
     </Dialog>
   );

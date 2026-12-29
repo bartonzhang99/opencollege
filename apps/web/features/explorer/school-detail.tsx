@@ -1,72 +1,32 @@
 "use client";
 
-import { ApiError, type InstitutionDetailDto } from "@opencollege/api-client";
-import { localize, type LocalizedText } from "@opencollege/shared";
+import { ApiError } from "@opencollege/api-client";
+import { localize } from "@opencollege/shared";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { LoadError } from "@/components/load-error";
+import { Card, cardClass } from "@/components/ui/card";
+import { LoadError } from "@/components/ui/load-error";
 import { CitationChip } from "@/components/citation-chip";
 import { AddToPortfolioButton } from "@/features/portfolio/add-to-portfolio-button";
-import { api } from "@/lib/api";
 import { fill } from "@/lib/fill";
+import { useCatalogNames, useSchool } from "@/features/catalog/queries";
 import { useLanguage } from "@/features/language/language-provider";
 
 export function SchoolDetail({ slug }: { readonly slug: string }) {
   const { t, locale } = useLanguage();
-  const [school, setSchool] = useState<InstitutionDetailDto | null>(null);
-  const [problem, setProblem] = useState<"missing" | "failed" | null>(null);
-  const [names, setNames] = useState<ReadonlyMap<string, LocalizedText>>(new Map());
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const { data: school, error, refetch } = useSchool(slug);
+  const nameOf = useCatalogNames();
 
-  useEffect(() => {
-    let cancelled = false;
-    setSchool(null);
-    setProblem(null);
-    api()
-      .institution(slug)
-      .then((loaded) => {
-        if (!cancelled) {
-          setSchool(loaded);
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setProblem(error instanceof ApiError && error.status === 404 ? "missing" : "failed");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug, loadAttempt]);
-
-  useEffect(() => {
-    Promise.all([api().explore(), api().majors()])
-      .then(([{ institutions }, { majors }]) => {
-        setNames(new Map([...institutions, ...majors].map((item) => [item.id, item.name])));
-      })
-      .catch(() => {
-        // The pathways stay readable with ids, so missing names are not worth an error.
-      });
-  }, []);
-
-  const nameOf = (id: string) => {
-    const name = names.get(id);
-    return name ? localize(name, locale) : id;
-  };
-
-  if (problem) {
+  if (error && !school) {
+    const isMissing = error instanceof ApiError && error.status === 404;
     return (
       <div className="page">
         <Link href="/explore" className="touch inline-flex items-center text-[14px] text-mute hover:text-ink">
           {t.school.back}
         </Link>
-        {problem === "missing" ? (
+        {isMissing ? (
           <p className="mt-4 text-mute">{t.school.notFound}</p>
         ) : (
-          <LoadError
-            message={t.school.error}
-            onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
-          />
+          <LoadError message={t.school.error} onRetry={refetch} />
         )}
       </div>
     );
@@ -101,7 +61,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
 
       <section className="mt-12">
         <h2 className="text-[22px] font-semibold">{t.school.deadlines}</h2>
-        <div className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
+        <div className={cardClass({ padding: "none", className: "mt-4 divide-y divide-line" })}>
           {school.deadlines.map((deadline) => (
             <div
               key={deadline.plan + deadline.date}
@@ -130,13 +90,13 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
         <h2 className="text-[22px] font-semibold">{t.school.requirements}</h2>
         <div className="mt-4 space-y-3">
           {school.requirements.map((item) => (
-            <article key={item.id} className="rounded-3xl border border-line bg-white p-5">
+            <Card as="article" key={item.id}>
               <h3 className="text-[16px] font-medium">{localize(item.title, locale)}</h3>
               <p className="mt-2 text-[14px] leading-7 text-mute">{localize(item.detail, locale)}</p>
               <div className="mt-3">
                 <CitationChip citation={item.citation} labels={t.citation} />
               </div>
-            </article>
+            </Card>
           ))}
         </div>
       </section>
@@ -146,7 +106,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
           <h2 className="text-[22px] font-semibold">{t.school.pathways}</h2>
           <div className="mt-4 space-y-3">
             {school.pathways.map((pathway) => (
-              <article key={pathway.id} className="rounded-3xl border border-line bg-white p-5">
+              <Card as="article" key={pathway.id}>
                 <p className="break-words text-[15px] font-medium">
                   {nameOf(pathway.collegeId)} → {nameOf(pathway.universityId)} · {nameOf(pathway.majorId)}
                 </p>
@@ -167,7 +127,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
                 <div className="mt-3">
                   <CitationChip citation={pathway.citation} labels={t.citation} />
                 </div>
-              </article>
+              </Card>
             ))}
           </div>
         </section>
@@ -177,12 +137,12 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
         <h2 className="text-[22px] font-semibold">{t.school.visa}</h2>
         <ol className="mt-4 space-y-3">
           {school.visaChecklist.map((item, index) => (
-            <li key={item.id} className="rounded-3xl border border-line bg-white p-5">
+            <Card as="li" key={item.id}>
               <p className="text-[15px] font-medium">
                 {index + 1}. {localize(item.title, locale)}
               </p>
               <p className="mt-2 text-[14px] leading-7 text-mute">{localize(item.detail, locale)}</p>
-            </li>
+            </Card>
           ))}
         </ol>
       </section>
