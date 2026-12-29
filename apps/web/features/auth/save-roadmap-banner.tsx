@@ -7,12 +7,12 @@ import { loadProfile } from "@/lib/profile-store";
 
 export function SaveRoadmapBanner() {
   const { t } = useLanguage();
-  const { user, openAuth } = useAuth();
+  const { signedOut, openAuth } = useAuth();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setVisible(!user && loadProfile() !== null);
-  }, [user]);
+    setVisible(signedOut && loadProfile() !== null);
+  }, [signedOut]);
 
   if (!visible) {
     return null;

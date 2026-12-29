@@ -1,0 +1,6100 @@
+{
+ "components": {
+  "schemas": {
+   "AddPortfolioSchoolRequest": {
+    "properties": {
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "school_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "School Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "school_id"
+    ],
+    "title": "AddPortfolioSchoolRequest",
+    "type": "object"
+   },
+   "AddSchoolToPortfolioRequest": {
+    "properties": {
+     "portfolio_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Portfolio Id"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "school_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "School Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "school_id"
+    ],
+    "title": "AddSchoolToPortfolioRequest",
+    "type": "object"
+   },
+   "ApplicationPlanResponse": {
+    "properties": {
+     "cc_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc Id"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/SourceCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "entry_term": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entry Term"
+     },
+     "has_plan": {
+      "title": "Has Plan",
+      "type": "boolean"
+     },
+     "major_slug": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major Slug"
+     },
+     "options": {
+      "$ref": "#/components/schemas/PlanOptionsResponse"
+     },
+     "pathway": {
+      "anyOf": [
+       {
+        "enum": [
+         "direct_undergrad",
+         "ca_cc_transfer"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pathway"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanSummaryResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "target_school_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Target School Ids",
+      "type": "array"
+     },
+     "tasks": {
+      "items": {
+       "$ref": "#/components/schemas/ApplicationPlanTaskResponse"
+      },
+      "title": "Tasks",
+      "type": "array"
+     }
+    },
+    "required": [
+     "has_plan",
+     "profile_id",
+     "pathway",
+     "entry_term",
+     "major_slug",
+     "target_school_ids",
+     "cc_id",
+     "tasks",
+     "summary",
+     "options",
+     "citations"
+    ],
+    "title": "ApplicationPlanResponse",
+    "type": "object"
+   },
+   "ApplicationPlanTaskResponse": {
+    "properties": {
+     "citation": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SourceCitation"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "description": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "estimated_hours": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estimated Hours"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_custom": {
+      "title": "Is Custom",
+      "type": "boolean"
+     },
+     "notes": {
+      "title": "Notes",
+      "type": "string"
+     },
+     "school_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "School Id"
+     },
+     "sort_order": {
+      "title": "Sort Order",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "todo",
+       "in_progress",
+       "done"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "template_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Template Key"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "school_id",
+     "template_key",
+     "title",
+     "description",
+     "status",
+     "due_date",
+     "notes",
+     "citation",
+     "sort_order",
+     "is_custom",
+     "estimated_hours"
+    ],
+    "title": "ApplicationPlanTaskResponse",
+    "type": "object"
+   },
+   "ArticulatedCourseResponse": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "units": {
+      "title": "Units",
+      "type": "number"
+     }
+    },
+    "required": [
+     "code",
+     "title",
+     "units"
+    ],
+    "title": "ArticulatedCourseResponse",
+    "type": "object"
+   },
+   "AuthResponse": {
+    "properties": {
+     "access_token": {
+      "title": "Access Token",
+      "type": "string"
+     },
+     "refresh_token": {
+      "title": "Refresh Token",
+      "type": "string"
+     },
+     "token_type": {
+      "const": "bearer",
+      "default": "bearer",
+      "title": "Token Type",
+      "type": "string"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserResponse"
+     }
+    },
+    "required": [
+     "user",
+     "access_token",
+     "refresh_token"
+    ],
+    "title": "AuthResponse",
+    "type": "object"
+   },
+   "CalGetcAreaMetaResponse": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "counts_toward_eleven": {
+      "title": "Counts Toward Eleven",
+      "type": "boolean"
+     },
+     "course_count": {
+      "title": "Course Count",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "quarter_units": {
+      "title": "Quarter Units",
+      "type": "number"
+     },
+     "semester_units": {
+      "title": "Semester Units",
+      "type": "number"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "code",
+     "title",
+     "semester_units",
+     "quarter_units",
+     "course_count",
+     "counts_toward_eleven",
+     "citation"
+    ],
+    "title": "CalGetcAreaMetaResponse",
+    "type": "object"
+   },
+   "CalGetcAreaResponse": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "counts_toward_eleven": {
+      "title": "Counts Toward Eleven",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "quarter_units": {
+      "title": "Quarter Units",
+      "type": "number"
+     },
+     "semester_units": {
+      "title": "Semester Units",
+      "type": "number"
+     },
+     "status": {
+      "enum": [
+       "not_started",
+       "in_progress",
+       "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "code",
+     "title",
+     "semester_units",
+     "quarter_units",
+     "status",
+     "counts_toward_eleven",
+     "citation"
+    ],
+    "title": "CalGetcAreaResponse",
+    "type": "object"
+   },
+   "CampusOptionResponse": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "uc",
+       "csu"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "tag_participates": {
+      "title": "Tag Participates",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "tag_participates",
+     "citation"
+    ],
+    "title": "CampusOptionResponse",
+    "type": "object"
+   },
+   "CcTransferProfile": {
+    "properties": {
+     "collegeId": {
+      "title": "Collegeid",
+      "type": "string"
+     },
+     "completedCourseCodes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Completedcoursecodes",
+      "type": "array"
+     },
+     "completedUnits": {
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Completedunits",
+      "type": "number"
+     },
+     "gpa": {
+      "maximum": 4.0,
+      "minimum": 0.0,
+      "title": "Gpa",
+      "type": "number"
+     },
+     "intendedMajor": {
+      "title": "Intendedmajor",
+      "type": "string"
+     },
+     "majorGpa": {
+      "maximum": 4.0,
+      "minimum": 0.0,
+      "title": "Majorgpa",
+      "type": "number"
+     },
+     "targetSchoolIds": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Targetschoolids",
+      "type": "array"
+     },
+     "track": {
+      "const": "cc_transfer",
+      "title": "Track",
+      "type": "string"
+     }
+    },
+    "required": [
+     "track",
+     "collegeId",
+     "gpa",
+     "majorGpa",
+     "completedUnits",
+     "completedCourseCodes",
+     "intendedMajor",
+     "targetSchoolIds"
+    ],
+    "title": "CcTransferProfile",
+    "type": "object"
+   },
+   "CounselorRequest": {
+    "properties": {
+     "locale": {
+      "enum": [
+       "en",
+       "zh-Hans"
+      ],
+      "title": "Locale",
+      "type": "string"
+     },
+     "message": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "discriminator": {
+         "mapping": {
+          "cc_transfer": "#/components/schemas/CcTransferProfile",
+          "undergrad": "#/components/schemas/UndergradProfile"
+         },
+         "propertyName": "track"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/UndergradProfile"
+         },
+         {
+          "$ref": "#/components/schemas/CcTransferProfile"
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile"
+     }
+    },
+    "required": [
+     "message",
+     "locale"
+    ],
+    "title": "CounselorRequest",
+    "type": "object"
+   },
+   "CounselorResponse": {
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/SourceCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "mode": {
+      "enum": [
+       "llm",
+       "grounded"
+      ],
+      "title": "Mode",
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer",
+     "mode",
+     "citations"
+    ],
+    "title": "CounselorResponse",
+    "type": "object"
+   },
+   "CourseRequirement": {
+    "properties": {
+     "area": {
+      "title": "Area",
+      "type": "string"
+     },
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "units": {
+      "title": "Units",
+      "type": "number"
+     }
+    },
+    "required": [
+     "code",
+     "title",
+     "units",
+     "area",
+     "citation"
+    ],
+    "title": "CourseRequirement",
+    "type": "object"
+   },
+   "CourseStatusRequest": {
+    "properties": {
+     "grade": {
+      "anyOf": [
+       {
+        "maxLength": 8,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
+     },
+     "status": {
+      "enum": [
+       "not_started",
+       "in_progress",
+       "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "CourseStatusRequest",
+    "type": "object"
+   },
+   "CourseStatusResponse": {
+    "properties": {
+     "grade": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
+     },
+     "status": {
+      "enum": [
+       "not_started",
+       "in_progress",
+       "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "CourseStatusResponse",
+    "type": "object"
+   },
+   "CreateApplicationPlanTaskRequest": {
+    "properties": {
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "estimated_hours": {
+      "anyOf": [
+       {
+        "maximum": 200.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estimated Hours"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "school_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "School Id"
+     },
+     "title": {
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title"
+    ],
+    "title": "CreateApplicationPlanTaskRequest",
+    "type": "object"
+   },
+   "CreatePortfolioRequest": {
+    "properties": {
+     "cc_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc Id"
+     },
+     "entry_term": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Entry Term",
+      "type": "string"
+     },
+     "major_slug": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Major Slug",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "pathway": {
+      "enum": [
+       "direct_undergrad",
+       "ca_cc_transfer"
+      ],
+      "title": "Pathway",
+      "type": "string"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "school_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "School Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name",
+     "pathway",
+     "entry_term",
+     "major_slug",
+     "school_ids"
+    ],
+    "title": "CreatePortfolioRequest",
+    "type": "object"
+   },
+   "CreatePortfolioStepRequest": {
+    "properties": {
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "minutes": {
+      "default": 20,
+      "maximum": 180.0,
+      "minimum": 5.0,
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "school_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "School Id"
+     },
+     "scope": {
+      "default": "shared",
+      "enum": [
+       "shared",
+       "school",
+       "submission"
+      ],
+      "title": "Scope",
+      "type": "string"
+     },
+     "stage": {
+      "default": "materials",
+      "enum": [
+       "academics",
+       "materials",
+       "specifics",
+       "submit"
+      ],
+      "title": "Stage",
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title"
+    ],
+    "title": "CreatePortfolioStepRequest",
+    "type": "object"
+   },
+   "DataReleaseResponse": {
+    "properties": {
+     "claim_count": {
+      "title": "Claim Count",
+      "type": "integer"
+     },
+     "content_hash": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content Hash"
+     },
+     "institution_count": {
+      "title": "Institution Count",
+      "type": "integer"
+     },
+     "published_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published At"
+     },
+     "quality_report": {
+      "title": "Quality Report",
+      "type": "object"
+     },
+     "quarantined_count": {
+      "title": "Quarantined Count",
+      "type": "integer"
+     },
+     "release_id": {
+      "title": "Release Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "version_tag": {
+      "title": "Version Tag",
+      "type": "string"
+     }
+    },
+    "required": [
+     "release_id",
+     "version_tag",
+     "status",
+     "institution_count",
+     "claim_count",
+     "quarantined_count",
+     "quality_report",
+     "published_at"
+    ],
+    "title": "DataReleaseResponse",
+    "type": "object"
+   },
+   "Deadline": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "plan": {
+      "enum": [
+       "EA",
+       "ED",
+       "REA",
+       "RD",
+       "UC"
+      ],
+      "title": "Plan",
+      "type": "string"
+     }
+    },
+    "required": [
+     "plan",
+     "date",
+     "citation"
+    ],
+    "title": "Deadline",
+    "type": "object"
+   },
+   "EligibilityFinding": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "detail": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "met",
+       "gap",
+       "watch"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "title",
+     "detail",
+     "citation"
+    ],
+    "title": "EligibilityFinding",
+    "type": "object"
+   },
+   "EnglishDuolingo": {
+    "properties": {
+     "kind": {
+      "const": "duolingo",
+      "title": "Kind",
+      "type": "string"
+     },
+     "score": {
+      "maximum": 160.0,
+      "minimum": 10.0,
+      "title": "Score",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kind",
+     "score"
+    ],
+    "title": "EnglishDuolingo",
+    "type": "object"
+   },
+   "EnglishIelts": {
+    "properties": {
+     "kind": {
+      "const": "ielts",
+      "title": "Kind",
+      "type": "string"
+     },
+     "score": {
+      "maximum": 9.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kind",
+     "score"
+    ],
+    "title": "EnglishIelts",
+    "type": "object"
+   },
+   "EnglishNone": {
+    "properties": {
+     "kind": {
+      "const": "none",
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "EnglishNone",
+    "type": "object"
+   },
+   "EnglishToefl": {
+    "properties": {
+     "kind": {
+      "const": "toefl",
+      "title": "Kind",
+      "type": "string"
+     },
+     "score": {
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kind",
+     "score"
+    ],
+    "title": "EnglishToefl",
+    "type": "object"
+   },
+   "ExplorerResponse": {
+    "properties": {
+     "institutions": {
+      "items": {
+       "$ref": "#/components/schemas/InstitutionSummary"
+      },
+      "title": "Institutions",
+      "type": "array"
+     },
+     "pathways": {
+      "items": {
+       "$ref": "#/components/schemas/TransferPathway"
+      },
+      "title": "Pathways",
+      "type": "array"
+     }
+    },
+    "required": [
+     "institutions",
+     "pathways"
+    ],
+    "title": "ExplorerResponse",
+    "type": "object"
+   },
+   "FieldProvenanceResponse": {
+    "properties": {
+     "confidence": {
+      "title": "Confidence",
+      "type": "number"
+     },
+     "cycle_year": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cycle Year"
+     },
+     "domain": {
+      "title": "Domain",
+      "type": "string"
+     },
+     "field_key": {
+      "title": "Field Key",
+      "type": "string"
+     },
+     "observed_at": {
+      "title": "Observed At",
+      "type": "string"
+     },
+     "quarantine_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quarantine Reason"
+     },
+     "quarantined": {
+      "title": "Quarantined",
+      "type": "boolean"
+     },
+     "source_tier": {
+      "title": "Source Tier",
+      "type": "string"
+     },
+     "source_url": {
+      "title": "Source Url",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value"
+     }
+    },
+    "required": [
+     "field_key",
+     "domain",
+     "value",
+     "source_tier",
+     "source_url",
+     "confidence",
+     "observed_at",
+     "cycle_year",
+     "quarantined",
+     "quarantine_reason"
+    ],
+    "title": "FieldProvenanceResponse",
+    "type": "object"
+   },
+   "GoogleLoginRequest": {
+    "properties": {
+     "claim_profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claim Profile Id"
+     },
+     "id_token": {
+      "minLength": 1,
+      "title": "Id Token",
+      "type": "string"
+     },
+     "preferred_locale": {
+      "anyOf": [
+       {
+        "enum": [
+         "en",
+         "zh-Hans"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Locale"
+     }
+    },
+    "required": [
+     "id_token"
+    ],
+    "title": "GoogleLoginRequest",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HealthResponse": {
+    "properties": {
+     "database": {
+      "title": "Database",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "error"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "database"
+    ],
+    "title": "HealthResponse",
+    "type": "object"
+   },
+   "HeroResponse": {
+    "properties": {
+     "milestones_reached": {
+      "title": "Milestones Reached",
+      "type": "integer"
+     },
+     "milestones_total": {
+      "title": "Milestones Total",
+      "type": "integer"
+     },
+     "readiness_pct": {
+      "title": "Readiness Pct",
+      "type": "number"
+     },
+     "stage": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "stage_key": {
+      "enum": [
+       "getting_started",
+       "making_progress",
+       "strong_momentum",
+       "ready_to_submit"
+      ],
+      "title": "Stage Key",
+      "type": "string"
+     },
+     "steps_completed": {
+      "title": "Steps Completed",
+      "type": "integer"
+     },
+     "steps_total": {
+      "title": "Steps Total",
+      "type": "integer"
+     },
+     "streak_days": {
+      "title": "Streak Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "readiness_pct",
+     "stage_key",
+     "stage",
+     "steps_completed",
+     "steps_total",
+     "streak_days",
+     "milestones_reached",
+     "milestones_total"
+    ],
+    "title": "HeroResponse",
+    "type": "object"
+   },
+   "HydratedPlanResponse": {
+    "properties": {
+     "cal_getc": {
+      "items": {
+       "$ref": "#/components/schemas/CalGetcAreaResponse"
+      },
+      "title": "Cal Getc",
+      "type": "array"
+     },
+     "cal_getc_statuses": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/CourseStatusResponse"
+      },
+      "title": "Cal Getc Statuses",
+      "type": "object"
+     },
+     "cc_id": {
+      "title": "Cc Id",
+      "type": "string"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/SourceCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "completed_transferable_units": {
+      "title": "Completed Transferable Units",
+      "type": "number"
+     },
+     "course_statuses": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/CourseStatusResponse"
+      },
+      "title": "Course Statuses",
+      "type": "object"
+     },
+     "current_gpa": {
+      "title": "Current Gpa",
+      "type": "number"
+     },
+     "english_completed_count": {
+      "title": "English Completed Count",
+      "type": "integer"
+     },
+     "major_prep": {
+      "items": {
+       "$ref": "#/components/schemas/MajorPrepItemResponse"
+      },
+      "title": "Major Prep",
+      "type": "array"
+     },
+     "major_slug": {
+      "title": "Major Slug",
+      "type": "string"
+     },
+     "math_completed": {
+      "title": "Math Completed",
+      "type": "boolean"
+     },
+     "metrics": {
+      "$ref": "#/components/schemas/ProgressMetricsResponse"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "tag_evaluations": {
+      "items": {
+       "$ref": "#/components/schemas/TagEvaluationResponse"
+      },
+      "title": "Tag Evaluations",
+      "type": "array"
+     },
+     "target_school_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Target School Ids",
+      "type": "array"
+     },
+     "unit_system": {
+      "enum": [
+       "semester",
+       "quarter"
+      ],
+      "title": "Unit System",
+      "type": "string"
+     }
+    },
+    "required": [
+     "profile_id",
+     "cc_id",
+     "major_slug",
+     "target_school_ids",
+     "current_gpa",
+     "completed_transferable_units",
+     "unit_system",
+     "english_completed_count",
+     "math_completed",
+     "course_statuses",
+     "cal_getc_statuses",
+     "metrics",
+     "major_prep",
+     "cal_getc",
+     "tag_evaluations",
+     "citations"
+    ],
+    "title": "HydratedPlanResponse",
+    "type": "object"
+   },
+   "InstitutionDetail": {
+    "properties": {
+     "aidNote": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/SourceCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "city": {
+      "title": "City",
+      "type": "string"
+     },
+     "deadlines": {
+      "items": {
+       "$ref": "#/components/schemas/Deadline"
+      },
+      "title": "Deadlines",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "internationalTuitionUsd": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Internationaltuitionusd"
+     },
+     "kind": {
+      "enum": [
+       "university",
+       "community_college"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "overview": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "pathways": {
+      "items": {
+       "$ref": "#/components/schemas/TransferPathway"
+      },
+      "title": "Pathways",
+      "type": "array"
+     },
+     "requirements": {
+      "items": {
+       "$ref": "#/components/schemas/Requirement"
+      },
+      "title": "Requirements",
+      "type": "array"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "tagParticipates": {
+      "title": "Tagparticipates",
+      "type": "boolean"
+     },
+     "tracks": {
+      "items": {
+       "enum": [
+        "undergrad",
+        "cc_transfer"
+       ],
+       "type": "string"
+      },
+      "title": "Tracks",
+      "type": "array"
+     },
+     "visaChecklist": {
+      "items": {
+       "$ref": "#/components/schemas/Requirement"
+      },
+      "title": "Visachecklist",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "slug",
+     "name",
+     "kind",
+     "city",
+     "state",
+     "tracks",
+     "tagParticipates",
+     "overview",
+     "internationalTuitionUsd",
+     "aidNote",
+     "deadlines",
+     "requirements",
+     "visaChecklist",
+     "pathways",
+     "citations"
+    ],
+    "title": "InstitutionDetail",
+    "type": "object"
+   },
+   "InstitutionProvenanceResponse": {
+    "properties": {
+     "fields": {
+      "items": {
+       "$ref": "#/components/schemas/FieldProvenanceResponse"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "ipeds_unitid": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ipeds Unitid"
+     },
+     "release_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Release Id"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     },
+     "version_tag": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version Tag"
+     }
+    },
+    "required": [
+     "slug",
+     "ipeds_unitid",
+     "release_id",
+     "version_tag",
+     "fields"
+    ],
+    "title": "InstitutionProvenanceResponse",
+    "type": "object"
+   },
+   "InstitutionSummary": {
+    "properties": {
+     "city": {
+      "title": "City",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "university",
+       "community_college"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "tagParticipates": {
+      "title": "Tagparticipates",
+      "type": "boolean"
+     },
+     "tracks": {
+      "items": {
+       "enum": [
+        "undergrad",
+        "cc_transfer"
+       ],
+       "type": "string"
+      },
+      "title": "Tracks",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "slug",
+     "name",
+     "kind",
+     "city",
+     "state",
+     "tracks",
+     "tagParticipates"
+    ],
+    "title": "InstitutionSummary",
+    "type": "object"
+   },
+   "KbSourceStatus": {
+    "properties": {
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "contentHash": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contenthash"
+     },
+     "cycleYear": {
+      "title": "Cycleyear",
+      "type": "string"
+     },
+     "diffStatus": {
+      "enum": [
+       "unchanged",
+       "changed",
+       "new",
+       "error"
+      ],
+      "title": "Diffstatus",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "lastFetchedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastfetchedat"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "publishState": {
+      "enum": [
+       "published",
+       "review",
+       "rejected"
+      ],
+      "title": "Publishstate",
+      "type": "string"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "url",
+     "cycleYear",
+     "lastFetchedAt",
+     "contentHash",
+     "diffStatus",
+     "confidence",
+     "publishState"
+    ],
+    "title": "KbSourceStatus",
+    "type": "object"
+   },
+   "KbStatusResponse": {
+    "properties": {
+     "lastRunAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastrunat"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/KbSourceStatus"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sources",
+     "lastRunAt"
+    ],
+    "title": "KbStatusResponse",
+    "type": "object"
+   },
+   "LocalizedText": {
+    "properties": {
+     "en": {
+      "title": "En",
+      "type": "string"
+     },
+     "zh-Hans": {
+      "title": "Zh-Hans",
+      "type": "string"
+     }
+    },
+    "required": [
+     "en",
+     "zh-Hans"
+    ],
+    "title": "LocalizedText",
+    "type": "object"
+   },
+   "LoginRequest": {
+    "properties": {
+     "claim_profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claim Profile Id"
+     },
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginRequest",
+    "type": "object"
+   },
+   "LogoutRequest": {
+    "properties": {
+     "refresh_token": {
+      "maxLength": 512,
+      "minLength": 16,
+      "title": "Refresh Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "refresh_token"
+    ],
+    "title": "LogoutRequest",
+    "type": "object"
+   },
+   "Major": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "Major",
+    "type": "object"
+   },
+   "MajorOption": {
+    "properties": {
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     }
+    },
+    "required": [
+     "slug",
+     "name"
+    ],
+    "title": "MajorOption",
+    "type": "object"
+   },
+   "MajorPrepItemResponse": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "courses": {
+      "items": {
+       "$ref": "#/components/schemas/ArticulatedCourseResponse"
+      },
+      "title": "Courses",
+      "type": "array"
+     },
+     "grade": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grade"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "priority": {
+      "enum": [
+       "required",
+       "strongly_recommended"
+      ],
+      "title": "Priority",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "not_started",
+       "in_progress",
+       "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "priority",
+     "courses",
+     "status",
+     "grade",
+     "citation"
+    ],
+    "title": "MajorPrepItemResponse",
+    "type": "object"
+   },
+   "MajorsResponse": {
+    "properties": {
+     "majors": {
+      "items": {
+       "$ref": "#/components/schemas/Major"
+      },
+      "title": "Majors",
+      "type": "array"
+     }
+    },
+    "required": [
+     "majors"
+    ],
+    "title": "MajorsResponse",
+    "type": "object"
+   },
+   "MilestoneResponse": {
+    "properties": {
+     "detail": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "unlocked": {
+      "title": "Unlocked",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "key",
+     "title",
+     "detail",
+     "unlocked"
+    ],
+    "title": "MilestoneResponse",
+    "type": "object"
+   },
+   "PlanOptionsResponse": {
+    "properties": {
+     "community_colleges": {
+      "items": {
+       "$ref": "#/components/schemas/src__modules__application_plan__responses__plan__CollegeOptionResponse"
+      },
+      "title": "Community Colleges",
+      "type": "array"
+     },
+     "entry_terms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Entry Terms",
+      "type": "array"
+     },
+     "majors": {
+      "items": {
+       "$ref": "#/components/schemas/MajorOption"
+      },
+      "title": "Majors",
+      "type": "array"
+     },
+     "pathways": {
+      "items": {
+       "enum": [
+        "direct_undergrad",
+        "ca_cc_transfer"
+       ],
+       "type": "string"
+      },
+      "title": "Pathways",
+      "type": "array"
+     },
+     "schools": {
+      "items": {
+       "$ref": "#/components/schemas/SchoolOptionResponse"
+      },
+      "title": "Schools",
+      "type": "array"
+     }
+    },
+    "required": [
+     "pathways",
+     "entry_terms",
+     "majors",
+     "schools",
+     "community_colleges"
+    ],
+    "title": "PlanOptionsResponse",
+    "type": "object"
+   },
+   "PlanSummaryResponse": {
+    "properties": {
+     "completed_count": {
+      "title": "Completed Count",
+      "type": "integer"
+     },
+     "next_up": {
+      "items": {
+       "$ref": "#/components/schemas/ApplicationPlanTaskResponse"
+      },
+      "title": "Next Up",
+      "type": "array"
+     },
+     "overall_readiness_pct": {
+      "title": "Overall Readiness Pct",
+      "type": "number"
+     },
+     "schools": {
+      "items": {
+       "$ref": "#/components/schemas/SchoolSummaryResponse"
+      },
+      "title": "Schools",
+      "type": "array"
+     },
+     "timeline_groups": {
+      "items": {
+       "$ref": "#/components/schemas/TimelineGroupResponse"
+      },
+      "title": "Timeline Groups",
+      "type": "array"
+     },
+     "total_count": {
+      "title": "Total Count",
+      "type": "integer"
+     },
+     "transfer_tracker": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TransferTrackerLinkResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "overall_readiness_pct",
+     "completed_count",
+     "total_count",
+     "next_up",
+     "timeline_groups",
+     "schools"
+    ],
+    "title": "PlanSummaryResponse",
+    "type": "object"
+   },
+   "PortfolioCardResponse": {
+    "properties": {
+     "cc_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc Id"
+     },
+     "completed_count": {
+      "title": "Completed Count",
+      "type": "integer"
+     },
+     "entry_term": {
+      "title": "Entry Term",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "major_slug": {
+      "title": "Major Slug",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "next_deadline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Deadline"
+     },
+     "pathway": {
+      "enum": [
+       "direct_undergrad",
+       "ca_cc_transfer"
+      ],
+      "title": "Pathway",
+      "type": "string"
+     },
+     "readiness_pct": {
+      "title": "Readiness Pct",
+      "type": "number"
+     },
+     "schools": {
+      "items": {
+       "$ref": "#/components/schemas/SchoolProgressResponse"
+      },
+      "title": "Schools",
+      "type": "array"
+     },
+     "total_count": {
+      "title": "Total Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "pathway",
+     "entry_term",
+     "major_slug",
+     "cc_id",
+     "readiness_pct",
+     "completed_count",
+     "total_count",
+     "next_deadline",
+     "schools"
+    ],
+    "title": "PortfolioCardResponse",
+    "type": "object"
+   },
+   "PortfolioDashboardResponse": {
+    "properties": {
+     "has_portfolios": {
+      "title": "Has Portfolios",
+      "type": "boolean"
+     },
+     "hero": {
+      "$ref": "#/components/schemas/HeroResponse"
+     },
+     "milestones": {
+      "items": {
+       "$ref": "#/components/schemas/MilestoneResponse"
+      },
+      "title": "Milestones",
+      "type": "array"
+     },
+     "options": {
+      "$ref": "#/components/schemas/PlanOptionsResponse"
+     },
+     "portfolios": {
+      "items": {
+       "$ref": "#/components/schemas/PortfolioCardResponse"
+      },
+      "title": "Portfolios",
+      "type": "array"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "quick_win": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuickWinResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "transfer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TransferSnapshotResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "profile_id",
+     "has_portfolios",
+     "hero",
+     "quick_win",
+     "portfolios",
+     "milestones",
+     "transfer",
+     "options"
+    ],
+    "title": "PortfolioDashboardResponse",
+    "type": "object"
+   },
+   "PortfolioMutationResponse": {
+    "properties": {
+     "dashboard": {
+      "$ref": "#/components/schemas/PortfolioDashboardResponse"
+     },
+     "notice": {
+      "anyOf": [
+       {
+        "enum": [
+         "added",
+         "already_present"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notice"
+     },
+     "notice_name": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LocalizedText"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "unlocked_milestone_keys": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Unlocked Milestone Keys",
+      "type": "array"
+     },
+     "workspace": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PortfolioWorkspaceResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "dashboard"
+    ],
+    "title": "PortfolioMutationResponse",
+    "type": "object"
+   },
+   "PortfolioWorkspaceResponse": {
+    "properties": {
+     "milestones": {
+      "items": {
+       "$ref": "#/components/schemas/MilestoneResponse"
+      },
+      "title": "Milestones",
+      "type": "array"
+     },
+     "portfolio": {
+      "$ref": "#/components/schemas/PortfolioCardResponse"
+     },
+     "profile_id": {
+      "title": "Profile Id",
+      "type": "string"
+     },
+     "stages": {
+      "items": {
+       "$ref": "#/components/schemas/StageProgressResponse"
+      },
+      "title": "Stages",
+      "type": "array"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/StepViewResponse"
+      },
+      "title": "Steps",
+      "type": "array"
+     },
+     "transfer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TransferSnapshotResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "profile_id",
+     "portfolio",
+     "stages",
+     "steps",
+     "milestones",
+     "transfer"
+    ],
+    "title": "PortfolioWorkspaceResponse",
+    "type": "object"
+   },
+   "PricingPlan": {
+    "properties": {
+     "cadence": {
+      "enum": [
+       "forever",
+       "month",
+       "year"
+      ],
+      "title": "Cadence",
+      "type": "string"
+     },
+     "id": {
+      "enum": [
+       "free",
+       "monthly",
+       "cycle"
+      ],
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "priceUsd": {
+      "title": "Priceusd",
+      "type": "number"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "priceUsd",
+     "cadence",
+     "summary"
+    ],
+    "title": "PricingPlan",
+    "type": "object"
+   },
+   "PricingResponse": {
+    "properties": {
+     "plans": {
+      "items": {
+       "$ref": "#/components/schemas/PricingPlan"
+      },
+      "title": "Plans",
+      "type": "array"
+     }
+    },
+    "required": [
+     "plans"
+    ],
+    "title": "PricingResponse",
+    "type": "object"
+   },
+   "ProgressMetricsResponse": {
+    "properties": {
+     "cal_getc_completed": {
+      "title": "Cal Getc Completed",
+      "type": "integer"
+     },
+     "cal_getc_lab_completed": {
+      "title": "Cal Getc Lab Completed",
+      "type": "boolean"
+     },
+     "cal_getc_total": {
+      "title": "Cal Getc Total",
+      "type": "integer"
+     },
+     "major_prep_completed": {
+      "title": "Major Prep Completed",
+      "type": "integer"
+     },
+     "major_prep_total": {
+      "title": "Major Prep Total",
+      "type": "integer"
+     },
+     "transferable_units_completed": {
+      "title": "Transferable Units Completed",
+      "type": "number"
+     },
+     "transferable_units_target": {
+      "title": "Transferable Units Target",
+      "type": "number"
+     },
+     "transferable_units_target_native": {
+      "title": "Transferable Units Target Native",
+      "type": "number"
+     }
+    },
+    "required": [
+     "transferable_units_completed",
+     "transferable_units_target",
+     "transferable_units_target_native",
+     "major_prep_completed",
+     "major_prep_total",
+     "cal_getc_completed",
+     "cal_getc_total",
+     "cal_getc_lab_completed"
+    ],
+    "title": "ProgressMetricsResponse",
+    "type": "object"
+   },
+   "QuickWinResponse": {
+    "properties": {
+     "action": {
+      "enum": [
+       "start",
+       "mark_done"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "portfolio_id": {
+      "title": "Portfolio Id",
+      "type": "string"
+     },
+     "portfolio_name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "schools_moved": {
+      "title": "Schools Moved",
+      "type": "integer"
+     },
+     "scope": {
+      "enum": [
+       "shared",
+       "school",
+       "submission"
+      ],
+      "title": "Scope",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "todo",
+       "in_progress",
+       "done"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "step_id": {
+      "title": "Step Id",
+      "type": "string"
+     },
+     "tip": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "step_id",
+     "portfolio_id",
+     "portfolio_name",
+     "title",
+     "tip",
+     "minutes",
+     "schools_moved",
+     "scope",
+     "status",
+     "action"
+    ],
+    "title": "QuickWinResponse",
+    "type": "object"
+   },
+   "RefreshRequest": {
+    "properties": {
+     "refresh_token": {
+      "maxLength": 512,
+      "minLength": 16,
+      "title": "Refresh Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "refresh_token"
+    ],
+    "title": "RefreshRequest",
+    "type": "object"
+   },
+   "RegisterRequest": {
+    "properties": {
+     "claim_profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claim Profile Id"
+     },
+     "display_name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Password",
+      "type": "string"
+     },
+     "preferred_locale": {
+      "anyOf": [
+       {
+        "enum": [
+         "en",
+         "zh-Hans"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Locale"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "RegisterRequest",
+    "type": "object"
+   },
+   "RenamePortfolioRequest": {
+    "properties": {
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "RenamePortfolioRequest",
+    "type": "object"
+   },
+   "Requirement": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "detail": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "detail",
+     "citation"
+    ],
+    "title": "Requirement",
+    "type": "object"
+   },
+   "Roadmap": {
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/SourceCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "findings": {
+      "items": {
+       "$ref": "#/components/schemas/EligibilityFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+     },
+     "fits": {
+      "items": {
+       "$ref": "#/components/schemas/SchoolFit"
+      },
+      "title": "Fits",
+      "type": "array"
+     },
+     "headline": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "semesters": {
+      "items": {
+       "$ref": "#/components/schemas/SemesterPlan"
+      },
+      "title": "Semesters",
+      "type": "array"
+     },
+     "track": {
+      "enum": [
+       "undergrad",
+       "cc_transfer"
+      ],
+      "title": "Track",
+      "type": "string"
+     }
+    },
+    "required": [
+     "track",
+     "headline",
+     "semesters",
+     "findings",
+     "fits",
+     "citations"
+    ],
+    "title": "Roadmap",
+    "type": "object"
+   },
+   "SaveTransferProgressRequest": {
+    "properties": {
+     "cal_getc_statuses": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/CourseStatusRequest"
+      },
+      "title": "Cal Getc Statuses",
+      "type": "object"
+     },
+     "cc_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Cc Id",
+      "type": "string"
+     },
+     "completed_transferable_units": {
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Completed Transferable Units",
+      "type": "number"
+     },
+     "course_statuses": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/CourseStatusRequest"
+      },
+      "title": "Course Statuses",
+      "type": "object"
+     },
+     "current_gpa": {
+      "maximum": 4.0,
+      "minimum": 0.0,
+      "title": "Current Gpa",
+      "type": "number"
+     },
+     "english_completed_count": {
+      "anyOf": [
+       {
+        "maximum": 2.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "English Completed Count"
+     },
+     "major_slug": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Major Slug",
+      "type": "string"
+     },
+     "math_completed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Math Completed"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "target_school_ids": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Target School Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cc_id",
+     "major_slug",
+     "target_school_ids",
+     "current_gpa",
+     "completed_transferable_units"
+    ],
+    "title": "SaveTransferProgressRequest",
+    "type": "object"
+   },
+   "SavedProfileResponse": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "profile": {
+      "discriminator": {
+       "mapping": {
+        "cc_transfer": "#/components/schemas/CcTransferProfile",
+        "undergrad": "#/components/schemas/UndergradProfile"
+       },
+       "propertyName": "track"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/UndergradProfile"
+       },
+       {
+        "$ref": "#/components/schemas/CcTransferProfile"
+       }
+      ],
+      "title": "Profile"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     }
+    },
+    "required": [
+     "id",
+     "user_id",
+     "profile"
+    ],
+    "title": "SavedProfileResponse",
+    "type": "object"
+   },
+   "SchoolFit": {
+    "properties": {
+     "band": {
+      "enum": [
+       "reach",
+       "target",
+       "safety"
+      ],
+      "title": "Band",
+      "type": "string"
+     },
+     "institutionId": {
+      "title": "Institutionid",
+      "type": "string"
+     },
+     "rationale": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "institutionId",
+     "band",
+     "rationale"
+    ],
+    "title": "SchoolFit",
+    "type": "object"
+   },
+   "SchoolOptionResponse": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "uc",
+       "csu",
+       "private"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "pathways": {
+      "items": {
+       "enum": [
+        "direct_undergrad",
+        "ca_cc_transfer"
+       ],
+       "type": "string"
+      },
+      "title": "Pathways",
+      "type": "array"
+     },
+     "tag_participates": {
+      "title": "Tag Participates",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "tag_participates",
+     "pathways",
+     "citation"
+    ],
+    "title": "SchoolOptionResponse",
+    "type": "object"
+   },
+   "SchoolProgressResponse": {
+    "properties": {
+     "completed_count": {
+      "title": "Completed Count",
+      "type": "integer"
+     },
+     "deadline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deadline"
+     },
+     "highlight": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "uc",
+       "csu",
+       "private"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "readiness_pct": {
+      "title": "Readiness Pct",
+      "type": "number"
+     },
+     "status": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "status_key": {
+      "enum": [
+       "just_starting",
+       "in_progress",
+       "almost_ready",
+       "ready"
+      ],
+      "title": "Status Key",
+      "type": "string"
+     },
+     "tag_participates": {
+      "title": "Tag Participates",
+      "type": "boolean"
+     },
+     "tier": {
+      "enum": [
+       "reach",
+       "match",
+       "safety"
+      ],
+      "title": "Tier",
+      "type": "string"
+     },
+     "total_count": {
+      "title": "Total Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "tier",
+     "highlight",
+     "tag_participates",
+     "deadline",
+     "readiness_pct",
+     "completed_count",
+     "total_count",
+     "status_key",
+     "status"
+    ],
+    "title": "SchoolProgressResponse",
+    "type": "object"
+   },
+   "SchoolSummaryResponse": {
+    "properties": {
+     "application_deadline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application Deadline"
+     },
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "completed_count": {
+      "title": "Completed Count",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "uc",
+       "csu",
+       "private"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "pathway_badge": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "readiness_pct": {
+      "title": "Readiness Pct",
+      "type": "number"
+     },
+     "tag_participates": {
+      "title": "Tag Participates",
+      "type": "boolean"
+     },
+     "tasks": {
+      "items": {
+       "$ref": "#/components/schemas/ApplicationPlanTaskResponse"
+      },
+      "title": "Tasks",
+      "type": "array"
+     },
+     "total_count": {
+      "title": "Total Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "tag_participates",
+     "application_deadline",
+     "readiness_pct",
+     "completed_count",
+     "total_count",
+     "pathway_badge",
+     "citation",
+     "tasks"
+    ],
+    "title": "SchoolSummaryResponse",
+    "type": "object"
+   },
+   "SemesterPlan": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/LocalizedText"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "label": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "term": {
+      "title": "Term",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "term",
+     "items"
+    ],
+    "title": "SemesterPlan",
+    "type": "object"
+   },
+   "SetupApplicationPlanRequest": {
+    "properties": {
+     "cc_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc Id"
+     },
+     "entry_term": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Entry Term",
+      "type": "string"
+     },
+     "major_slug": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Major Slug",
+      "type": "string"
+     },
+     "pathway": {
+      "enum": [
+       "direct_undergrad",
+       "ca_cc_transfer"
+      ],
+      "title": "Pathway",
+      "type": "string"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "target_school_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Target School Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "pathway",
+     "entry_term",
+     "major_slug",
+     "target_school_ids"
+    ],
+    "title": "SetupApplicationPlanRequest",
+    "type": "object"
+   },
+   "SourceCitation": {
+    "properties": {
+     "cycleYear": {
+      "title": "Cycleyear",
+      "type": "string"
+     },
+     "lastVerified": {
+      "title": "Lastverified",
+      "type": "string"
+     },
+     "snippet": {
+      "title": "Snippet",
+      "type": "string"
+     },
+     "sourceName": {
+      "title": "Sourcename",
+      "type": "string"
+     },
+     "sourceUrl": {
+      "title": "Sourceurl",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sourceName",
+     "sourceUrl",
+     "cycleYear",
+     "lastVerified",
+     "snippet"
+    ],
+    "title": "SourceCitation",
+    "type": "object"
+   },
+   "StageProgressResponse": {
+    "properties": {
+     "completed_count": {
+      "title": "Completed Count",
+      "type": "integer"
+     },
+     "key": {
+      "enum": [
+       "academics",
+       "materials",
+       "specifics",
+       "submit"
+      ],
+      "title": "Key",
+      "type": "string"
+     },
+     "label": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "state": {
+      "enum": [
+       "complete",
+       "current",
+       "upcoming"
+      ],
+      "title": "State",
+      "type": "string"
+     },
+     "total_count": {
+      "title": "Total Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "key",
+     "label",
+     "completed_count",
+     "total_count",
+     "state"
+    ],
+    "title": "StageProgressResponse",
+    "type": "object"
+   },
+   "StepViewResponse": {
+    "properties": {
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_custom": {
+      "title": "Is Custom",
+      "type": "boolean"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "portfolio_id": {
+      "title": "Portfolio Id",
+      "type": "string"
+     },
+     "school_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "School Id"
+     },
+     "school_name": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LocalizedText"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "schools_moved": {
+      "title": "Schools Moved",
+      "type": "integer"
+     },
+     "scope": {
+      "enum": [
+       "shared",
+       "school",
+       "submission"
+      ],
+      "title": "Scope",
+      "type": "string"
+     },
+     "sort_order": {
+      "title": "Sort Order",
+      "type": "integer"
+     },
+     "source_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Label"
+     },
+     "source_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Url"
+     },
+     "stage": {
+      "enum": [
+       "academics",
+       "materials",
+       "specifics",
+       "submit"
+      ],
+      "title": "Stage",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "todo",
+       "in_progress",
+       "done"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "template_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Template Key"
+     },
+     "tip": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "title": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "portfolio_id",
+     "school_id",
+     "school_name",
+     "template_key",
+     "stage",
+     "scope",
+     "title",
+     "tip",
+     "status",
+     "due_date",
+     "minutes",
+     "sort_order",
+     "is_custom",
+     "schools_moved",
+     "source_label",
+     "source_url"
+    ],
+    "title": "StepViewResponse",
+    "type": "object"
+   },
+   "TagEvaluationResponse": {
+    "properties": {
+     "campus_id": {
+      "title": "Campus Id",
+      "type": "string"
+     },
+     "campus_name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "gpa_floor": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gpa Floor"
+     },
+     "reasons": {
+      "items": {
+       "$ref": "#/components/schemas/TagReasonResponse"
+      },
+      "title": "Reasons",
+      "type": "array"
+     },
+     "status": {
+      "enum": [
+       "eligible",
+       "on_track",
+       "at_risk",
+       "not_eligible",
+       "not_offered"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "campus_id",
+     "campus_name",
+     "status",
+     "gpa_floor",
+     "reasons",
+     "citation"
+    ],
+    "title": "TagEvaluationResponse",
+    "type": "object"
+   },
+   "TagReasonResponse": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "message": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "TagReasonResponse",
+    "type": "object"
+   },
+   "TimelineGroupResponse": {
+    "properties": {
+     "completed_count": {
+      "title": "Completed Count",
+      "type": "integer"
+     },
+     "key": {
+      "enum": [
+       "summer",
+       "september",
+       "october",
+       "november",
+       "december",
+       "january",
+       "spring",
+       "visa"
+      ],
+      "title": "Key",
+      "type": "string"
+     },
+     "label": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "tasks": {
+      "items": {
+       "$ref": "#/components/schemas/ApplicationPlanTaskResponse"
+      },
+      "title": "Tasks",
+      "type": "array"
+     },
+     "total_count": {
+      "title": "Total Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "key",
+     "label",
+     "completed_count",
+     "total_count",
+     "tasks"
+    ],
+    "title": "TimelineGroupResponse",
+    "type": "object"
+   },
+   "TokenRefreshResponse": {
+    "properties": {
+     "access_token": {
+      "title": "Access Token",
+      "type": "string"
+     },
+     "refresh_token": {
+      "title": "Refresh Token",
+      "type": "string"
+     },
+     "token_type": {
+      "const": "bearer",
+      "default": "bearer",
+      "title": "Token Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "access_token",
+     "refresh_token"
+    ],
+    "title": "TokenRefreshResponse",
+    "type": "object"
+   },
+   "TransferPathway": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "collegeId": {
+      "title": "Collegeid",
+      "type": "string"
+     },
+     "competitiveMajorGpa": {
+      "title": "Competitivemajorgpa",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "majorId": {
+      "title": "Majorid",
+      "type": "string"
+     },
+     "minTransferGpa": {
+      "title": "Mintransfergpa",
+      "type": "number"
+     },
+     "requiredCourses": {
+      "items": {
+       "$ref": "#/components/schemas/CourseRequirement"
+      },
+      "title": "Requiredcourses",
+      "type": "array"
+     },
+     "tagEligible": {
+      "title": "Tageligible",
+      "type": "boolean"
+     },
+     "universityId": {
+      "title": "Universityid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "collegeId",
+     "universityId",
+     "majorId",
+     "tagEligible",
+     "minTransferGpa",
+     "competitiveMajorGpa",
+     "requiredCourses",
+     "citation"
+    ],
+    "title": "TransferPathway",
+    "type": "object"
+   },
+   "TransferSnapshotResponse": {
+    "properties": {
+     "cal_getc_completed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cal Getc Completed"
+     },
+     "cal_getc_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cal Getc Total"
+     },
+     "cc_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc Id"
+     },
+     "href": {
+      "title": "Href",
+      "type": "string"
+     },
+     "major_prep_completed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major Prep Completed"
+     },
+     "major_prep_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major Prep Total"
+     },
+     "major_slug": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major Slug"
+     },
+     "present": {
+      "title": "Present",
+      "type": "boolean"
+     },
+     "transferable_units_completed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transferable Units Completed"
+     },
+     "transferable_units_target": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transferable Units Target"
+     }
+    },
+    "required": [
+     "present",
+     "href"
+    ],
+    "title": "TransferSnapshotResponse",
+    "type": "object"
+   },
+   "TransferTrackerLinkResponse": {
+    "properties": {
+     "cal_getc_completed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cal Getc Completed"
+     },
+     "cal_getc_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cal Getc Total"
+     },
+     "cc_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc Id"
+     },
+     "href": {
+      "title": "Href",
+      "type": "string"
+     },
+     "major_prep_completed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major Prep Completed"
+     },
+     "major_prep_total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major Prep Total"
+     },
+     "major_slug": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major Slug"
+     },
+     "present": {
+      "title": "Present",
+      "type": "boolean"
+     },
+     "transferable_units_completed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transferable Units Completed"
+     },
+     "transferable_units_target": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transferable Units Target"
+     }
+    },
+    "required": [
+     "present",
+     "href"
+    ],
+    "title": "TransferTrackerLinkResponse",
+    "type": "object"
+   },
+   "TransferTrackerOptionsResponse": {
+    "properties": {
+     "cal_getc_areas": {
+      "items": {
+       "$ref": "#/components/schemas/CalGetcAreaMetaResponse"
+      },
+      "title": "Cal Getc Areas",
+      "type": "array"
+     },
+     "campuses": {
+      "items": {
+       "$ref": "#/components/schemas/CampusOptionResponse"
+      },
+      "title": "Campuses",
+      "type": "array"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/SourceCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "community_colleges": {
+      "items": {
+       "$ref": "#/components/schemas/src__modules__transfer_tracker__responses__plan__CollegeOptionResponse"
+      },
+      "title": "Community Colleges",
+      "type": "array"
+     },
+     "majors": {
+      "items": {
+       "$ref": "#/components/schemas/MajorOption"
+      },
+      "title": "Majors",
+      "type": "array"
+     }
+    },
+    "required": [
+     "community_colleges",
+     "majors",
+     "campuses",
+     "cal_getc_areas",
+     "citations"
+    ],
+    "title": "TransferTrackerOptionsResponse",
+    "type": "object"
+   },
+   "UndergradProfile": {
+    "properties": {
+     "annualBudgetUsd": {
+      "minimum": 0.0,
+      "title": "Annualbudgetusd",
+      "type": "number"
+     },
+     "currentGrade": {
+      "enum": [
+       9,
+       10,
+       11,
+       12
+      ],
+      "title": "Currentgrade",
+      "type": "integer"
+     },
+     "english": {
+      "discriminator": {
+       "mapping": {
+        "duolingo": "#/components/schemas/EnglishDuolingo",
+        "ielts": "#/components/schemas/EnglishIelts",
+        "none": "#/components/schemas/EnglishNone",
+        "toefl": "#/components/schemas/EnglishToefl"
+       },
+       "propertyName": "kind"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/EnglishNone"
+       },
+       {
+        "$ref": "#/components/schemas/EnglishToefl"
+       },
+       {
+        "$ref": "#/components/schemas/EnglishIelts"
+       },
+       {
+        "$ref": "#/components/schemas/EnglishDuolingo"
+       }
+      ],
+      "title": "English"
+     },
+     "gpa": {
+      "maximum": 4.5,
+      "minimum": 0.0,
+      "title": "Gpa",
+      "type": "number"
+     },
+     "intendedMajor": {
+      "title": "Intendedmajor",
+      "type": "string"
+     },
+     "targetSchoolIds": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Targetschoolids",
+      "type": "array"
+     },
+     "track": {
+      "const": "undergrad",
+      "title": "Track",
+      "type": "string"
+     }
+    },
+    "required": [
+     "track",
+     "currentGrade",
+     "gpa",
+     "intendedMajor",
+     "english",
+     "annualBudgetUsd",
+     "targetSchoolIds"
+    ],
+    "title": "UndergradProfile",
+    "type": "object"
+   },
+   "UpdateApplicationPlanTaskRequest": {
+    "properties": {
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "estimated_hours": {
+      "anyOf": [
+       {
+        "maximum": 200.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estimated Hours"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 4000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "enum": [
+         "todo",
+         "in_progress",
+         "done"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 240,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "title": "UpdateApplicationPlanTaskRequest",
+    "type": "object"
+   },
+   "UpdatePortfolioStepRequest": {
+    "properties": {
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 36,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "status": {
+      "enum": [
+       "todo",
+       "in_progress",
+       "done"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "UpdatePortfolioStepRequest",
+    "type": "object"
+   },
+   "UserResponse": {
+    "properties": {
+     "counselor_queries_used": {
+      "title": "Counselor Queries Used",
+      "type": "integer"
+     },
+     "counselor_quota_limit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Counselor Quota Limit"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_active": {
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "plan_tier": {
+      "enum": [
+       "free",
+       "pro_monthly",
+       "cycle_pass"
+      ],
+      "title": "Plan Tier",
+      "type": "string"
+     },
+     "preferred_locale": {
+      "enum": [
+       "en",
+       "zh-Hans"
+      ],
+      "title": "Preferred Locale",
+      "type": "string"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "display_name",
+     "preferred_locale",
+     "plan_tier",
+     "counselor_queries_used",
+     "counselor_quota_limit",
+     "profile_id",
+     "is_active",
+     "created_at"
+    ],
+    "title": "UserResponse",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "src__modules__application_plan__responses__plan__CollegeOptionResponse": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "citation"
+    ],
+    "title": "CollegeOptionResponse",
+    "type": "object"
+   },
+   "src__modules__transfer_tracker__responses__plan__CollegeOptionResponse": {
+    "properties": {
+     "citation": {
+      "$ref": "#/components/schemas/SourceCitation"
+     },
+     "city": {
+      "title": "City",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "$ref": "#/components/schemas/LocalizedText"
+     },
+     "unit_system": {
+      "enum": [
+       "semester",
+       "quarter"
+      ],
+      "title": "Unit System",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "city",
+     "unit_system",
+     "citation"
+    ],
+    "title": "CollegeOptionResponse",
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "info": {
+  "title": "OpenCollege API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/auth/google": {
+   "post": {
+    "operationId": "login_with_google_api_auth_google_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GoogleLoginRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login With Google"
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "operationId": "login_user_api_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login User"
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "operationId": "logout_user_api_auth_logout_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LogoutRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Logout User"
+   }
+  },
+  "/api/auth/me": {
+   "get": {
+    "operationId": "get_current_user_account_api_auth_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Current User Account"
+   }
+  },
+  "/api/auth/refresh": {
+   "post": {
+    "operationId": "refresh_session_api_auth_refresh_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenRefreshResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Refresh Session"
+   }
+  },
+  "/api/auth/register": {
+   "post": {
+    "operationId": "register_user_api_auth_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Register User"
+   }
+  },
+  "/api/counselor/chat": {
+   "post": {
+    "operationId": "counselor_chat_api_counselor_chat_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CounselorRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CounselorResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Counselor Chat"
+   }
+  },
+  "/api/counselor/stream": {
+   "post": {
+    "operationId": "counselor_stream_api_counselor_stream_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CounselorRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Counselor Stream"
+   }
+  },
+  "/api/explorer": {
+   "get": {
+    "operationId": "explorer_api_explorer_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "track",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Track"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "major",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Major"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tagOnly",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Tagonly",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "collegeId",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Collegeid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "universityId",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Universityid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExplorerResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Explorer"
+   }
+  },
+  "/api/institutions/{slug}": {
+   "get": {
+    "operationId": "institution_detail_api_institutions__slug__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "slug",
+      "required": true,
+      "schema": {
+       "title": "Slug",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InstitutionDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Institution Detail"
+   }
+  },
+  "/api/kb/status": {
+   "get": {
+    "operationId": "kb_status_api_kb_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KbStatusResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Kb Status"
+   }
+  },
+  "/api/majors": {
+   "get": {
+    "operationId": "majors_api_majors_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MajorsResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Majors"
+   }
+  },
+  "/api/plan": {
+   "get": {
+    "operationId": "get_application_plan_api_plan_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApplicationPlanResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Application Plan"
+   }
+  },
+  "/api/plan/setup": {
+   "post": {
+    "operationId": "setup_application_plan_api_plan_setup_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupApplicationPlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApplicationPlanResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Setup Application Plan"
+   }
+  },
+  "/api/plan/tasks": {
+   "post": {
+    "operationId": "create_application_plan_task_api_plan_tasks_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateApplicationPlanTaskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApplicationPlanResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Application Plan Task"
+   }
+  },
+  "/api/plan/tasks/{task_id}": {
+   "delete": {
+    "operationId": "delete_application_plan_task_api_plan_tasks__task_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "title": "Task Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApplicationPlanResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Delete Application Plan Task"
+   },
+   "patch": {
+    "operationId": "update_application_plan_task_api_plan_tasks__task_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "title": "Task Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateApplicationPlanTaskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApplicationPlanResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Update Application Plan Task"
+   }
+  },
+  "/api/portfolios": {
+   "get": {
+    "operationId": "get_portfolio_dashboard_api_portfolios_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "bootstrap",
+      "required": false,
+      "schema": {
+       "default": true,
+       "title": "Bootstrap",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioDashboardResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Portfolio Dashboard"
+   },
+   "post": {
+    "operationId": "create_portfolio_api_portfolios_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreatePortfolioRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Portfolio"
+   }
+  },
+  "/api/portfolios/add-school": {
+   "post": {
+    "operationId": "add_school_to_portfolio_api_portfolios_add_school_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddSchoolToPortfolioRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Add School To Portfolio"
+   }
+  },
+  "/api/portfolios/{portfolio_id}": {
+   "delete": {
+    "operationId": "delete_portfolio_api_portfolios__portfolio_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Delete Portfolio"
+   },
+   "get": {
+    "operationId": "get_portfolio_workspace_api_portfolios__portfolio_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioWorkspaceResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Portfolio Workspace"
+   },
+   "patch": {
+    "operationId": "rename_portfolio_api_portfolios__portfolio_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RenamePortfolioRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Rename Portfolio"
+   }
+  },
+  "/api/portfolios/{portfolio_id}/schools": {
+   "post": {
+    "operationId": "add_portfolio_school_api_portfolios__portfolio_id__schools_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddPortfolioSchoolRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Add Portfolio School"
+   }
+  },
+  "/api/portfolios/{portfolio_id}/schools/{school_id}": {
+   "delete": {
+    "operationId": "remove_portfolio_school_api_portfolios__portfolio_id__schools__school_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "school_id",
+      "required": true,
+      "schema": {
+       "title": "School Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Remove Portfolio School"
+   }
+  },
+  "/api/portfolios/{portfolio_id}/steps": {
+   "post": {
+    "operationId": "create_portfolio_step_api_portfolios__portfolio_id__steps_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreatePortfolioStepRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Portfolio Step"
+   }
+  },
+  "/api/portfolios/{portfolio_id}/steps/{step_id}": {
+   "delete": {
+    "operationId": "delete_portfolio_step_api_portfolios__portfolio_id__steps__step_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "step_id",
+      "required": true,
+      "schema": {
+       "title": "Step Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Delete Portfolio Step"
+   },
+   "patch": {
+    "operationId": "update_portfolio_step_api_portfolios__portfolio_id__steps__step_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "portfolio_id",
+      "required": true,
+      "schema": {
+       "title": "Portfolio Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "step_id",
+      "required": true,
+      "schema": {
+       "title": "Step Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdatePortfolioStepRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PortfolioMutationResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Update Portfolio Step"
+   }
+  },
+  "/api/pricing": {
+   "get": {
+    "operationId": "pricing_api_pricing_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PricingResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Pricing"
+   }
+  },
+  "/api/profiles": {
+   "post": {
+    "operationId": "save_profile_api_profiles_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Profile-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Profile-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "discriminator": {
+         "mapping": {
+          "cc_transfer": "#/components/schemas/CcTransferProfile",
+          "undergrad": "#/components/schemas/UndergradProfile"
+         },
+         "propertyName": "track"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/UndergradProfile"
+         },
+         {
+          "$ref": "#/components/schemas/CcTransferProfile"
+         }
+        ],
+        "title": "Profile"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SavedProfileResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Save Profile"
+   }
+  },
+  "/api/profiles/me": {
+   "get": {
+    "operationId": "my_profile_api_profiles_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SavedProfileResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "My Profile"
+   }
+  },
+  "/api/profiles/{profile_id}": {
+   "get": {
+    "operationId": "get_profile_api_profiles__profile_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "profile_id",
+      "required": true,
+      "schema": {
+       "title": "Profile Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SavedProfileResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Profile"
+   }
+  },
+  "/api/roadmap": {
+   "post": {
+    "operationId": "build_roadmap_api_roadmap_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "discriminator": {
+         "mapping": {
+          "cc_transfer": "#/components/schemas/CcTransferProfile",
+          "undergrad": "#/components/schemas/UndergradProfile"
+         },
+         "propertyName": "track"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/UndergradProfile"
+         },
+         {
+          "$ref": "#/components/schemas/CcTransferProfile"
+         }
+        ],
+        "title": "Profile"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Roadmap"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Build Roadmap"
+   }
+  },
+  "/api/transfer-tracker/options": {
+   "get": {
+    "operationId": "get_transfer_tracker_options_api_transfer_tracker_options_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransferTrackerOptionsResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Transfer Tracker Options"
+   }
+  },
+  "/api/transfer-tracker/plan": {
+   "get": {
+    "operationId": "get_transfer_tracker_plan_api_transfer_tracker_plan_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "profile_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 36,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Profile Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cc_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cc Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "major",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Major"
+      }
+     },
+     {
+      "in": "query",
+      "name": "target_schools",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Target Schools"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HydratedPlanResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Transfer Tracker Plan"
+   }
+  },
+  "/api/transfer-tracker/progress": {
+   "put": {
+    "operationId": "save_transfer_tracker_progress_api_transfer_tracker_progress_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SaveTransferProgressRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HydratedPlanResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Save Transfer Tracker Progress"
+   }
+  },
+  "/api/v1/data-platform/institutions/{slug}/provenance": {
+   "get": {
+    "operationId": "get_institution_provenance_api_v1_data_platform_institutions__slug__provenance_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "slug",
+      "required": true,
+      "schema": {
+       "title": "Slug",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InstitutionProvenanceResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Institution Provenance"
+   }
+  },
+  "/api/v1/data-platform/releases/latest": {
+   "get": {
+    "operationId": "get_latest_data_release_api_v1_data_platform_releases_latest_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataReleaseResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Latest Data Release"
+   }
+  },
+  "/health": {
+   "get": {
+    "operationId": "get_health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HealthResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Health"
+   }
+  }
+ }
+}

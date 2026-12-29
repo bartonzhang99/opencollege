@@ -9,11 +9,9 @@ from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrato
 from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
 from src.modules.application_plan.service import ApplicationPlanService
 from src.modules.auth.dtos.user import UserDto
-from src.modules.auth.errors import AuthError
 from src.modules.auth.orchestrator import AuthOrchestrator
 from src.modules.auth.repository import RefreshTokenRepository, UserRepository
 from src.modules.auth.service import AuthService
-from src.modules.auth.tokens import decode_access_token
 from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
 from src.modules.data_platform.repository import DataPlatformRepository
 from src.modules.data_platform.service import DataPlatformService
@@ -262,15 +260,9 @@ async def get_optional_user(
 ) -> UserDto | None:
     if credentials is None or credentials.scheme.lower() != "bearer":
         return None
-    user_id = decode_access_token(credentials.credentials)
-    if user_id is None:
-        return None
-    try:
-        user = await auth.get_active_user(user_id)
-    except AuthError:
-        return None
-    record_changes_as(session, user.id)
-    return user
+    # A rejected bearer token is an error, not a signed-out visitor. The web app renews the session
+    # on 401. Other schemes are not ours (a proxy may add one), so they count as signed out above.
+    return await get_current_user(credentials, auth, session)
 
 
 async def get_current_user(
@@ -280,10 +272,7 @@ async def get_current_user(
 ) -> UserDto:
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="Authentication required")
-    user_id = decode_access_token(credentials.credentials)
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-    user = await auth.get_active_user(user_id)
+    user = await auth.authenticate_access_token(credentials.credentials)
     record_changes_as(session, user.id)
     return user
 

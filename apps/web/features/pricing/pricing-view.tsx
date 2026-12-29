@@ -3,7 +3,8 @@
 import type { PricingResponseDto } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { LoadError } from "@/components/load-error";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/features/language/language-provider";
 
@@ -11,18 +12,24 @@ export function PricingView() {
   const { t, locale } = useLanguage();
   const [data, setData] = useState<PricingResponseDto | null>(null);
 
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(() => {
+    setFailed(false);
     api()
       .pricing()
       .then(setData)
-      .catch(() => setData(null));
+      .catch(() => setFailed(true));
   }, []);
+
+  useEffect(load, [load]);
 
   return (
     <div className="page fade-up">
       <h1 className="page-title">{t.pricing.title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">{t.pricing.subtitle}</p>
       <p className="mt-3 text-[13px] leading-6 text-mute">{t.pricing.agency}</p>
+      {failed ? <LoadError onRetry={load} /> : null}
 
       <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
         {data?.plans.map((plan) => (

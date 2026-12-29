@@ -72,6 +72,13 @@ class ProfileService:
         return record.id if record is not None else None
 
     async def claim_anonymous_profile(self, profile_id: str, user_id: str) -> None:
+        """Give a visitor's profile to an account that has none yet.
+
+        The latest profile is the one an account shows, and visiting a page signed out creates a
+        starter profile. Claiming it for an account with a profile would hide the student's work.
+        """
+        if await self.find_latest_profile_id(user_id) is not None:
+            return
         await self._profiles.claim_if_unattached(profile_id, user_id)
 
     async def ensure_profile(

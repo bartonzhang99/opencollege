@@ -64,7 +64,7 @@ curl http://localhost:8000/api/v1/data-platform/institutions/uc-berkeley/provena
 1. Add the locale id to `Locale` in `packages/shared/src/domain.ts`.
 2. Copy `packages/i18n/src/en.ts` to a new catalog file.
 3. Translate every key and export the catalog from `packages/i18n/src/index.ts`.
-4. Run `pnpm typecheck` and `pnpm --filter @opencollege/shared test`.
+4. Run `pnpm typecheck` and `pnpm test:ts`.
 
 ## Validate and test locally
 
@@ -74,8 +74,17 @@ PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline ingest --con
 PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m kb_pipeline sync --school stanford --dry-run --fixtures services/kb-pipeline/fixtures --store /tmp/kb-store.json
 .venv/bin/python -m pytest apps/api/tests -q
 PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipeline/tests -q
+pnpm lint
 pnpm typecheck
-pnpm --filter @opencollege/shared test
+pnpm test:ts
+```
+
+The browser tests in `apps/web/e2e` run the built web app against the real API. Ports 3000 and 8000 must be free:
+
+```bash
+pnpm --filter @opencollege/web exec playwright install chromium   # once
+pnpm build
+PYTHON="$PWD/.venv/bin/python" pnpm test:e2e
 ```
 
 Backend lint, type and import checks also run in CI:
@@ -91,6 +100,14 @@ CI runs the API tests on SQLite and on Postgres. To run them on Postgres locally
 ```bash
 TEST_POSTGRES_URL=postgresql://postgres:postgres@localhost:5432/postgres .venv/bin/python -m pytest apps/api/tests -q
 ```
+
+## Change the API contract
+
+`packages/api-client/openapi.json` is a generated copy of the API schema. The API client tests compare the web app's Zod schemas with it.
+
+1. Change the backend request or response.
+2. From `apps/api`, run `../../.venv/bin/python -m src.openapi_snapshot` and commit the result.
+3. Run `pnpm test:ts` and update `packages/api-client/src/schemas.ts` until it passes.
 
 ## Change the database schema
 

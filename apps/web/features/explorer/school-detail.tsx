@@ -1,28 +1,75 @@
 "use client";
 
-import type { InstitutionDetailDto } from "@opencollege/api-client";
-import { localize } from "@opencollege/shared";
+import { ApiError, type InstitutionDetailDto } from "@opencollege/api-client";
+import { localize, type LocalizedText } from "@opencollege/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LoadError } from "@/components/load-error";
 import { CitationChip } from "@/components/citation-chip";
 import { AddToPortfolioButton } from "@/features/portfolio/add-to-portfolio-button";
 import { api } from "@/lib/api";
+import { fill } from "@/lib/fill";
 import { useLanguage } from "@/features/language/language-provider";
 
 export function SchoolDetail({ slug }: { readonly slug: string }) {
   const { t, locale } = useLanguage();
   const [school, setSchool] = useState<InstitutionDetailDto | null>(null);
-  const [missing, setMissing] = useState(false);
+  const [problem, setProblem] = useState<"missing" | "failed" | null>(null);
+  const [names, setNames] = useState<ReadonlyMap<string, LocalizedText>>(new Map());
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    setSchool(null);
+    setProblem(null);
     api()
       .institution(slug)
-      .then(setSchool)
-      .catch(() => setMissing(true));
-  }, [slug]);
+      .then((loaded) => {
+        if (!cancelled) {
+          setSchool(loaded);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setProblem(error instanceof ApiError && error.status === 404 ? "missing" : "failed");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, loadAttempt]);
 
-  if (missing) {
-    return <p className="page text-mute">Campus not found.</p>;
+  useEffect(() => {
+    Promise.all([api().explore(), api().majors()])
+      .then(([{ institutions }, { majors }]) => {
+        setNames(new Map([...institutions, ...majors].map((item) => [item.id, item.name])));
+      })
+      .catch(() => {
+        // The pathways stay readable with ids, so missing names are not worth an error.
+      });
+  }, []);
+
+  const nameOf = (id: string) => {
+    const name = names.get(id);
+    return name ? localize(name, locale) : id;
+  };
+
+  if (problem) {
+    return (
+      <div className="page">
+        <Link href="/explore" className="touch inline-flex items-center text-[14px] text-mute hover:text-ink">
+          {t.school.back}
+        </Link>
+        {problem === "missing" ? (
+          <p className="mt-4 text-mute">{t.school.notFound}</p>
+        ) : (
+          <LoadError
+            message={t.school.error}
+            onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
+          />
+        )}
+      </div>
+    );
   }
   if (!school) {
     return <p className="page text-mute">…</p>;
@@ -101,16 +148,19 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
             {school.pathways.map((pathway) => (
               <article key={pathway.id} className="rounded-3xl border border-line bg-white p-5">
                 <p className="break-words text-[15px] font-medium">
-                  {pathway.collegeId} → {pathway.universityId} · {pathway.majorId}
+                  {nameOf(pathway.collegeId)} → {nameOf(pathway.universityId)} · {nameOf(pathway.majorId)}
                 </p>
                 <p className="mt-2 text-[13px] leading-6 text-mute">
-                  GPA {pathway.minTransferGpa.toFixed(2)} · major {pathway.competitiveMajorGpa.toFixed(2)} ·{" "}
+                  {fill(t.school.minimumGpa, { gpa: pathway.minTransferGpa.toFixed(2) })}
+                  {" · "}
+                  {fill(t.school.majorGpa, { gpa: pathway.competitiveMajorGpa.toFixed(2) })}
+                  {" · "}
                   {pathway.tagEligible ? t.explore.tagYes : t.explore.tagNo}
                 </p>
                 <ul className="mt-3 space-y-1 text-[13px] leading-6 text-mute">
                   {pathway.requiredCourses.map((course) => (
                     <li key={course.code} className="break-words">
-                      {course.code} · {localize(course.title, locale)} · {course.units} units
+                      {course.code} · {localize(course.title, locale)} · {fill(t.school.units, { count: course.units })}
                     </li>
                   ))}
                 </ul>

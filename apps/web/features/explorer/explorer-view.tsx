@@ -4,6 +4,7 @@ import type { ExplorerResponseDto, TransferPathwayDto } from "@opencollege/api-c
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { LoadError } from "@/components/load-error";
 import { AddToPortfolioButton } from "@/features/portfolio/add-to-portfolio-button";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/features/language/language-provider";
@@ -17,7 +18,8 @@ export function ExplorerView() {
   const [major, setMajor] = useState("");
   const [tagOnly, setTagOnly] = useState(false);
   const [data, setData] = useState<ExplorerResponseDto | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,18 +33,18 @@ export function ExplorerView() {
       .then((result) => {
         if (!cancelled) {
           setData(result);
-          setError(null);
+          setFailed(false);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError("Unable to load campuses.");
+          setFailed(true);
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [track, query, major, tagOnly]);
+  }, [track, query, major, tagOnly, loadAttempt]);
 
   const pathwaysBySchool = useMemo(() => {
     const map = new Map<string, TransferPathwayDto[]>();
@@ -68,6 +70,7 @@ export function ExplorerView() {
         />
         <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
           <select
+            aria-label={t.explore.trackLabel}
             value={track}
             onChange={(event) => setTrack(event.target.value as TrackFilter)}
             className="field"
@@ -77,6 +80,7 @@ export function ExplorerView() {
             <option value="cc_transfer">{t.explore.trackTransfer}</option>
           </select>
           <select
+            aria-label={t.explore.majorLabel}
             value={major}
             onChange={(event) => setMajor(event.target.value)}
             className="field"
@@ -98,7 +102,12 @@ export function ExplorerView() {
         </button>
       </div>
 
-      {error ? <p className="mt-8 text-[14px] text-mute">{error}</p> : null}
+      {failed ? (
+        <LoadError
+          message={t.explore.error}
+          onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
+        />
+      ) : null}
       {data && data.institutions.length === 0 ? (
         <p className="mt-12 text-[15px] text-mute">{t.explore.empty}</p>
       ) : null}

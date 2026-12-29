@@ -1,7 +1,19 @@
 import asyncio
 from collections import Counter
+from unittest.mock import AsyncMock, patch
 
+import pytest
 from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src import db
+from src.integrations.google_auth.dtos import GoogleIdentityDto
+from src.modules.auth.dtos.session import TokenPairDto
+from src.modules.auth.errors import AuthError
+from src.modules.auth.repository import RefreshTokenRepository, UserRepository
+from src.modules.auth.service import AuthService
+from src.shared.unit_of_work import unit_of_work
+from tests.test_auth import FakeGoogleAuthVerifier
 
 PROFILE = {
     "track": "undergrad",
@@ -77,3 +89,63 @@ async def test_parallel_step_updates_record_one_activity_day(client: AsyncClient
         ]
     )
     assert [item.status_code for item in replies] == [200] * 4
+
+
+async def test_parallel_refreshes_use_a_token_once(client: AsyncClient) -> None:
+    account = await client.post(
+        "/api/auth/register", json={"email": "race@example.com", "password": "long-password-1"}
+    )
+    body = {"refresh_token": account.json()["refresh_token"]}
+    replies = await asyncio.gather(*[client.post("/api/auth/refresh", json=body) for _ in range(4)])
+    assert Counter(item.status_code for item in replies) == {200: 1, 401: 3}
+
+
+CREDENTIALS = {"email": "race@example.com", "password": "long-password-1"}
+
+
+def _auth(session: AsyncSession) -> AuthService:
+    return AuthService(UserRepository(session), RefreshTokenRepository(session), FakeGoogleAuthVerifier())
+
+
+async def _google_sign_in() -> TokenPairDto:
+    identity = GoogleIdentityDto(
+        sub="google-1", email=CREDENTIALS["email"], email_verified=True, display_name=None, avatar_url=None
+    )
+    async with db.SessionLocal() as session, unit_of_work(session):
+        user = await _auth(session).authenticate_google_identity(identity=identity, preferred_locale=None)
+        return await _auth(session).issue_token_pair(user)
+
+
+async def _refresh_status(client: AsyncClient, refresh_token: str) -> int:
+    return (await client.post("/api/auth/refresh", json={"refresh_token": refresh_token})).status_code
+
+
+async def test_parallel_google_sign_ins_both_stay_signed_in(client: AsyncClient) -> None:
+    await client.post("/api/auth/register", json=CREDENTIALS)
+    pairs = await asyncio.gather(_google_sign_in(), _google_sign_in())
+    assert [await _refresh_status(client, pair.refresh_token) for pair in pairs] == [200, 200]
+
+
+async def test_a_refresh_during_a_google_sign_in_does_not_outlive_it(client: AsyncClient) -> None:
+    account = (await client.post("/api/auth/register", json=CREDENTIALS)).json()
+    async with db.SessionLocal() as session:
+        async with unit_of_work(session):
+            earlier = await _auth(session).rotate_refresh_token(account["refresh_token"])
+            google = asyncio.create_task(_google_sign_in())
+            await asyncio.sleep(0.3)  # The Google sign-in now waits for this refresh to be saved.
+            assert not google.done()
+    assert await _refresh_status(client, (await google).refresh_token) == 200
+    assert await _refresh_status(client, earlier.refresh_token) == 401
+
+
+async def test_a_password_checked_before_a_google_sign_in_is_refused(client: AsyncClient) -> None:
+    await client.post("/api/auth/register", json=CREDENTIALS)
+    async with db.SessionLocal() as session:
+        stale = await UserRepository(session).find_by_email(CREDENTIALS["email"])
+    await _google_sign_in()
+    async with db.SessionLocal() as session:
+        users = UserRepository(session)
+        with patch.object(users, "find_by_email", AsyncMock(return_value=stale)), pytest.raises(AuthError):
+            await AuthService(users, RefreshTokenRepository(session), FakeGoogleAuthVerifier()).verify_user_credentials(
+                email=CREDENTIALS["email"], password=CREDENTIALS["password"]
+            )

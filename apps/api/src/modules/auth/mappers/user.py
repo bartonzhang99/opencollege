@@ -37,6 +37,7 @@ def to_dto(entity: User) -> UserDto:
         plan_tier=as_plan_tier(entity.plan_tier),
         counselor_queries_used=entity.counselor_queries_used,
         is_active=entity.is_active,
+        token_version=entity.token_version,
         created_at=entity.created_at,
         updated_at=entity.updated_at,
     )
@@ -53,6 +54,7 @@ def to_entity(dto: UserDto) -> User:
         plan_tier=dto.plan_tier,
         counselor_queries_used=dto.counselor_queries_used,
         is_active=dto.is_active,
+        token_version=dto.token_version,
         created_at=dto.created_at,
         updated_at=dto.updated_at,
     )
