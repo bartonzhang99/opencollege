@@ -1,13 +1,15 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.db import Base
 from src.models.ids import new_uuid, utcnow
+from src.modules.data_platform.dtos.platform import ReleaseStatus
+from src.shared.entity import AppendOnlyEntity, UtcDateTime, one_of
 
 
-class SourceSnapshot(Base):
+class SourceSnapshot(AppendOnlyEntity):
     __tablename__ = "source_snapshots"
     __table_args__ = (
         UniqueConstraint(
@@ -18,22 +20,20 @@ class SourceSnapshot(Base):
         ),
     )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     connector_id: Mapped[str] = mapped_column(String(64), index=True)
     external_id: Mapped[str] = mapped_column(String(128), index=True)
     source_url: Mapped[str] = mapped_column(String(1024))
     content_sha256: Mapped[str] = mapped_column(String(64), index=True)
     http_status: Mapped[int] = mapped_column(Integer)
     parser_version: Mapped[str] = mapped_column(String(32))
-    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    fetched_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
     raw_payload: Mapped[str] = mapped_column(Text)
 
 
-class InstitutionClaim(Base):
+class InstitutionClaim(AppendOnlyEntity):
     __tablename__ = "institution_claims"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    snapshot_id: Mapped[str] = mapped_column(String(36), ForeignKey("source_snapshots.id"), index=True)
+    snapshot_id: Mapped[str] = mapped_column(String(36), ForeignKey("source_snapshots.id", ondelete="RESTRICT"), index=True)
     institution_slug: Mapped[str] = mapped_column(String(64), index=True)
     ipeds_unitid: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     cycle_year: Mapped[str | None] = mapped_column(String(32), nullable=True)
@@ -43,7 +43,7 @@ class InstitutionClaim(Base):
     source_tier: Mapped[str] = mapped_column(String(32), index=True)
     source_url: Mapped[str] = mapped_column(String(1024))
     confidence: Mapped[float] = mapped_column(Float)
-    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    observed_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
     verified_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     verified_at: Mapped[str | None] = mapped_column(String(32), nullable=True)
     quarantined: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -61,6 +61,7 @@ class InstitutionClaim(Base):
 
 class DataRelease(Base):
     __tablename__ = "data_releases"
+    __table_args__ = (one_of("status", ReleaseStatus),)
 
     release_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     version_tag: Mapped[str] = mapped_column(String(64), unique=True, index=True)
@@ -70,38 +71,41 @@ class DataRelease(Base):
     quarantined_count: Mapped[int] = mapped_column(Integer, default=0)
     quality_report_json: Mapped[str] = mapped_column(Text, default="{}")
     content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
-    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
 
 
-class CanonicalInstitution(Base):
+class CanonicalInstitution(AppendOnlyEntity):
     __tablename__ = "canonical_institutions"
     __table_args__ = (UniqueConstraint("release_id", "slug", name="uq_canonical_institutions_release_slug"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    release_id: Mapped[str] = mapped_column(String(36), ForeignKey("data_releases.release_id"), index=True)
+    release_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("data_releases.release_id", ondelete="CASCADE"), index=True
+    )
     slug: Mapped[str] = mapped_column(String(64), index=True)
     ipeds_unitid: Mapped[int | None] = mapped_column(Integer, nullable=True)
     payload_json: Mapped[str] = mapped_column(Text)
 
 
-class CanonicalAdmissionsCycle(Base):
+class CanonicalAdmissionsCycle(AppendOnlyEntity):
     __tablename__ = "canonical_admissions_cycles"
     __table_args__ = (
         UniqueConstraint("release_id", "institution_slug", "cycle", name="uq_canonical_admissions_cycle"),
     )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    release_id: Mapped[str] = mapped_column(String(36), ForeignKey("data_releases.release_id"), index=True)
+    release_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("data_releases.release_id", ondelete="CASCADE"), index=True
+    )
     institution_slug: Mapped[str] = mapped_column(String(64), index=True)
     cycle: Mapped[str] = mapped_column(String(16))
     payload_json: Mapped[str] = mapped_column(Text)
 
 
-class CanonicalDeadline(Base):
+class CanonicalDeadline(AppendOnlyEntity):
     __tablename__ = "canonical_deadlines"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    release_id: Mapped[str] = mapped_column(String(36), ForeignKey("data_releases.release_id"), index=True)
+    release_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("data_releases.release_id", ondelete="CASCADE"), index=True
+    )
     institution_slug: Mapped[str] = mapped_column(String(64), index=True)
     cycle: Mapped[str] = mapped_column(String(16))
     plan: Mapped[str] = mapped_column(String(32))
@@ -110,20 +114,22 @@ class CanonicalDeadline(Base):
     payload_json: Mapped[str] = mapped_column(Text)
 
 
-class CanonicalTransferAgreement(Base):
+class CanonicalTransferAgreement(AppendOnlyEntity):
     __tablename__ = "canonical_transfer_agreements"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    release_id: Mapped[str] = mapped_column(String(36), ForeignKey("data_releases.release_id"), index=True)
+    release_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("data_releases.release_id", ondelete="CASCADE"), index=True
+    )
     institution_slug: Mapped[str] = mapped_column(String(64), index=True)
     payload_json: Mapped[str] = mapped_column(Text)
 
 
-class CanonicalEssayPrompt(Base):
+class CanonicalEssayPrompt(AppendOnlyEntity):
     __tablename__ = "canonical_essay_prompts"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    release_id: Mapped[str] = mapped_column(String(36), ForeignKey("data_releases.release_id"), index=True)
+    release_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("data_releases.release_id", ondelete="CASCADE"), index=True
+    )
     institution_slug: Mapped[str] = mapped_column(String(64), index=True)
     cycle: Mapped[str] = mapped_column(String(16))
     payload_json: Mapped[str] = mapped_column(Text)

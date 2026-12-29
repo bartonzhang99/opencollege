@@ -445,7 +445,7 @@ class TransferTrackerService:
             raise TransferTrackerError(403, "This transfer plan belongs to another account")
         if existing.user_id == user_id:
             return existing
-        return await self._plans.update(replace(existing, user_id=user_id, updated_at=utcnow()))
+        return await self._plans.update(replace(existing, user_id=user_id))
 
     def _hydrate_major_prep(
         self,

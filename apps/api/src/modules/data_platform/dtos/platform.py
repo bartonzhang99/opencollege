@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
+
+ReleaseStatus = Literal["building", "published", "failed"]
 
 
 @dataclass(frozen=True)

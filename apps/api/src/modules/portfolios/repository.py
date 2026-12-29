@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.ids import new_uuid, utcnow
+from src.models.ids import new_uuid
 from src.modules.portfolios.dtos.portfolio import PortfolioDto, PortfolioSchoolDto, PortfolioStepDto
 from src.modules.portfolios.mappers import portfolio as portfolio_mapper
 from src.modules.portfolios.models.portfolio import (
@@ -62,7 +62,6 @@ class PortfolioRepository:
         entity.major_slug = portfolio.major_slug
         entity.cc_id = portfolio.cc_id
         entity.sort_order = portfolio.sort_order
-        entity.updated_at = utcnow()
         await self._session.flush()
         return portfolio_mapper.portfolio_to_dto(entity)
 
@@ -168,7 +167,6 @@ class PortfolioStepRepository:
         entity.is_custom = step.is_custom
         entity.source_label = step.source_label
         entity.source_url = step.source_url
-        entity.updated_at = utcnow()
         await self._session.flush()
         return portfolio_mapper.step_to_dto(entity)
 

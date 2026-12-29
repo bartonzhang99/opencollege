@@ -104,7 +104,7 @@ class PortfolioService:
                 continue
             if row.user_id not in {None, user_id}:
                 raise PortfolioError(403, "This portfolio belongs to another account")
-            await self._portfolios.update(replace(row, user_id=user_id, updated_at=utcnow()))
+            await self._portfolios.update(replace(row, user_id=user_id))
 
     async def ensure_seeded(
         self,
@@ -165,7 +165,7 @@ class PortfolioService:
                 ):
                     should_done = True
                 if should_done and step.status != "done":
-                    await self._steps.update(replace(step, status="done", updated_at=utcnow()))
+                    await self._steps.update(replace(step, status="done"))
 
     async def build_dashboard(
         self,
@@ -258,7 +258,7 @@ class PortfolioService:
     ) -> PortfolioDto:
         self.assert_writable(portfolio, user_id)
         return await self._portfolios.update(
-            replace(portfolio, name=_L(name, name), updated_at=utcnow())
+            replace(portfolio, name=_L(name, name))
         )
 
     async def delete_portfolio(self, portfolio: PortfolioDto, *, user_id: str | None) -> None:
@@ -385,7 +385,7 @@ class PortfolioService:
         step = await self._steps.find_by_id(step_id)
         if step is None or step.portfolio_id != portfolio.id:
             raise PortfolioError(404, "Step not found")
-        updated = await self._steps.update(replace(step, status=request.status, updated_at=utcnow()))
+        updated = await self._steps.update(replace(step, status=request.status))
         if request.status == "done" and step.status != "done":
             await self._activity.record_day(portfolio.profile_id, today or utcnow().date())
         return updated

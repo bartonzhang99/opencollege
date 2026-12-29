@@ -572,7 +572,7 @@ class ApplicationPlanService:
             raise ApplicationPlanError(403, "This application plan belongs to another account")
         if existing.user_id == user_id:
             return existing
-        return await self._plans.update(replace(existing, user_id=user_id, updated_at=utcnow()))
+        return await self._plans.update(replace(existing, user_id=user_id))
 
     async def update_plan_task(
         self,
@@ -596,7 +596,6 @@ class ApplicationPlanService:
             estimated_hours=(
                 request.estimated_hours if request.estimated_hours is not None else task.estimated_hours
             ),
-            updated_at=utcnow(),
         )
         return await self._tasks.update(updated)
 

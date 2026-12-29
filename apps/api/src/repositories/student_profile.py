@@ -3,7 +3,7 @@ import json
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.models.orm import StudentProfileRecord, utcnow
+from src.models.orm import StudentProfileRecord
 from src.modules.auth.models.user import User
 from src.schemas.api import StudentProfile
 from src.shared.sql import upsert
@@ -72,7 +72,6 @@ class StudentProfileRepository:
     ) -> StudentProfileRecord:
         record.payload = json.dumps(profile.model_dump(mode="json"))
         record.user_id = user_id
-        record.updated_at = utcnow()
         await self._session.flush()
         return record
 
@@ -81,7 +80,6 @@ class StudentProfileRepository:
         if record is None or record.user_id is not None:
             return None
         record.user_id = user_id
-        record.updated_at = utcnow()
         await self._session.flush()
         return record
 
