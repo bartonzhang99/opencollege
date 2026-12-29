@@ -451,7 +451,6 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
               value={stepTitle}
               maxLength={PORTFOLIO_STEP_TITLE_MAX_LENGTH}
               onChange={(event) => setStepTitle(event.target.value)}
-             
             />
           )}
         </Field>
@@ -461,7 +460,6 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
               {...control}
               value={stepScope}
               onChange={(event) => setStepScope(event.target.value as typeof stepScope)}
-             
             >
               <option value="shared">{t.portfolio.scopeShared}</option>
               <option value="school">{t.portfolio.scopeSchool}</option>
@@ -496,7 +494,6 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
               value={name}
               maxLength={PORTFOLIO_NAME_MAX_LENGTH}
               onChange={(event) => setName(event.target.value)}
-             
             />
           )}
         </Field>

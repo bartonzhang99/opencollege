@@ -183,11 +183,13 @@ export function PortfolioDashboard() {
         </div>
       </section>
 
-      <section className={cardClass({
+      <section
+        className={cardClass({
           padding: "large",
           highlighted: true,
           className: burst ? "mt-4 celebrate" : "mt-4",
-        })}>
+        })}
+      >
         <p className="text-[13px] font-medium">{t.portfolio.quickWinEyebrow}</p>
         {quick ? (
           <>
@@ -326,7 +328,6 @@ export function PortfolioDashboard() {
               value={name}
               maxLength={PORTFOLIO_NAME_MAX_LENGTH}
               onChange={(event) => setName(event.target.value)}
-             
             />
           )}
         </Field>
@@ -340,7 +341,6 @@ export function PortfolioDashboard() {
                   setPathway(event.target.value as ApplicationPlanPathway);
                   setSelected([]);
                 }}
-               
               >
                 <option value="ca_cc_transfer">{t.portfolio.caCcTransfer}</option>
                 <option value="direct_undergrad">{t.portfolio.directUndergrad}</option>
