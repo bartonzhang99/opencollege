@@ -21,6 +21,8 @@ export const en = {
     reconnecting: "Reconnecting…",
   },
   auth: {
+    sessionEnded:
+      "You were signed out. If you just made a change, it may not be saved. Sign in to continue.",
     signInTitle: "Sign in",
     createTitle: "Create account",
     signInSubtitle: "Save your roadmap and pick it up on another device.",

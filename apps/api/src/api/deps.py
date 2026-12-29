@@ -262,7 +262,8 @@ async def get_optional_user(
 ) -> UserDto | None:
     if credentials is None or credentials.scheme.lower() != "bearer":
         return None
-    # A rejected token is an error, not a signed-out visitor. The web app renews the session on 401.
+    # A rejected bearer token is an error, not a signed-out visitor. The web app renews the session
+    # on 401. Other schemes are not ours (a proxy may add one), so they count as signed out above.
     return await get_current_user(credentials, auth, session)
 
 

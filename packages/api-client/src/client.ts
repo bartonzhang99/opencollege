@@ -547,7 +547,10 @@ export class OpenCollegeClient {
     }
     const refreshToken = await this.tokenStorage.getRefreshToken();
     if (!refreshToken) {
-      await this.endSession();
+      // A visitor who never signed in has no session to end, and keeps what this device saved.
+      if (rejectedAccessToken !== null) {
+        await this.endSession();
+      }
       return "ended";
     }
     const options: RequestOptions = {

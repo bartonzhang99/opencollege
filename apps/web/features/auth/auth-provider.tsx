@@ -27,6 +27,8 @@ type AuthContextValue = {
   readonly signedOut: boolean;
   /** A saved session exists, but the server could not confirm it yet. */
   readonly reconnecting: boolean;
+  /** The server ended the session, so the person did not choose to sign out. */
+  readonly sessionEnded: boolean;
   readonly modalOpen: boolean;
   readonly modalMode: AuthMode;
   readonly openAuth: (mode?: AuthMode) => void;
@@ -43,6 +45,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(false);
   const [failedChecks, setFailedChecks] = useState(0);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<AuthMode>("signin");
 
@@ -71,6 +74,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     try {
       const me = await api().getMe();
       setUser(me);
+      setSessionEnded(false);
       setFailedChecks(0);
       await restoreLinkedProfile(me);
       return me;
@@ -95,6 +99,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         clearProfile();
         setUser(null);
         setFailedChecks(0);
+        setSessionEnded(true);
       }),
     [],
   );
@@ -132,6 +137,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       ready,
       signedOut: ready && !user && !reconnecting,
       reconnecting,
+      sessionEnded,
       modalOpen,
       modalMode,
       openAuth,
@@ -141,7 +147,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       signOut,
       restoreLinkedProfile,
     }),
-    [user, ready, reconnecting, modalOpen, modalMode, openAuth, closeAuth, refreshUser, signOut, restoreLinkedProfile],
+    [user, ready, reconnecting, sessionEnded, modalOpen, modalMode, openAuth, closeAuth, refreshUser, signOut, restoreLinkedProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

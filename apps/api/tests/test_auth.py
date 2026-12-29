@@ -11,6 +11,7 @@ from src.integrations.google_auth.dtos import GoogleIdentityDto
 from src.integrations.google_auth.exceptions import GoogleTokenVerificationError
 from src.main import app
 from src.modules.auth.models.user import User
+from src.modules.auth.tokens import create_access_token
 from src.schemas.auth import ANONYMOUS_COUNSELOR_QUOTA, FREE_COUNSELOR_QUOTA
 
 REGISTER_PAYLOAD = {
@@ -495,11 +496,60 @@ async def test_legacy_sqlite_users_gain_google_sub_and_nullable_password(tmp_pat
     assert user_row[2] is None
 
 
+NEW_PORTFOLIO = {
+    "name": "UCs",
+    "pathway": "ca_cc_transfer",
+    "entry_term": "Fall 2027",
+    "major_slug": "computer-science",
+    "school_ids": ["uc-berkeley"],
+}
+OPTIONAL_SIGN_IN_ROUTES = [
+    ("GET", "/api/transfer-tracker/plan", None),
+    ("GET", "/api/plan", None),
+    ("POST", "/api/portfolios", NEW_PORTFOLIO),
+]
+
+
+async def _expired_token(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> str:
+    user_id = (await register(client))["user"]["id"]
+    with monkeypatch.context() as patch:
+        patch.setattr(settings, "jwt_access_token_expire_minutes", -1)
+        return create_access_token(user_id)
+
+
+async def _deactivated_user_token(client: AsyncClient) -> str:
+    registered = await register(client)
+    async with db_module.SessionLocal() as session:
+        user = await session.get(User, registered["user"]["id"])
+        assert user is not None
+        user.is_active = False
+        await session.commit()
+    return registered["access_token"]
+
+
 @pytest.mark.asyncio
-async def test_optional_sign_in_rejects_a_bad_token_instead_of_treating_it_as_signed_out(
+@pytest.mark.parametrize(("method", "path", "body"), OPTIONAL_SIGN_IN_ROUTES)
+async def test_optional_sign_in_rejects_bad_tokens_and_accepts_no_token(
     client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+    method: str,
+    path: str,
+    body: dict[str, object] | None,
 ) -> None:
-    signed_out = await client.get("/api/transfer-tracker/plan")
-    expired = await client.get("/api/transfer-tracker/plan", headers=auth_header("expired"))
-    assert signed_out.status_code == 200
-    assert expired.status_code == 401
+    signed_out = await client.request(method, path, json=body)
+    assert signed_out.is_success, signed_out.text
+
+    bad_tokens = {
+        "malformed": "not-a-token",
+        "expired": await _expired_token(client, monkeypatch),
+    }
+    for reason, token in bad_tokens.items():
+        response = await client.request(method, path, json=body, headers=auth_header(token))
+        assert response.status_code == 401, reason
+
+
+@pytest.mark.asyncio
+async def test_optional_sign_in_rejects_a_deactivated_user(client: AsyncClient) -> None:
+    token = await _deactivated_user_token(client)
+    response = await client.get("/api/transfer-tracker/plan", headers=auth_header(token))
+    assert response.status_code == 401

@@ -23,6 +23,7 @@ export const zhHans: Messages = {
     reconnecting: "正在重新连接…",
   },
   auth: {
+    sessionEnded: "你已退出登录。如果你刚刚做了修改，可能尚未保存。请重新登录后继续。",
     signInTitle: "登录",
     createTitle: "创建账户",
     signInSubtitle: "保存你的规划，并在其他设备上继续。",

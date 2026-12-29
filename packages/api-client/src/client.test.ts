@@ -84,6 +84,14 @@ describe("session renewal", () => {
     expect(onSessionEnded).toHaveBeenCalledOnce();
   });
 
+  it("does not end a session for a visitor who never signed in", async () => {
+    const { client, storage, refreshes, onSessionEnded } = setup(() => json(401, {}));
+    await storage.clear();
+    await expect(client.pricing()).rejects.toMatchObject({ status: 401 });
+    expect(refreshes()).toBe(0);
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+
   it("does not repeat a write as a signed-out visitor", async () => {
     const { client, requests } = setup(() => json(401, {}));
     await expect(client.renamePortfolio("p1", { name: "UCs" })).rejects.toMatchObject({
