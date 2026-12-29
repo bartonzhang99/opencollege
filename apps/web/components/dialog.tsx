@@ -19,6 +19,7 @@ function OpenDialog({ title, onClose, children, error }: DialogProps) {
   const { t } = useLanguage();
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const pressedBackdropRef = useRef(false);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -35,8 +36,12 @@ function OpenDialog({ title, onClose, children, error }: DialogProps) {
       ref={dialogRef}
       aria-labelledby={titleId}
       className="m-auto max-h-[min(92dvh,44rem)] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-3xl bg-paper p-0 text-ink shadow-xl backdrop:bg-ink/40 max-sm:mb-3"
+      onPointerDown={(event) => {
+        pressedBackdropRef.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
+        // Selecting text can end outside the dialog, so the press must start there too.
+        if (pressedBackdropRef.current && event.target === event.currentTarget) {
           onClose();
         }
       }}

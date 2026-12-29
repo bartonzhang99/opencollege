@@ -1,6 +1,10 @@
 "use client";
 
-import { ApiError } from "@opencollege/api-client";
+import {
+  ACCESS_TOKEN_STORAGE_KEY,
+  ApiError,
+  createLocalStorageTokenStorage,
+} from "@opencollege/api-client";
 import type { AuthUser } from "@opencollege/shared";
 import {
   createContext,
@@ -11,7 +15,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { createLocalStorageTokenStorage } from "@opencollege/api-client";
 import { api, onSessionEnded } from "@/lib/api";
 import { clearProfile, saveProfile, saveProfileId } from "@/lib/profile-store";
 
@@ -53,6 +56,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     if (!nextUser.profile_id) {
       return false;
     }
+    saveProfileId(nextUser.profile_id);
     try {
       const saved = await api().getMyProfile();
       saveProfile(saved.profile);
@@ -73,10 +77,11 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     }
     try {
       const me = await api().getMe();
+      // Pages load as soon as the user is set, so point this device at the account's profile first.
+      await restoreLinkedProfile(me);
       setUser(me);
       setSessionEnded(false);
       setFailedChecks(0);
-      await restoreLinkedProfile(me);
       return me;
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
@@ -103,6 +108,19 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       }),
     [],
   );
+
+  useEffect(() => {
+    // Another tab signed in or out. A renewed token replaces the old one, so it is not a change.
+    const onStorage = (event: StorageEvent) => {
+      const isSignInChange =
+        event.key === ACCESS_TOKEN_STORAGE_KEY && (event.oldValue === null) !== (event.newValue === null);
+      if (isSignInChange || event.key === null) {
+        void refreshUser();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [refreshUser]);
 
   useEffect(() => {
     if (failedChecks === 0) {

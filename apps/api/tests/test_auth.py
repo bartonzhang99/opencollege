@@ -170,7 +170,7 @@ async def test_me_requires_bearer_token(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_claim_anonymous_profile_on_register_and_login(client: AsyncClient) -> None:
+async def test_claim_anonymous_profile_on_register(client: AsyncClient) -> None:
     created = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
     assert created.status_code == 201
     profile_id = created.json()["id"]
@@ -189,20 +189,36 @@ async def test_claim_anonymous_profile_on_register_and_login(client: AsyncClient
     assert restored.status_code == 200
     assert restored.json()["profile"]["intendedMajor"] == "computer-science"
 
-    other = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
-    other_id = other.json()["id"]
+
+async def _visit_then_login(client: AsyncClient) -> tuple[str, dict]:
+    visited = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
+    profile_id = visited.json()["id"]
     login = await client.post(
         "/api/auth/login",
         json={
             "email": "student@example.com",
             "password": "correct-horse",
-            "claim_profile_id": other_id,
+            "claim_profile_id": profile_id,
         },
     )
-    assert login.status_code == 200
-    claimed = await client.get(f"/api/profiles/{other_id}", headers=auth_header(login.json()["access_token"]))
-    assert claimed.status_code == 200
-    assert claimed.json()["user_id"] == login.json()["user"]["id"]
+    assert login.status_code == 200, login.text
+    return profile_id, login.json()["user"]
+
+
+@pytest.mark.asyncio
+async def test_login_claims_a_profile_for_an_account_without_one(client: AsyncClient) -> None:
+    await register(client)
+    visited_id, user = await _visit_then_login(client)
+    assert user["profile_id"] == visited_id
+
+
+@pytest.mark.asyncio
+async def test_login_keeps_the_profile_the_account_already_has(client: AsyncClient) -> None:
+    own = await client.post("/api/profiles", json=UNDERGRAD_PROFILE)
+    own_id = own.json()["id"]
+    await register(client, claim_profile_id=own_id)
+    _, user = await _visit_then_login(client)
+    assert user["profile_id"] == own_id
 
 
 @pytest.mark.asyncio

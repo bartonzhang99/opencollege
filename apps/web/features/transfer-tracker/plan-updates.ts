@@ -54,6 +54,22 @@ export function cycleCalGetcArea(plan: TransferTrackerPlanDto, areaId: string): 
   };
 }
 
+/** Uses the newly loaded college, major and targets, with progress that may not be saved yet. */
+export function keepProgress(
+  loaded: TransferTrackerPlanDto,
+  current: TransferTrackerPlanDto,
+): TransferTrackerPlanDto {
+  return {
+    ...loaded,
+    current_gpa: current.current_gpa,
+    completed_transferable_units: current.completed_transferable_units,
+    english_completed_count: current.english_completed_count,
+    math_completed: current.math_completed,
+    course_statuses: current.course_statuses,
+    cal_getc_statuses: current.cal_getc_statuses,
+  };
+}
+
 export function toSaveRequest(
   plan: TransferTrackerPlanDto,
   profileId: string | null,

@@ -7,6 +7,7 @@ export type {
   TransferTrackerPlanQuery,
 } from "./client";
 export {
+  ACCESS_TOKEN_STORAGE_KEY,
   createLocalStorageTokenStorage,
   createMemoryTokenStorage,
 } from "./token-storage";

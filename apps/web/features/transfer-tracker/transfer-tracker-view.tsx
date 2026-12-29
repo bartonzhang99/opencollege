@@ -13,7 +13,7 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
 import { loadProfileId, saveProfileId } from "@/lib/profile-store";
-import { cycleCalGetcArea, cycleCourse, toSaveRequest } from "./plan-updates";
+import { cycleCalGetcArea, cycleCourse, keepProgress, toSaveRequest } from "./plan-updates";
 import { createSaveQueue } from "./save-queue";
 import { percent, tagTone } from "./status";
 
@@ -146,13 +146,7 @@ export function TransferTrackerView() {
       }
       selectionRef.current = null;
       setSelectionFailed(false);
-      updatePlan((current) => ({
-        ...loaded,
-        current_gpa: current.current_gpa,
-        completed_transferable_units: current.completed_transferable_units,
-        course_statuses: current.course_statuses,
-        cal_getc_statuses: current.cal_getc_statuses,
-      }));
+      updatePlan((current) => keepProgress(loaded, current));
     } catch {
       if (selectionRef.current === wanted) {
         selectionRef.current = null;
