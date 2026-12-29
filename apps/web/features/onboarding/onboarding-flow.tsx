@@ -173,7 +173,8 @@ export function OnboardingFlow() {
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-10 fade-up md:py-16">
       <p className="text-[13px] text-mute">
-        {step} / 3 · {step === 1 ? t.start.stepTrack : step === 2 ? t.start.stepProfile : t.start.stepGoals}
+        {`${step} / 3 · `}
+        {step === 1 ? t.start.stepTrack : step === 2 ? t.start.stepProfile : t.start.stepGoals}
       </p>
       <h1 className="page-title mt-3">{t.start.title}</h1>
       <p className="mt-3 text-[15px] leading-7 text-mute">{t.start.subtitle}</p>

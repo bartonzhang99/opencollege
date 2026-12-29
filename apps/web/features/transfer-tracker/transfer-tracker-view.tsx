@@ -415,22 +415,23 @@ export function TransferTrackerView() {
         <p className="mt-2 text-[13px] text-mute">{t.transfer.cycleStatus}</p>
         <div className="mt-4 grid gap-3">
           {plan.major_prep.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => updatePlan((current) => cycleCourse(current, item.id), true)}
-              className="touch flex w-full min-w-0 flex-col rounded-3xl border border-line bg-white px-4 py-4 text-left sm:px-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[16px] font-medium">{localize(item.title, locale)}</span>
-                <span className="rounded-full bg-paper px-3 py-1 text-[12px] text-mute">
-                  {statusLabel(item.status)}
+            <div key={item.id} className="min-w-0 rounded-3xl border border-line bg-white">
+              <button
+                type="button"
+                onClick={() => updatePlan((current) => cycleCourse(current, item.id), true)}
+                className="touch flex w-full min-w-0 flex-col rounded-t-3xl px-4 pt-4 text-left sm:px-5"
+              >
+                <span className="flex w-full flex-wrap items-center justify-between gap-2">
+                  <span className="text-[16px] font-medium">{localize(item.title, locale)}</span>
+                  <span className="rounded-full bg-paper px-3 py-1 text-[12px] text-mute">
+                    {statusLabel(item.status)}
+                  </span>
                 </span>
-              </div>
-              <p className="mt-2 break-words text-[13px] leading-6 text-mute">
-                {item.courses.map((course) => `${course.code} · ${course.units}`).join("  ·  ")}
-              </p>
-              <p className="mt-1 text-[12px] text-mute">
+                <span className="mt-2 block break-words text-[13px] leading-6 text-mute">
+                  {item.courses.map((course) => `${course.code} · ${course.units}`).join("  ·  ")}
+                </span>
+              </button>
+              <p className="px-4 pb-4 pt-1 text-[12px] text-mute sm:px-5">
                 {item.priority === "required" ? t.transfer.required : t.transfer.recommended}
                 {" · "}
                 <a
@@ -438,12 +439,11 @@ export function TransferTrackerView() {
                   target="_blank"
                   rel="noreferrer"
                   className="underline"
-                  onClick={(event) => event.stopPropagation()}
                 >
                   {item.citation.sourceName}
                 </a>
               </p>
-            </button>
+            </div>
           ))}
         </div>
       </section>
