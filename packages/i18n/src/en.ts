@@ -46,10 +46,10 @@ export const en = {
     googleUnavailable: "Google sign-in is not available right now.",
     forgotPassword: "Forgot your password?",
     resetTitle: "Reset your password",
-    resetSubtitle: "Enter your email and we'll send you a 6-digit code.",
+    resetSubtitle: "Enter your email and we'll send you an 8-digit code.",
     resetCodeSent:
       "If {email} has an account, a code is on its way. It works for 15 minutes. Check your spam folder too.",
-    code: "6-digit code",
+    code: "8-digit code",
     newPassword: "New password",
     submitSendCode: "Send code",
     submitReset: "Save password and sign in",
@@ -57,7 +57,7 @@ export const en = {
     sendAnotherCode: "No email after a minute? Send another code",
     verifyTitle: "Confirm your email",
     verifySubtitle:
-      "Enter the 6-digit code we sent to {email}. It proves the account is yours.",
+      "Enter the 8-digit code we sent to {email}. It proves the account is yours.",
     submitVerify: "Confirm email",
     resendCode: "Send a new code",
     verifyLater: "Do this later",

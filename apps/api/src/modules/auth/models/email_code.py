@@ -4,11 +4,11 @@ from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.modules.auth.dtos.email_code import EmailCodePurpose
-from src.shared.entity import AppendOnlyEntity, UtcDateTime, one_of
+from src.shared.entity import BaseEntity, UtcDateTime, one_of
 
 
-class EmailCode(AppendOnlyEntity):
-    """A 6-digit code sent to an account's email. Only the newest code per purpose can be used."""
+class EmailCode(BaseEntity):
+    """An 8-digit code sent to an account's email. Only the newest code per purpose can be used."""
 
     __tablename__ = "email_codes"
     __table_args__ = (one_of("purpose", EmailCodePurpose),)

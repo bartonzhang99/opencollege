@@ -16,7 +16,9 @@ class ResendEmailWrapper:
 
     async def send(self, message: EmailMessageDto) -> None:
         if not self._api_key or not self._sender:
-            raise EmailDeliveryError("RESEND_API_KEY and EMAIL_FROM must both be set")
+            raise EmailDeliveryError(
+                "set RESEND_API_KEY and EMAIL_FROM, or EMAIL_LOG_WITHOUT_KEY=true for local development"
+            )
         try:
             async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
                 response = await client.post(

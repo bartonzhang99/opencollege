@@ -5,7 +5,6 @@ from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.errors import EmailNotSentError, InvalidEmailCodeError, TooManyEmailCodesError
 from src.modules.auth.mappers import session as session_mapper
 from src.modules.auth.mappers import user as user_mapper
-from src.modules.auth.passwords import hash_password
 from src.modules.auth.requests.forgot_password import ForgotPasswordRequest
 from src.modules.auth.requests.google_login import GoogleLoginRequest
 from src.modules.auth.requests.login import LoginRequest
@@ -115,8 +114,7 @@ class AuthOrchestrator:
                 return None
 
     async def reset_password(self, request: ResetPasswordRequest) -> AuthResponse:
-        # Hash first, so that the time to answer doesn't tell whether the account exists.
-        password_hash = hash_password(request.new_password)
+        password_hash = self._auth.hash_new_password(request.new_password)
         response: AuthResponse | None = None
         async with unit_of_work(self._session):
             user = await self._auth.lock_active_user_by_email(str(request.email))

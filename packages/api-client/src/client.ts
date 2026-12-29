@@ -34,10 +34,12 @@ import {
   portfolioMutationSchema,
   portfolioWorkspaceSchema,
   renamePortfolioRequestSchema,
+  resetPasswordRequestSchema,
   transferTrackerOptionsSchema,
   transferTrackerPlanSchema,
   updateApplicationPlanTaskRequestSchema,
   updatePortfolioStepRequestSchema,
+  verifyEmailRequestSchema,
   type AddPortfolioSchoolRequestDto,
   type AddSchoolToPortfolioRequestDto,
   type ApplicationPlanDto,
@@ -241,7 +243,7 @@ export class OpenCollegeClient {
   }
 
   verifyEmail(input: VerifyEmailRequestDto): Promise<AuthUser> {
-    return this.post("/api/auth/email/verify", input, authUserSchema);
+    return this.post("/api/auth/email/verify", verifyEmailRequestSchema.parse(input), authUserSchema);
   }
 
   async requestPasswordReset(input: ForgotPasswordRequestDto): Promise<void> {
@@ -256,7 +258,7 @@ export class OpenCollegeClient {
   async resetPassword(input: ResetPasswordRequestDto): Promise<AuthSession> {
     const session = await this.request("/api/auth/password/reset", authSessionSchema, {
       method: "POST",
-      body: input,
+      body: resetPasswordRequestSchema.parse(input),
       auth: false,
       retryOnUnauthorized: false,
     });

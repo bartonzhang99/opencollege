@@ -646,7 +646,7 @@ export const googleLoginRequestSchema = z.object({
   preferred_locale: localeSchema.optional(),
 });
 
-const emailCodeSchema = z.string().min(6).max(6);
+const emailCodeSchema = z.string().min(8).max(8).regex(/^[0-9]+$/);
 
 export const verifyEmailRequestSchema = z.object({ code: emailCodeSchema });
 

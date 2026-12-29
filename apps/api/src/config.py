@@ -94,9 +94,10 @@ class Settings(BaseSettings):
         default="",
         validation_alias=AliasChoices("EMAIL_FROM", "email_from"),
     )
-    # Without a Resend key, print emails and their codes to the log. Turn this off on a server.
+    # For local development: without a Resend key, print emails and their codes to the log.
+    # Anyone who can read the log could then reset passwords, so never turn this on for a server.
     email_log_without_key: bool = Field(
-        default=True,
+        default=False,
         validation_alias=AliasChoices("EMAIL_LOG_WITHOUT_KEY", "email_log_without_key"),
     )
     history_retention_days: int = Field(

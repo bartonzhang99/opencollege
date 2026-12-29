@@ -4,7 +4,7 @@ from pydantic import Field
 
 from src.schemas.requests import ApiRequestModel
 
-EmailCodeField = Annotated[str, Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")]
+EmailCodeField = Annotated[str, Field(min_length=8, max_length=8, pattern=r"^[0-9]{8}$")]
 
 
 class VerifyEmailRequest(ApiRequestModel):

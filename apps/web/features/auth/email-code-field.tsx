@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/features/language/language-provider";
 
-export const EMAIL_CODE_LENGTH = 6;
+export const EMAIL_CODE_LENGTH = 8;
 
 export function EmailCodeField({
   value,

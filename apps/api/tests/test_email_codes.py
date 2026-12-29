@@ -1,5 +1,6 @@
 """Email confirmation and password reset."""
 
+import asyncio
 import json
 import logging
 import re
@@ -9,17 +10,18 @@ from datetime import timedelta
 import httpx
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 
 from src import db as db_module
 from src.api.deps import email_sender, google_auth_verifier
-from src.config import settings
+from src.config import Settings, settings
 from src.integrations.email import EmailDeliveryError, EmailMessageDto, LogEmailSender
 from src.integrations.google_auth.dtos import GoogleIdentityDto
 from src.integrations.resend import ResendEmailWrapper
 from src.main import app
 from src.models.ids import utcnow
 from src.modules.auth.models.email_code import EmailCode
+from src.modules.auth.models.user import User
 
 EMAIL = "student@example.com"
 PASSWORD = "long-password-1"
@@ -37,7 +39,7 @@ class FakeEmailSender:
         self.sent.append(message)
 
     def last_code(self) -> str:
-        found = re.search(r"\b[0-9]{6}\b", self.sent[-1].text)
+        found = re.search(r"\b[0-9]{8}\b", self.sent[-1].text)
         assert found is not None
         return found.group()
 
@@ -51,7 +53,7 @@ def mailbox() -> Iterator[FakeEmailSender]:
 
 
 def wrong(code: str) -> str:
-    return f"{(int(code) + 1) % 1_000_000:06d}"
+    return f"{(int(code) + 1) % 100_000_000:08d}"
 
 
 async def register(client: AsyncClient, **extra: str) -> dict[str, str]:
@@ -144,6 +146,28 @@ async def test_an_account_gets_five_codes_an_hour(client: AsyncClient, mailbox: 
     assert len(mailbox.sent) == 1 + 5
 
 
+async def test_an_account_gets_ten_codes_a_day(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    await register(client)
+    for _ in range(12):
+        await forgot(client)
+        await age_codes(timedelta(hours=2))
+    assert len(mailbox.sent) == 1 + 10
+    # A day later, the next code also deletes the old ones.
+    await age_codes(timedelta(hours=25))
+    await forgot(client)
+    assert len(mailbox.sent) == 1 + 11
+    async with db_module.SessionLocal() as session:
+        assert (await session.execute(select(func.count()).select_from(EmailCode))).scalar_one() == 1
+
+
+async def test_parallel_resets_use_a_code_once(client: AsyncClient, mailbox: FakeEmailSender) -> None:
+    await register(client)
+    await forgot(client)
+    code = mailbox.last_code()
+    answers = await asyncio.gather(reset(client, code), reset(client, code))
+    assert sorted(answer.status_code for answer in answers) == [200, 400]
+
+
 async def test_a_failed_email_is_reported_only_when_signed_in(
     client: AsyncClient, mailbox: FakeEmailSender
 ) -> None:
@@ -191,23 +215,40 @@ async def test_a_code_works_only_for_its_purpose(client: AsyncClient, mailbox: F
     assert (await reset(client, mailbox.last_code())).status_code == 400
 
 
+async def google_sign_in(client: AsyncClient, email: str) -> httpx.Response:
+    class FakeGoogle:
+        def verify_id_token(self, token: str) -> GoogleIdentityDto:
+            return GoogleIdentityDto(
+                sub="google-1", email=email, email_verified=True, display_name=None, avatar_url=None
+            )
+
+    app.dependency_overrides[google_auth_verifier] = FakeGoogle
+    try:
+        return await client.post("/api/auth/google", json={"id_token": "x"})
+    finally:
+        app.dependency_overrides.pop(google_auth_verifier, None)
+
+
+async def test_google_confirms_only_the_email_it_signed_in_with(
+    client: AsyncClient, mailbox: FakeEmailSender
+) -> None:
+    await register(client)
+    async with db_module.SessionLocal() as session:
+        user = (await session.execute(select(User))).scalar_one()
+        user.google_sub = "google-1"  # Linked earlier, before the Google account changed its email.
+        await session.commit()
+    signed_in = await google_sign_in(client, "renamed@example.com")
+    assert signed_in.status_code == 200
+    assert signed_in.json()["user"]["email_verified"] is False
+    assert await login_status(client, PASSWORD) == 401
+
+
 async def test_a_confirmed_account_keeps_its_password_after_google(
     client: AsyncClient, mailbox: FakeEmailSender
 ) -> None:
     headers = await register(client)
     await verify(client, headers, mailbox.last_code())
-
-    class FakeGoogle:
-        def verify_id_token(self, token: str) -> GoogleIdentityDto:
-            return GoogleIdentityDto(
-                sub="google-1", email=EMAIL, email_verified=True, display_name=None, avatar_url=None
-            )
-
-    app.dependency_overrides[google_auth_verifier] = FakeGoogle
-    try:
-        assert (await client.post("/api/auth/google", json={"id_token": "x"})).status_code == 200
-    finally:
-        app.dependency_overrides.pop(google_auth_verifier, None)
+    assert (await google_sign_in(client, EMAIL)).status_code == 200
     assert (await client.get("/api/auth/me", headers=headers)).status_code == 200
     assert await login_status(client, PASSWORD) == 200
 
@@ -255,6 +296,8 @@ async def test_resend_errors_do_not_contain_the_code(monkeypatch: pytest.MonkeyP
 async def test_codes_reach_the_log_only_when_allowed(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
+    monkeypatch.delenv("EMAIL_LOG_WITHOUT_KEY", raising=False)
+    assert Settings(_env_file=None).email_log_without_key is False
     monkeypatch.setattr(settings, "resend_api_key", "")
     monkeypatch.setattr(settings, "email_log_without_key", True)
     with caplog.at_level(logging.WARNING):

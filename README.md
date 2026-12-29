@@ -34,7 +34,7 @@ Set `JWT_SECRET` in production. Local development generates an ephemeral secret 
 
 Set `GOOGLE_CLIENT_ID` on the API and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the web app to the same Google OAuth Web client ID to enable Continue with Google. Leave both unset to keep email/password only.
 
-Email confirmation and password reset send a 6-digit code with Resend. Locally, leave `RESEND_API_KEY` unset and copy the code from the API log. To send real email, set `RESEND_API_KEY` and `EMAIL_FROM` as described in [DEPLOY.md](./DEPLOY.md).
+Email confirmation and password reset send an 8-digit code with Resend. Locally, start the API with `EMAIL_LOG_WITHOUT_KEY=true` and copy the code from its log. To send real email, set `RESEND_API_KEY` and `EMAIL_FROM` as described in [DEPLOY.md](./DEPLOY.md).
 
 For the free Vercel + Render POC, follow [DEPLOY.md](./DEPLOY.md).
 

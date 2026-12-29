@@ -14,7 +14,7 @@ This is a free proof-of-concept path: Render Free for the FastAPI service, Verce
    - `JWT_SECRET`: generated automatically by the Blueprint (`generateValue: true`). Keep this value stable so signed-in sessions survive restarts.
    - `GOOGLE_CLIENT_ID`: leave unset to disable Google Sign-In, or paste the Google Cloud OAuth Web client ID.
    - `RESEND_API_KEY` and `EMAIL_FROM`: leave unset to turn off email, or see step 4. Without them, accounts work, but nobody can confirm an email or reset a password.
-   - `EMAIL_LOG_WITHOUT_KEY`: keep `false`, so that codes are never printed to the server log.
+   - `EMAIL_LOG_WITHOUT_KEY`: never set this on a server. It prints reset codes to the log.
 5. Deploy. Copy the service URL, for example `https://opencollege-api.onrender.com`.
 6. Check `https://opencollege-api.onrender.com/health`. It should return `{"status":"ok",...}` quickly.
 
@@ -43,7 +43,7 @@ SQLite on Render Free is ephemeral: a restart reseeds the catalog. Use Neon when
 
 ## 4. Email with Resend
 
-Email confirmation and password reset send a 6-digit code.
+Email confirmation and password reset send a 8-digit code.
 
 1. Create a [Resend](https://resend.com) account, and add a domain that you own. A `vercel.app` address can't send email.
 2. Add the DNS records that Resend shows, and wait until the domain is verified.

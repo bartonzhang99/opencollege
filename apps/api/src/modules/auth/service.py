@@ -32,7 +32,8 @@ logger = logging.getLogger(__name__)
 EMAIL_CODE_LIFETIME = timedelta(minutes=15)
 EMAIL_CODE_MAX_ATTEMPTS = 5
 # (time window, codes allowed in it) for one account and purpose. The daily limit also caps
-# guessing: 10 codes with 5 attempts each is a 1 in 20,000 chance a day.
+# guessing: 10 codes with 5 attempts each is a 1 in 2 million chance a day. A 6-digit code would
+# give someone who tries many accounts at once a real chance.
 EMAIL_CODE_LIMITS = ((timedelta(minutes=1), 1), (timedelta(hours=1), 5), (timedelta(days=1), 10))
 
 
@@ -162,6 +163,10 @@ class AuthService:
 
     async def confirm_email(self, user: UserDto) -> UserDto:
         return await self._users.update(replace(user, email_verified_at=utcnow()))
+
+    def hash_new_password(self, password: str) -> str:
+        """Slow on purpose. Call it before any lookup, so that the time doesn't show whether an account exists."""
+        return hash_password(password)
 
     async def replace_password(self, user: UserDto, password_hash: str) -> UserDto:
         """Save a password set with an emailed code, and end every earlier session."""

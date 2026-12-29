@@ -9,7 +9,7 @@ async function codeFor(request: APIRequestContext, to: string, subject: string):
     const response = await request.get("http://localhost:8025/last", { params: { to } });
     const email = response.ok() ? await response.json() : {};
     expect(email.subject).toContain(subject);
-    code = /\b\d{6}\b/.exec(email.text)?.[0] ?? "";
+    code = /\b\d{8}\b/.exec(email.text)?.[0] ?? "";
     expect(code).not.toBe("");
   }).toPass({ timeout: 10_000 });
   return code;
@@ -25,16 +25,16 @@ test("a new student confirms their email with a code @phone", async ({ page, req
   await dialog.getByRole("button", { name: "Create account", exact: true }).click();
 
   await expect(dialog).toContainText(`we sent to ${email}`);
-  await expect(dialog.getByLabel("6-digit code")).toBeFocused();
+  await expect(dialog.getByLabel("8-digit code")).toBeFocused();
   await dialog.getByRole("button", { name: "Do this later" }).click();
   await accountMenu(page).click();
   await page.getByRole("button", { name: "Confirm your email" }).click();
 
   const code = await codeFor(request, email, "confirmation code");
-  await dialog.getByLabel("6-digit code").fill(code === "000000" ? "111111" : "000000");
+  await dialog.getByLabel("8-digit code").fill(code === "00000000" ? "11111111" : "00000000");
   await dialog.getByRole("button", { name: "Confirm email" }).click();
   await expect(dialog.getByRole("alert")).toContainText("wrong or has expired");
-  await dialog.getByLabel("6-digit code").fill(`${code.slice(0, 3)} ${code.slice(3)}`);
+  await dialog.getByLabel("8-digit code").fill(`${code.slice(0, 4)} ${code.slice(4)}`);
   await dialog.getByRole("button", { name: "Confirm email" }).click();
   await expect(dialog).toBeHidden();
   await accountMenu(page).click();
@@ -49,8 +49,8 @@ test("a student who forgot their password sets a new one", async ({ page, reques
   await dialog.getByRole("button", { name: "Forgot your password?" }).click();
   await dialog.getByLabel("Email").fill(email);
   await dialog.getByRole("button", { name: "Send code" }).click();
-  await expect(dialog.getByLabel("6-digit code")).toBeFocused();
-  await dialog.getByLabel("6-digit code").fill(await codeFor(request, email, "password reset code"));
+  await expect(dialog.getByLabel("8-digit code")).toBeFocused();
+  await dialog.getByLabel("8-digit code").fill(await codeFor(request, email, "password reset code"));
   await dialog.getByLabel("New password").fill("a-new-password");
   await dialog.getByRole("button", { name: "Save password and sign in" }).click();
   await expect(dialog).toBeHidden();
