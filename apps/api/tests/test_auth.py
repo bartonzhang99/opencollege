@@ -502,6 +502,7 @@ NEW_PORTFOLIO = {
     "entry_term": "Fall 2027",
     "major_slug": "computer-science",
     "school_ids": ["uc-berkeley"],
+    "cc_id": "de-anza",
 }
 OPTIONAL_SIGN_IN_ROUTES = [
     ("GET", "/api/transfer-tracker/plan", None),
