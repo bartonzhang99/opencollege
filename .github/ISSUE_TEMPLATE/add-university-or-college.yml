@@ -24,7 +24,7 @@ body:
     id: official-url
     attributes:
       label: Official admissions or college URL
-      description: Prefer an https .edu page. Community college articulations must also cite https://assist.org/.
+      description: Prefer an https .edu page. Community college articulations must also link the exact ASSIST agreement page.
     validations:
       required: true
   - type: textarea

@@ -4,6 +4,10 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 
+class SourceUnavailableError(RuntimeError):
+    """A source that cannot be read at all, for example because it needs a license."""
+
+
 @dataclass(frozen=True)
 class DiscoveredItem:
     connector_id: str
@@ -45,6 +49,7 @@ class Claim:
 class ConnectorResult:
     snapshots: list[FetchedPayload] = field(default_factory=list)
     claims: list[Claim] = field(default_factory=list)
+    skipped: dict[str, str] = field(default_factory=dict)
 
 
 class SourceConnector(Protocol):

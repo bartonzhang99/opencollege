@@ -3223,6 +3223,21 @@
    },
    "SourceCitation": {
     "properties": {
+     "agreementStatus": {
+      "anyOf": [
+       {
+        "enum": [
+         "linked",
+         "unverified"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agreementstatus"
+     },
      "cycleYear": {
       "title": "Cycleyear",
       "type": "string"

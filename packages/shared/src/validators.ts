@@ -50,6 +50,8 @@ export const sourceCitationSchema = z.object({
   cycleYear: z.string().min(1),
   lastVerified: z.string().min(1),
   snippet: z.string().min(1),
+  /** Set only on transfer courses and pathways: whether the link opens the exact ASSIST agreement. */
+  agreementStatus: z.enum(["linked", "unverified"]).nullish(),
 });
 
 export const englishProficiencySchema = z.discriminatedUnion("kind", [

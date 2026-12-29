@@ -207,6 +207,7 @@ export const zhHans: Messages = {
   },
   citation: {
     verified: "已核验",
+    unverified: "尚未与 ASSIST 协议核对",
   },
   footer: {
     note: "OpenCollege 引用官方来源。递交申请前，请在学校官网再次确认截止日期。",

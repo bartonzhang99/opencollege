@@ -25,7 +25,7 @@ body:
     id: citation
     attributes:
       label: Official citation URL
-      description: Link the current .edu, .gov, or assist.org page.
+      description: Link the current .edu, .gov, or assist.org page. For a course, link the exact agreement.
     validations:
       required: true
   - type: textarea

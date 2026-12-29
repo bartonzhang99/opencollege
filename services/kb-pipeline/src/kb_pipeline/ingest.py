@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from kb_pipeline.connectors.base import Claim, ConnectorResult
+from kb_pipeline.connectors.base import Claim, ConnectorResult, SourceUnavailableError
 from kb_pipeline.connectors.registry import ConnectorRegistry, default_registry
 from kb_pipeline.connectors.scorecard import ScorecardMismatchError
 from kb_pipeline.platform_store import PlatformStore
@@ -23,7 +23,11 @@ def run_ingest(
     result = ConnectorResult()
     for connector in connectors:
         for item in connector.discover(school):
-            fetched = connector.fetch(item)
+            try:
+                fetched = connector.fetch(item)
+            except SourceUnavailableError as error:
+                result.skipped[connector.connector_id] = str(error)
+                break
             try:
                 extracted = connector.extract(fetched)
                 claims = connector.emit_claims(extracted)

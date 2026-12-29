@@ -210,6 +210,7 @@ export const en = {
   },
   citation: {
     verified: "Verified",
+    unverified: "Not checked against an ASSIST agreement",
   },
   footer: {
     note: "OpenCollege cites official sources. Confirm every deadline on the campus page before you apply.",

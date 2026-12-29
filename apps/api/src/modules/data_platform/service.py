@@ -234,7 +234,7 @@ class DataPlatformService:
         elif name == "articulation.yaml":
             transfer = record.get("transfer") or {}
             add("transfer", "tag_participates", record.get("tagParticipates") or transfer.get("tag_participates"), cited_url=override_path)
-            add("transfer", "articulation", record.get("articulation") or transfer.get("articulation") or {}, cited_url="https://assist.org/")
+            add("transfer", "articulation", record.get("articulation") or transfer.get("articulation") or {}, cited_url=override_path)
         return claims
 
     async def _publish_gold_release(self, version_tag: str, content_hash: str) -> DataReleaseDto:

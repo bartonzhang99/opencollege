@@ -94,7 +94,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
           <CitationChip
             key={citation.sourceUrl + citation.snippet}
             citation={citation}
-            verifiedLabel={t.citation.verified}
+            labels={t.citation}
           />
         ))}
       </div>
@@ -134,7 +134,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
               <h3 className="text-[16px] font-medium">{localize(item.title, locale)}</h3>
               <p className="mt-2 text-[14px] leading-7 text-mute">{localize(item.detail, locale)}</p>
               <div className="mt-3">
-                <CitationChip citation={item.citation} verifiedLabel={t.citation.verified} />
+                <CitationChip citation={item.citation} labels={t.citation} />
               </div>
             </article>
           ))}
@@ -165,7 +165,7 @@ export function SchoolDetail({ slug }: { readonly slug: string }) {
                   ))}
                 </ul>
                 <div className="mt-3">
-                  <CitationChip citation={pathway.citation} verifiedLabel={t.citation.verified} />
+                  <CitationChip citation={pathway.citation} labels={t.citation} />
                 </div>
               </article>
             ))}

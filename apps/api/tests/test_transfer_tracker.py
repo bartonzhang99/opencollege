@@ -75,7 +75,8 @@ async def test_plan_maps_de_anza_cs_articulation(client: AsyncClient) -> None:
     assert body["unit_system"] == "quarter"
     assert body["metrics"]["transferable_units_target"] == 60
     assert body["metrics"]["transferable_units_target_native"] == 90
-    assert body["major_prep"][0]["citation"]["sourceUrl"] == "https://assist.org/"
+    # No record has been matched to its agreement yet, and the student has to see that.
+    assert {item["citation"]["agreementStatus"] for item in body["major_prep"]} == {"unverified"}
 
 
 @pytest.mark.asyncio

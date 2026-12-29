@@ -2,10 +2,10 @@ import type { SourceCitation } from "@opencollege/shared";
 
 export function CitationChip({
   citation,
-  verifiedLabel,
+  labels,
 }: {
   readonly citation: SourceCitation;
-  readonly verifiedLabel: string;
+  readonly labels: { readonly verified: string; readonly unverified: string };
 }) {
   return (
     <a
@@ -16,11 +16,17 @@ export function CitationChip({
     >
       <span className="min-w-0 break-words">{citation.sourceName}</span>
       <span className="text-line">·</span>
-      <span>{citation.cycleYear}</span>
-      <span className="text-line">·</span>
-      <span className="break-words">
-        {verifiedLabel} {citation.lastVerified}
-      </span>
+      {citation.agreementStatus === "unverified" ? (
+        <span className="break-words">{labels.unverified}</span>
+      ) : (
+        <>
+          <span>{citation.cycleYear}</span>
+          <span className="text-line">·</span>
+          <span className="break-words">
+            {labels.verified} {citation.lastVerified}
+          </span>
+        </>
+      )}
     </a>
   );
 }
