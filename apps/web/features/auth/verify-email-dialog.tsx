@@ -2,7 +2,8 @@
 
 import { ApiError } from "@opencollege/api-client";
 import { useState } from "react";
-import { Dialog } from "@/components/dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import { useAuth } from "@/features/auth/auth-provider";
 import { EMAIL_CODE_LENGTH, EmailCodeField } from "@/features/auth/email-code-field";
@@ -67,13 +68,9 @@ export function VerifyEmailDialog() {
         }}
       >
         <EmailCodeField value={code} onChange={setCode} />
-        <button
-          type="submit"
-          disabled={pending}
-          className="touch inline-flex w-full items-center justify-center rounded-full bg-ink px-5 text-[16px] text-white disabled:opacity-40"
-        >
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
           {t.auth.submitVerify}
-        </button>
+        </Button>
       </form>
       <p className="mt-3 text-[14px] leading-6" role="status">
         {notice}

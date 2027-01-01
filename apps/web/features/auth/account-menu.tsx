@@ -99,16 +99,16 @@ export function AccountMenu() {
             {planLabel(user, t.account)} · {quotaText}
           </p>
           {user.email_verified ? null : (
-            <button
-              type="button"
-              className="touch mt-4 inline-flex w-full items-center justify-center rounded-full border border-line px-4 text-[14px]"
+            <Button
+              variant="secondary"
+              className="mt-4 w-full"
               onClick={() => {
                 setOpen(false);
                 openAuth("verify");
               }}
             >
               {t.account.confirmEmail}
-            </button>
+            </Button>
           )}
           <Link
             href="/pricing"

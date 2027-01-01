@@ -2,7 +2,9 @@
 
 import { ApiError } from "@opencollege/api-client";
 import { useState, type FormEvent } from "react";
-import { Dialog } from "@/components/dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { useAuth } from "@/features/auth/auth-provider";
 import { claimableProfileId } from "@/features/auth/claimable-profile";
@@ -86,40 +88,37 @@ export function ResetPasswordDialog() {
       </p>
       <form className="mt-6 space-y-4" onSubmit={(event) => void submit(event)}>
         {step === "email" ? (
-          <label className="block">
-            <span className="mb-2 block text-[13px] text-mute">{t.auth.email}</span>
-            <input
-              className="field"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
+          <Field label={t.auth.email}>
+            {(control) => (
+              <input
+                {...control}
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            )}
+          </Field>
         ) : (
           <>
             <EmailCodeField value={code} onChange={setCode} />
-            <label className="block">
-              <span className="mb-2 block text-[13px] text-mute">{t.auth.newPassword}</span>
-              <input
-                className="field"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-              <span className="mt-2 block text-[12px] text-mute">{t.auth.passwordHint}</span>
-            </label>
+            <Field label={t.auth.newPassword} hint={t.auth.passwordHint}>
+              {(control) => (
+                <input
+                  {...control}
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              )}
+            </Field>
           </>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="touch inline-flex w-full items-center justify-center rounded-full bg-ink px-5 text-[16px] text-white disabled:opacity-40"
-        >
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
           {step === "email" ? t.auth.submitSendCode : t.auth.submitReset}
-        </button>
+        </Button>
       </form>
       <button type="button" className="touch mt-4 w-full text-[14px] text-mute" onClick={goBack}>
         {step === "email" ? t.auth.backToSignIn : t.auth.sendAnotherCode}
