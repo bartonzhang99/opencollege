@@ -34,10 +34,12 @@ import {
   portfolioMutationSchema,
   portfolioWorkspaceSchema,
   renamePortfolioRequestSchema,
+  resetPasswordRequestSchema,
   transferTrackerOptionsSchema,
   transferTrackerPlanSchema,
   updateApplicationPlanTaskRequestSchema,
   updatePortfolioStepRequestSchema,
+  verifyEmailRequestSchema,
   type AddPortfolioSchoolRequestDto,
   type AddSchoolToPortfolioRequestDto,
   type ApplicationPlanDto,
@@ -46,6 +48,7 @@ import {
   type CreatePortfolioRequestDto,
   type CreatePortfolioStepRequestDto,
   type ExplorerResponseDto,
+  type ForgotPasswordRequestDto,
   type GoogleLoginRequestDto,
   type InstitutionDetailDto,
   type KbStatusResponseDto,
@@ -58,11 +61,13 @@ import {
   type SavedProfileResponseDto,
   type SaveTransferProgressRequestDto,
   type RenamePortfolioRequestDto,
+  type ResetPasswordRequestDto,
   type SetupApplicationPlanRequestDto,
   type TransferTrackerOptionsDto,
   type TransferTrackerPlanDto,
   type UpdateApplicationPlanTaskRequestDto,
   type UpdatePortfolioStepRequestDto,
+  type VerifyEmailRequestDto,
 } from "./schemas";
 import type { TokenStorage } from "./token-storage";
 
@@ -226,6 +231,34 @@ export class OpenCollegeClient {
     const session = await this.request("/api/auth/google", authSessionSchema, {
       method: "POST",
       body,
+      auth: false,
+      retryOnUnauthorized: false,
+    });
+    await this.persistSession(session);
+    return session;
+  }
+
+  async sendVerificationCode(): Promise<void> {
+    await this.request("/api/auth/email/send-code", z.null(), { method: "POST" });
+  }
+
+  verifyEmail(input: VerifyEmailRequestDto): Promise<AuthUser> {
+    return this.post("/api/auth/email/verify", verifyEmailRequestSchema.parse(input), authUserSchema);
+  }
+
+  async requestPasswordReset(input: ForgotPasswordRequestDto): Promise<void> {
+    await this.request("/api/auth/password/forgot", z.null(), {
+      method: "POST",
+      body: input,
+      auth: false,
+      retryOnUnauthorized: false,
+    });
+  }
+
+  async resetPassword(input: ResetPasswordRequestDto): Promise<AuthSession> {
+    const session = await this.request("/api/auth/password/reset", authSessionSchema, {
+      method: "POST",
+      body: resetPasswordRequestSchema.parse(input),
       auth: false,
       retryOnUnauthorized: false,
     });

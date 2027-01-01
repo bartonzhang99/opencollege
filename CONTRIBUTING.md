@@ -79,7 +79,7 @@ pnpm typecheck
 pnpm test:ts
 ```
 
-The browser tests in `apps/web/e2e` run the built web app against the real API. Ports 3000 and 8000 must be free:
+The browser tests in `apps/web/e2e` run the built web app against the real API. Ports 3000, 8000 and 8025 must be free:
 
 ```bash
 pnpm --filter @opencollege/web exec playwright install chromium   # once

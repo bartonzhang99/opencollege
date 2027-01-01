@@ -37,6 +37,13 @@ const ENDPOINTS: readonly Endpoint[] = [
     "post /api/auth/google",
     { request: schemas.googleLoginRequestSchema, response: authSessionSchema },
   ],
+  ["post /api/auth/email/send-code", {}],
+  ["post /api/auth/email/verify", { request: schemas.verifyEmailRequestSchema, response: authUserSchema }],
+  ["post /api/auth/password/forgot", { request: schemas.forgotPasswordRequestSchema }],
+  [
+    "post /api/auth/password/reset",
+    { request: schemas.resetPasswordRequestSchema, response: authSessionSchema },
+  ],
   ["post /api/auth/refresh", { response: tokenRefreshSchema }],
   ["post /api/auth/logout", {}],
   ["get /api/auth/me", { response: authUserSchema }],

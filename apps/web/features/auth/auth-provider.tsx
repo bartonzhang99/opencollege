@@ -20,7 +20,7 @@ import { api, onSessionEnded } from "@/lib/api";
 import { currentOwner, PERSONAL_KEY, setCurrentOwner, VISITOR } from "@/lib/owner";
 import { clearProfile, saveProfile, saveProfileId } from "@/lib/profile-store";
 
-type AuthMode = "signin" | "signup";
+type AuthMode = "signin" | "signup" | "reset" | "verify";
 
 const RECONNECT_DELAYS_MS = [2_000, 5_000, 15_000, 30_000];
 
