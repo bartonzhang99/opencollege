@@ -31,10 +31,11 @@ async def database_url(tmp_path: Path) -> AsyncIterator[str]:
 @pytest.fixture
 async def client(database_url: str) -> AsyncIterator[AsyncClient]:
     from src import db as db_module
-    from src.api.deps import counselor_rate_limit_service
+    from src.api.deps import counselor_rate_limit_service, email_visitors
     from src.main import app
 
     counselor_rate_limit_service().reset()
+    email_visitors().reset()
     await db_module.engine.dispose()
     db_module.configure_engine(database_url)
 
@@ -44,4 +45,5 @@ async def client(database_url: str) -> AsyncIterator[AsyncClient]:
             yield async_client
 
     counselor_rate_limit_service().reset()
+    email_visitors().reset()
     await db_module.engine.dispose()

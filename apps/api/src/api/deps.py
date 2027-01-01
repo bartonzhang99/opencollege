@@ -50,9 +50,11 @@ from src.services.rate_limit import CounselorRateLimitService
 from src.services.roadmap import RoadmapService
 from src.services.transfer_eligibility import TransferEligibilityService
 from src.shared.history import record_changes_as
+from src.shared.rate_limit import SlidingWindow
 
 bearer_scheme = HTTPBearer(auto_error=False)
 _counselor_rate_limiter = CounselorRateLimitService()
+_email_visitors = SlidingWindow()
 
 
 def institution_repo(session: AsyncSession = Depends(get_session)) -> InstitutionRepository:
@@ -126,11 +128,16 @@ def email_sender() -> EmailSender:
     )
 
 
+def email_visitors() -> SlidingWindow:
+    return _email_visitors
+
+
 def email_code_service(
     codes: EmailCodeRepository = Depends(email_code_repo),
     sender: EmailSender = Depends(email_sender),
+    visitors: SlidingWindow = Depends(email_visitors),
 ) -> EmailCodeService:
-    return EmailCodeService(codes, sender)
+    return EmailCodeService(codes, sender, visitors)
 
 
 def profile_service(

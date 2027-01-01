@@ -62,7 +62,7 @@ export const zhHans: Messages = {
     verifyLater: "稍后再说",
     codeSent: "新的验证码已发送。也请查看垃圾邮件箱。",
     invalidCode: "验证码不正确或已过期。请检查，或重新获取。",
-    codeTooSoon: "你刚刚获取过验证码，请稍等一段时间再试。",
+    codeTooSoon: "获取验证码的次数过多，请稍后再试。",
     emailNotSent: "邮件未能发送，请几分钟后再试。",
   },
   account: {

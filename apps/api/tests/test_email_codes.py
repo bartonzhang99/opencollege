@@ -308,3 +308,40 @@ async def test_codes_reach_the_log_only_when_allowed(
     assert not isinstance(sender, LogEmailSender)
     with pytest.raises(EmailDeliveryError):
         await sender.send(MESSAGE)
+
+
+async def test_one_visitor_has_a_daily_limit(
+    client: AsyncClient, mailbox: FakeEmailSender, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "email_visitor_daily_limit", 1)
+    assert (await forgot(client)).status_code == 204
+    refused = await forgot(client)
+    assert refused.status_code == 429
+    assert int(refused.headers["Retry-After"]) > 3600
+
+
+async def test_one_visitor_triggers_a_limited_number_of_emails(
+    client: AsyncClient, mailbox: FakeEmailSender, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "email_visitor_hourly_limit", 2)
+    monkeypatch.setattr(settings, "client_ip_header", "CF-Connecting-IP")
+    client.headers["CF-Connecting-IP"] = "203.0.113.1"
+    await register(client)
+    # An unknown email counts too, or the limit would show which emails have an account.
+    assert (await forgot(client, "nobody@example.com")).status_code == 204
+    for email in (EMAIL, "nobody@example.com"):
+        refused = await forgot(client, email)
+        assert refused.status_code == 429
+        assert 0 < int(refused.headers["Retry-After"]) <= 3600
+
+    # Signing up still works, without the email.
+    other = await client.post("/api/auth/register", json={"email": "b@example.com", "password": PASSWORD})
+    assert other.status_code == 201
+    assert [email.to for email in mailbox.sent] == [EMAIL]
+    headers = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    assert (await client.post("/api/auth/email/send-code", headers=headers)).status_code == 429
+
+    # Another visitor is not affected, and the refused request did not use up the account's minute.
+    client.headers["CF-Connecting-IP"] = "203.0.113.2"
+    assert (await client.post("/api/auth/email/send-code", headers=headers)).status_code == 204
+    assert mailbox.sent[-1].to == "b@example.com"
