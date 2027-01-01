@@ -8,6 +8,7 @@ export type PlanTier = "free" | "pro_monthly" | "cycle_pass";
 export type AuthUser = {
   readonly id: string;
   readonly email: string;
+  readonly email_verified: boolean;
   readonly display_name: string | null;
   readonly preferred_locale: Locale;
   readonly plan_tier: PlanTier;

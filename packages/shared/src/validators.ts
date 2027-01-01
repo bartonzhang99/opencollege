@@ -7,6 +7,7 @@ export const planTierSchema = z.enum(["free", "pro_monthly", "cycle_pass"]);
 export const authUserSchema = z.object({
   id: z.string().min(1),
   email: z.string().email(),
+  email_verified: z.boolean(),
   display_name: z.string().nullable(),
   preferred_locale: localeSchema,
   plan_tier: planTierSchema,

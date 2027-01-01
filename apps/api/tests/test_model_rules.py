@@ -40,9 +40,10 @@ HISTORY_IDS = {"entity_id"}
 NOT_TRACKED = {
     "application_plans": "due to be replaced by portfolios",
     "application_plan_tasks": "due to be replaced by portfolios",
+    "email_codes": "short-lived",
     "refresh_tokens": "short-lived",
 }
-FIXED_VALUES = re.compile(r"^(status|stage|scope|tier|pathway|plan_tier|preferred_locale)$")
+FIXED_VALUES = re.compile(r"^(status|stage|scope|tier|pathway|plan_tier|preferred_locale|purpose)$")
 
 
 def _checked_columns(table: Table) -> set[str]:

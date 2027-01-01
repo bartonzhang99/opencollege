@@ -4,14 +4,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.config import settings
 from src.db import get_session
+from src.integrations.email.log_sender import LogEmailSender
+from src.integrations.email.sender import EmailSender
 from src.integrations.google_auth.wrapper import GoogleAuthVerifier, GoogleAuthWrapper
+from src.integrations.resend.wrapper import ResendEmailWrapper
 from src.modules.application_plan.orchestrator import ApplicationPlanOrchestrator
 from src.modules.application_plan.repository import ApplicationPlanRepository, ApplicationPlanTaskRepository
 from src.modules.application_plan.service import ApplicationPlanService
 from src.modules.auth.dtos.user import UserDto
 from src.modules.auth.orchestrator import AuthOrchestrator
-from src.modules.auth.repository import RefreshTokenRepository, UserRepository
-from src.modules.auth.service import AuthService
+from src.modules.auth.repository import EmailCodeRepository, RefreshTokenRepository, UserRepository
+from src.modules.auth.service import AuthService, EmailCodeService
 from src.modules.data_platform.orchestrator import DataPlatformOrchestrator
 from src.modules.data_platform.repository import DataPlatformRepository
 from src.modules.data_platform.service import DataPlatformService
@@ -76,6 +79,10 @@ def refresh_token_repo(session: AsyncSession = Depends(get_session)) -> RefreshT
     return RefreshTokenRepository(session)
 
 
+def email_code_repo(session: AsyncSession = Depends(get_session)) -> EmailCodeRepository:
+    return EmailCodeRepository(session)
+
+
 def student_profile_repo(session: AsyncSession = Depends(get_session)) -> StudentProfileRepository:
     return StudentProfileRepository(session)
 
@@ -107,6 +114,23 @@ def auth_service(
     google_auth: GoogleAuthVerifier = Depends(google_auth_verifier),
 ) -> AuthService:
     return AuthService(users, refresh_tokens, google_auth)
+
+
+def email_sender() -> EmailSender:
+    if not settings.resend_api_key.strip() and settings.email_log_without_key:
+        return LogEmailSender()
+    return ResendEmailWrapper(
+        api_key=settings.resend_api_key,
+        sender=settings.email_from,
+        base_url=settings.resend_base_url,
+    )
+
+
+def email_code_service(
+    codes: EmailCodeRepository = Depends(email_code_repo),
+    sender: EmailSender = Depends(email_sender),
+) -> EmailCodeService:
+    return EmailCodeService(codes, sender)
 
 
 def profile_service(
@@ -165,8 +189,9 @@ def auth_orchestrator(
     session: AsyncSession = Depends(get_session),
     auth: AuthService = Depends(auth_service),
     profiles: ProfileService = Depends(profile_service),
+    codes: EmailCodeService = Depends(email_code_service),
 ) -> AuthOrchestrator:
-    return AuthOrchestrator(session, auth, profiles)
+    return AuthOrchestrator(session, auth, profiles, codes)
 
 
 def profile_orchestrator(
