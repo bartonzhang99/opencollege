@@ -8,8 +8,13 @@ import type {
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LoadError } from "@/components/load-error";
+import { Card, cardClass } from "@/components/ui/card";
+import { ErrorText } from "@/components/ui/error-text";
+import { Field } from "@/components/ui/field";
+import { LoadError } from "@/components/ui/load-error";
+import { ToggleButton } from "@/components/ui/toggle-button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { SignInPrompt } from "@/features/auth/sign-in-prompt";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
 import { loadProfileId, saveProfileId } from "@/lib/profile-store";
@@ -27,7 +32,7 @@ const SAVE_DELAY_MS = 220;
 
 export function TransferTrackerView() {
   const { t, locale } = useLanguage();
-  const { user, ready, signedOut, openAuth } = useAuth();
+  const { user, ready } = useAuth();
   const [options, setOptions] = useState<TransferTrackerOptionsDto | null>(null);
   const [plan, setPlan] = useState<TransferTrackerPlanDto | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -217,135 +222,130 @@ export function TransferTrackerView() {
     <div className="page fade-up overflow-x-clip">
       <h1 className="page-title">{t.transfer.title}</h1>
       <p className="mt-3 max-w-2xl text-[15px] leading-7 text-mute">{t.transfer.subtitle}</p>
-      <div className="mt-5 rounded-3xl border border-line bg-white px-5 py-4">
+      <Card padding="compact" className="mt-5">
         <p className="text-[14px] leading-6">{t.portfolio.transferBanner}</p>
         <Link href="/plan" className="touch mt-3 inline-flex items-center text-[14px] underline">
           {t.portfolio.openPlan}
         </Link>
-      </div>
+      </Card>
 
-      {signedOut ? (
-        <div className="mt-6 rounded-3xl border border-line bg-white px-4 py-4 sm:px-5">
-          <p className="text-[15px] leading-6">{t.transfer.signInPrompt}</p>
-          <button
-            type="button"
-            onClick={() => openAuth("signup")}
-            className="touch mt-3 inline-flex items-center rounded-full bg-ink px-4 text-[14px] text-white"
-          >
-            {t.transfer.signInAction}
-          </button>
-        </div>
-      ) : null}
+      <SignInPrompt
+        message={t.transfer.signInPrompt}
+        action={t.transfer.signInAction}
+        className="mt-6"
+      />
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <label className="block min-w-0">
-          <span className="mb-2 block text-[13px] text-mute">{t.transfer.college}</span>
-          <select
-            className="field"
-            value={plan.cc_id}
-            onChange={(event) => {
-              void changeSelection({ ccId: event.target.value });
-            }}
-          >
-            {options.community_colleges.map((item) => (
-              <option key={item.id} value={item.id}>
-                {localize(item.name, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block min-w-0">
-          <span className="mb-2 block text-[13px] text-mute">{t.transfer.major}</span>
-          <select
-            className="field"
-            value={plan.major_slug}
-            onChange={(event) => {
-              void changeSelection({ major: event.target.value });
-            }}
-          >
-            {options.majors.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {localize(item.name, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block min-w-0">
-          <span className="mb-2 block text-[13px] text-mute">{t.transfer.gpa}</span>
-          <input
-            className="field"
-            type="number"
-            min={0}
-            max={4}
-            step={0.01}
-            inputMode="decimal"
-            value={gpaText}
-            onChange={(event) => {
-              const raw = event.target.value;
-              setGpaText(raw);
-              if (raw.trim() === "") {
-                return;
-              }
-              const value = Number(raw);
-              if (!Number.isFinite(value)) {
-                return;
-              }
-              const clamped = Math.min(4, Math.max(0, value));
-              if (clamped !== value) {
+        <Field label={t.transfer.college} className="min-w-0">
+          {(control) => (
+            <select
+              {...control}
+              value={plan.cc_id}
+              onChange={(event) => {
+                void changeSelection({ ccId: event.target.value });
+              }}
+            >
+              {options.community_colleges.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {localize(item.name, locale)}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label={t.transfer.major} className="min-w-0">
+          {(control) => (
+            <select
+              {...control}
+              value={plan.major_slug}
+              onChange={(event) => {
+                void changeSelection({ major: event.target.value });
+              }}
+            >
+              {options.majors.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {localize(item.name, locale)}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label={t.transfer.gpa} className="min-w-0">
+          {(control) => (
+            <input
+              {...control}
+              type="number"
+              min={0}
+              max={4}
+              step={0.01}
+              inputMode="decimal"
+              value={gpaText}
+              onChange={(event) => {
+                const raw = event.target.value;
+                setGpaText(raw);
+                if (raw.trim() === "") {
+                  return;
+                }
+                const value = Number(raw);
+                if (!Number.isFinite(value)) {
+                  return;
+                }
+                const clamped = Math.min(4, Math.max(0, value));
+                if (clamped !== value) {
+                  setGpaText(String(clamped));
+                }
+                updatePlan((current) => ({
+                  ...current,
+                  current_gpa: clamped,
+                }));
+              }}
+              onBlur={() => {
+                const value = Number(gpaText);
+                const clamped = Number.isFinite(value) ? Math.min(4, Math.max(0, value)) : 0;
                 setGpaText(String(clamped));
-              }
-              updatePlan((current) => ({
-                ...current,
-                current_gpa: clamped,
-              }));
-            }}
-            onBlur={() => {
-              const value = Number(gpaText);
-              const clamped = Number.isFinite(value) ? Math.min(4, Math.max(0, value)) : 0;
-              setGpaText(String(clamped));
-              updatePlan((current) => ({ ...current, current_gpa: clamped }));
-            }}
-          />
-        </label>
-        <label className="block min-w-0 sm:col-span-2 lg:col-span-2">
-          <span className="mb-2 block text-[13px] text-mute">
-            {t.transfer.units} · {plan.unit_system === "quarter" ? t.transfer.unitsQuarter : t.transfer.unitsSemester}
-          </span>
-          <input
-            className="field"
-            type="number"
-            min={0}
-            max={200}
-            step={0.5}
-            inputMode="decimal"
-            value={unitsText}
-            onChange={(event) => {
-              const raw = event.target.value;
-              setUnitsText(raw);
-              if (raw.trim() === "") {
-                return;
-              }
-              const value = Number(raw);
-              if (!Number.isFinite(value)) {
-                return;
-              }
-              const clamped = Math.min(200, Math.max(0, value));
-              if (clamped !== value) {
+                updatePlan((current) => ({ ...current, current_gpa: clamped }));
+              }}
+            />
+          )}
+        </Field>
+        <Field label={`${t.transfer.units} · ${plan.unit_system === "quarter" ? t.transfer.unitsQuarter : t.transfer.unitsSemester}`} className="min-w-0 sm:col-span-2 lg:col-span-2">
+          {(control) => (
+            <input
+              {...control}
+              type="number"
+              min={0}
+              max={200}
+              step={0.5}
+              inputMode="decimal"
+              value={unitsText}
+              onChange={(event) => {
+                const raw = event.target.value;
+                setUnitsText(raw);
+                if (raw.trim() === "") {
+                  return;
+                }
+                const value = Number(raw);
+                if (!Number.isFinite(value)) {
+                  return;
+                }
+                const clamped = Math.min(200, Math.max(0, value));
+                if (clamped !== value) {
+                  setUnitsText(String(clamped));
+                }
+                updatePlan((current) => ({
+                  ...current,
+                  completed_transferable_units: clamped,
+                }));
+              }}
+              onBlur={() => {
+                const value = Number(unitsText);
+                const clamped = Number.isFinite(value) ? Math.min(200, Math.max(0, value)) : 0;
                 setUnitsText(String(clamped));
-              }
-              updatePlan((current) => ({
-                ...current,
-                completed_transferable_units: clamped,
-              }));
-            }}
-            onBlur={() => {
-              const value = Number(unitsText);
-              const clamped = Number.isFinite(value) ? Math.min(200, Math.max(0, value)) : 0;
-              setUnitsText(String(clamped));
-              updatePlan((current) => ({ ...current, completed_transferable_units: clamped }));
-            }}
-          />
-        </label>
+                updatePlan((current) => ({ ...current, completed_transferable_units: clamped }));
+              }}
+            />
+          )}
+        </Field>
       </section>
 
       <p className="mt-3 text-[13px] leading-6 text-mute">
@@ -356,29 +356,19 @@ export function TransferTrackerView() {
       <fieldset className="mt-5 min-w-0">
         <legend className="mb-2 text-[13px] text-mute">{t.transfer.targets}</legend>
         <div className="flex flex-wrap gap-2">
-          {options.campuses.map((campus) => {
-            const active = selectedTargets.has(campus.id);
-            return (
-              <button
-                key={campus.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggleTarget(campus.id)}
-                className={`touch rounded-full px-3 text-[13px] ${
-                  active ? "bg-ink text-white" : "border border-line bg-white text-ink"
-                }`}
-              >
-                {localize(campus.name, locale)}
-              </button>
-            );
-          })}
+          {options.campuses.map((campus) => (
+            <ToggleButton
+              key={campus.id}
+              size="sm"
+              pressed={selectedTargets.has(campus.id)}
+              onClick={() => toggleTarget(campus.id)}
+            >
+              {localize(campus.name, locale)}
+            </ToggleButton>
+          ))}
         </div>
       </fieldset>
-      {selectionFailed ? (
-        <p className="mt-3 text-[14px]" role="alert">
-          {t.transfer.saveError}
-        </p>
-      ) : null}
+      <ErrorText className="mt-3">{selectionFailed ? t.transfer.saveError : null}</ErrorText>
 
       <section className="mt-8 grid gap-3 sm:grid-cols-3">
         <MetricCard
@@ -404,18 +394,14 @@ export function TransferTrackerView() {
         />
       </section>
 
-      {saveFailed ? (
-        <p className="mt-4 text-[14px] text-ink" role="alert">
-          {t.transfer.saveError}
-        </p>
-      ) : null}
+      <ErrorText className="mt-4">{saveFailed ? t.transfer.saveError : null}</ErrorText>
 
       <section className="mt-10">
         <h2 className="text-[22px] font-semibold tracking-tight">{t.transfer.majorPrep}</h2>
         <p className="mt-2 text-[13px] text-mute">{t.transfer.cycleStatus}</p>
         <div className="mt-4 grid gap-3">
           {plan.major_prep.map((item) => (
-            <div key={item.id} className="min-w-0 rounded-3xl border border-line bg-white">
+            <Card key={item.id} padding="none" className="min-w-0">
               <button
                 type="button"
                 onClick={() => updatePlan((current) => cycleCourse(current, item.id), true)}
@@ -444,7 +430,7 @@ export function TransferTrackerView() {
                 </a>
                 {item.citation.agreementStatus === "unverified" ? ` · ${t.citation.unverified}` : null}
               </p>
-            </div>
+            </Card>
           ))}
         </div>
       </section>
@@ -457,7 +443,10 @@ export function TransferTrackerView() {
               key={area.id}
               type="button"
               onClick={() => updatePlan((current) => cycleCalGetcArea(current, area.id), true)}
-              className="touch flex w-full min-w-0 items-center justify-between gap-3 rounded-3xl border border-line bg-white px-4 py-4 text-left sm:px-5"
+              className={cardClass({
+                padding: "compact",
+                className: "touch flex w-full min-w-0 items-center justify-between gap-3 text-left",
+              })}
             >
               <span className="min-w-0">
                 <span className="block text-[12px] text-mute">
@@ -484,10 +473,7 @@ export function TransferTrackerView() {
         <h2 className="text-[22px] font-semibold tracking-tight">{t.transfer.tag}</h2>
         <div className="mt-4 grid gap-3">
           {plan.tag_evaluations.map((evaluation) => (
-            <article
-              key={evaluation.campus_id}
-              className="rounded-3xl border border-line bg-white px-4 py-4 sm:px-5"
-            >
+            <Card as="article" key={evaluation.campus_id} padding="compact">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[16px] font-medium">{localize(evaluation.campus_name, locale)}</h3>
                 <span className={`rounded-full px-3 py-1 text-[12px] ${tagTone(evaluation.status)}`}>
@@ -509,7 +495,7 @@ export function TransferTrackerView() {
               >
                 {evaluation.citation.sourceName}
               </a>
-            </article>
+            </Card>
           ))}
         </div>
       </section>
@@ -527,10 +513,10 @@ function MetricCard({
   readonly detail: string;
 }) {
   return (
-    <article className="rounded-3xl border border-line bg-white px-4 py-5 sm:px-5">
+    <Card as="article" padding="compact">
       <p className="text-[13px] text-mute">{label}</p>
       <p className="mt-2 text-[32px] font-semibold tracking-tight">{value}</p>
       <p className="mt-1 text-[13px] text-mute">{detail}</p>
-    </article>
+    </Card>
   );
 }

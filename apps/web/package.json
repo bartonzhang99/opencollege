@@ -14,6 +14,7 @@
     "@opencollege/api-client": "workspace:*",
     "@opencollege/i18n": "workspace:*",
     "@opencollege/shared": "workspace:*",
+    "@tanstack/react-query": "~5.108.11",
     "next": "^15.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

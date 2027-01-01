@@ -1,10 +1,13 @@
 "use client";
 
-import type { InstitutionSummaryDto } from "@opencollege/api-client";
 import { localize, type Track } from "@opencollege/shared";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
-import { LoadError } from "@/components/load-error";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ErrorText } from "@/components/ui/error-text";
+import { Field } from "@/components/ui/field";
+import { LoadError } from "@/components/ui/load-error";
+import { useSchools } from "@/features/catalog/queries";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/fill";
@@ -30,20 +33,10 @@ export function OnboardingFlow() {
   const [track, setTrack] = useState<Track | null>(null);
   const [form, setForm] = useState<ProfileForm>(EMPTY_PROFILE_FORM);
   const [problems, setProblems] = useState<ProfileProblems>({});
-  const [schools, setSchools] = useState<readonly InstitutionSummaryDto[]>([]);
-  const [schoolsFailed, setSchoolsFailed] = useState(false);
+  const { data: catalog, isError: schoolsFailed, refetch: loadSchools } = useSchools();
+  const schools = catalog?.institutions ?? [];
   const [saveFailed, setSaveFailed] = useState(false);
   const [pending, setPending] = useState(false);
-
-  const loadSchools = useCallback(() => {
-    setSchoolsFailed(false);
-    api()
-      .explore()
-      .then((result) => setSchools(result.institutions))
-      .catch(() => setSchoolsFailed(true));
-  }, []);
-
-  useEffect(loadSchools, [loadSchools]);
 
   const colleges = schools.filter((school) => school.kind === "community_college");
   const targetChoices = schools.filter(
@@ -131,7 +124,6 @@ export function OnboardingFlow() {
           value={form[field]}
           onChange={(event) => update({ [field]: event.target.value })}
           placeholder={fill(t.start.example, { value: example })}
-          className="field"
           inputMode={inputMode}
         />
       )}
@@ -149,7 +141,6 @@ export function OnboardingFlow() {
           {...control}
           value={form[field]}
           onChange={(event) => update({ [field]: event.target.value })}
-          className="field"
         >
           <option value="" disabled>
             {t.start.choose}
@@ -169,6 +160,9 @@ export function OnboardingFlow() {
     t.start.major,
     Object.entries(t.majors).map(([value, label]) => ({ value, label })),
   );
+
+  const incomplete = Object.keys(problems).length > 0 ? t.start.error : null;
+  const formMessage = saveFailed ? t.start.saveError : incomplete;
 
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-10 fade-up md:py-16">
@@ -261,72 +255,36 @@ export function OnboardingFlow() {
       {schoolsFailed && step > 1 ? (
         <LoadError message={t.start.loadError} onRetry={loadSchools} />
       ) : null}
-      {Object.keys(problems).length > 0 || saveFailed ? (
-        <p className="mt-6 text-[14px]" role="alert">
-          {saveFailed ? t.start.saveError : t.start.error}
-        </p>
-      ) : null}
+      <ErrorText className="mt-6">{formMessage}</ErrorText>
 
       <div className="cta-row mt-8">
         {step > 1 ? (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="lg"
             onClick={() => setStep(step === 3 ? 2 : 1)}
-            className="rounded-full border border-line px-5 text-[15px]"
           >
             {t.start.back}
-          </button>
+          </Button>
         ) : null}
         {step < 3 ? (
-          <button
-            type="button"
+          <Button
+            size="lg"
             disabled={!track}
             onClick={() => (step === 1 ? setStep(2) : leaveProfileStep())}
-            className="rounded-full bg-ink px-5 text-[15px] text-white disabled:opacity-40"
           >
             {t.start.next}
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
+          <Button
+            size="lg"
             disabled={pending}
             onClick={() => void submit()}
-            className="rounded-full bg-ink px-5 text-[15px] text-white disabled:opacity-40"
           >
             {t.start.finish}
-          </button>
+          </Button>
         )}
       </div>
-    </div>
-  );
-}
-
-function Field({
-  label,
-  error,
-  children,
-}: {
-  readonly label: string;
-  readonly error: string | undefined;
-  readonly children: (control: {
-    readonly id: string;
-    readonly "aria-invalid": boolean;
-    readonly "aria-describedby": string | undefined;
-  }) => ReactNode;
-}) {
-  const id = useId();
-  const errorId = `${id}-error`;
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-[13px] text-mute">
-        {label}
-      </label>
-      {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error ? errorId : undefined })}
-      {error ? (
-        <p id={errorId} className="mt-2 text-[13px]">
-          {error}
-        </p>
-      ) : null}
     </div>
   );
 }

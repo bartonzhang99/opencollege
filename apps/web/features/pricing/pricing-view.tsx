@@ -1,42 +1,27 @@
 "use client";
 
-import type { PricingResponseDto } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { LoadError } from "@/components/load-error";
-import { api } from "@/lib/api";
+import { buttonClass } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { LoadError } from "@/components/ui/load-error";
+import { usePricing } from "@/features/catalog/queries";
 import { useLanguage } from "@/features/language/language-provider";
 
 export function PricingView() {
   const { t, locale } = useLanguage();
-  const [data, setData] = useState<PricingResponseDto | null>(null);
-
-  const [failed, setFailed] = useState(false);
-
-  const load = useCallback(() => {
-    setFailed(false);
-    api()
-      .pricing()
-      .then(setData)
-      .catch(() => setFailed(true));
-  }, []);
-
-  useEffect(load, [load]);
+  const { data, isError, refetch } = usePricing();
 
   return (
     <div className="page fade-up">
       <h1 className="page-title">{t.pricing.title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">{t.pricing.subtitle}</p>
       <p className="mt-3 text-[13px] leading-6 text-mute">{t.pricing.agency}</p>
-      {failed ? <LoadError onRetry={load} /> : null}
+      {isError ? <LoadError onRetry={refetch} /> : null}
 
       <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
         {data?.plans.map((plan) => (
-          <article
-            key={plan.id}
-            className={`rounded-3xl border bg-white p-5 md:p-6 ${plan.id === "cycle" ? "border-ink" : "border-line"}`}
-          >
+          <Card as="article" key={plan.id} padding="large" highlighted={plan.id === "cycle"}>
             {plan.id === "cycle" ? (
               <p className="text-[11px] uppercase tracking-wide text-mute">{t.pricing.best}</p>
             ) : (
@@ -60,13 +45,15 @@ export function PricingView() {
             </p>
             <Link
               href={plan.id === "free" ? "/explore" : "/start"}
-              className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 text-[15px] ${
-                plan.id === "cycle" ? "bg-ink text-white" : "border border-line"
-              }`}
+              className={buttonClass({
+                variant: plan.id === "cycle" ? "primary" : "secondary",
+                size: "lg",
+                className: "mt-6 w-full",
+              })}
             >
               {plan.id === "free" ? t.pricing.ctaFree : t.pricing.ctaPaid}
             </Link>
-          </article>
+          </Card>
         ))}
       </div>
     </div>

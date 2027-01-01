@@ -4,31 +4,32 @@ import {
   PORTFOLIO_NAME_MAX_LENGTH,
   PORTFOLIO_SCHOOLS_MAX,
   type ApplicationPlanPathway,
-  type PortfolioDashboardDto,
   type PortfolioMutationDto,
   type PortfolioQuickWinDto,
 } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { Dialog } from "@/components/dialog";
-import { LoadError } from "@/components/load-error";
-import { ProgressMeter } from "@/components/progress-meter";
-import { useAuth } from "@/features/auth/auth-provider";
+import { useCallback, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, cardClass } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
+import { ErrorText } from "@/components/ui/error-text";
+import { Field } from "@/components/ui/field";
+import { LoadError } from "@/components/ui/load-error";
+import { ProgressMeter } from "@/components/ui/progress-meter";
+import { Toast } from "@/components/ui/toast";
+import { SignInPrompt } from "@/features/auth/sign-in-prompt";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/fill";
-import { loadProfileId, saveProfileId } from "@/lib/profile-store";
 import { CourseRoadmapSection } from "./course-roadmap";
 import { formatPortfolioDate } from "./format";
+import { usePortfolioChange, usePortfolios } from "./queries";
 
 export function PortfolioDashboard() {
   const { t, locale } = useLanguage();
-  const { user, ready, signedOut, openAuth } = useAuth();
-  const userId = user?.id;
-  const [dashboard, setDashboard] = useState<PortfolioDashboardDto | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const { data: dashboard, isError, refetch } = usePortfolios();
+  const changePortfolio = usePortfolioChange();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -37,65 +38,18 @@ export function PortfolioDashboard() {
   const [burst, setBurst] = useState(false);
   const [name, setName] = useState("");
   const [pathway, setPathway] = useState<ApplicationPlanPathway>("ca_cc_transfer");
-  const [entryTerm, setEntryTerm] = useState("Fall 2028");
+  const [entryTerm, setEntryTerm] = useState("");
   const [majorSlug, setMajorSlug] = useState("computer-science");
   const [ccId, setCcId] = useState("de-anza");
   const [selected, setSelected] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (!toast) {
-      return;
-    }
-    const timer = window.setTimeout(() => setToast(null), 4200);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-
-  useEffect(() => {
-    if (!ready) {
-      return;
-    }
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const profileId = loadProfileId() ?? undefined;
-        const loaded = await api().getPortfolios(profileId);
-        if (cancelled) {
-          return;
-        }
-        setDashboard(loaded);
-        if (loaded.profile_id) {
-          saveProfileId(loaded.profile_id);
-        }
-        const firstTerm = loaded.options.entry_terms[0];
-        if (firstTerm) {
-          setEntryTerm(firstTerm);
-        }
-        setLoadFailed(false);
-      } catch {
-        if (!cancelled) {
-          setLoadFailed(true);
-        }
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [ready, userId, loadAttempt]);
+  const clearToast = useCallback(() => setToast(null), []);
 
   const schoolChoices = useMemo(() => {
     return (dashboard?.options.schools ?? []).filter((school) => school.pathways.includes(pathway));
   }, [dashboard, pathway]);
 
-  const remember = (next: PortfolioDashboardDto) => {
-    setDashboard(next);
-    if (next.profile_id) {
-      saveProfileId(next.profile_id);
-    }
-  };
-
   const celebrate = (mutation: PortfolioMutationDto, quick: PortfolioQuickWinDto | null) => {
-    remember(mutation.dashboard);
     if (mutation.unlocked_milestone_keys.length > 0) {
       const milestone = mutation.dashboard.milestones.find((item) =>
         mutation.unlocked_milestone_keys.includes(item.key),
@@ -119,19 +73,16 @@ export function PortfolioDashboard() {
     }
   };
 
+  const chosenTerm = entryTerm || (dashboard?.options.entry_terms[0] ?? "");
+
   const actOnQuickWin = async (quick: PortfolioQuickWinDto) => {
-    if (!dashboard) {
-      return;
-    }
     const nextStatus = quick.action === "start" ? "in_progress" : "done";
     setPending(true);
     setSaveError(null);
     try {
-      const profileId = dashboard.profile_id ?? loadProfileId() ?? undefined;
-      const saved = await api().updatePortfolioStep(quick.portfolio_id, quick.step_id, {
-        ...(profileId ? { profile_id: profileId } : {}),
-        status: nextStatus,
-      });
+      const saved = await changePortfolio((profile) =>
+        api().updatePortfolioStep(quick.portfolio_id, quick.step_id, { ...profile, status: nextStatus }),
+      );
       celebrate(saved, quick);
     } catch {
       setSaveError(t.portfolio.saveError);
@@ -141,9 +92,6 @@ export function PortfolioDashboard() {
   };
 
   const createPortfolio = async () => {
-    if (!dashboard) {
-      return;
-    }
     if (!name.trim()) {
       setCreateError(t.portfolio.nameRequired);
       return;
@@ -155,17 +103,17 @@ export function PortfolioDashboard() {
     setPending(true);
     setCreateError(null);
     try {
-      const profileId = dashboard.profile_id ?? loadProfileId() ?? undefined;
-      const saved = await api().createPortfolio({
-        ...(profileId ? { profile_id: profileId } : {}),
-        name: name.trim(),
-        pathway,
-        entry_term: entryTerm,
-        major_slug: majorSlug,
-        school_ids: selected,
-        ...(pathway === "ca_cc_transfer" ? { cc_id: ccId } : {}),
-      });
-      remember(saved.dashboard);
+      await changePortfolio((profile) =>
+        api().createPortfolio({
+          ...profile,
+          name: name.trim(),
+          pathway,
+          entry_term: chosenTerm,
+          major_slug: majorSlug,
+          school_ids: selected,
+          ...(pathway === "ca_cc_transfer" ? { cc_id: ccId } : {}),
+        }),
+      );
       setCreating(false);
       setName("");
       setSelected([]);
@@ -176,14 +124,11 @@ export function PortfolioDashboard() {
     }
   };
 
-  if (loadFailed) {
+  if (isError) {
     return (
       <div className="page">
         <h1 className="page-title">{t.portfolio.title}</h1>
-        <LoadError
-          message={t.portfolio.error}
-          onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
-        />
+        <LoadError message={t.portfolio.error} onRetry={refetch} />
       </div>
     );
   }
@@ -211,7 +156,7 @@ export function PortfolioDashboard() {
       </div>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">{t.portfolio.subtitle}</p>
 
-      <section className="mt-6 rounded-3xl border border-line bg-white p-5 md:p-6">
+      <section className={cardClass({ padding: "large", className: "mt-6" })}>
         <p className="inline-flex min-h-[32px] items-center rounded-full bg-ink px-3 text-[13px] text-white">
           {localize(dashboard.hero.stage, locale)}
         </p>
@@ -238,7 +183,13 @@ export function PortfolioDashboard() {
         </div>
       </section>
 
-      <section className={`mt-4 rounded-3xl border border-ink bg-white p-5 md:p-6 ${burst ? "celebrate" : ""}`}>
+      <section
+        className={cardClass({
+          padding: "large",
+          highlighted: true,
+          className: burst ? "mt-4 celebrate" : "mt-4",
+        })}
+      >
         <p className="text-[13px] font-medium">{t.portfolio.quickWinEyebrow}</p>
         {quick ? (
           <>
@@ -253,54 +204,37 @@ export function PortfolioDashboard() {
               {" · "}
               {localize(quick.portfolio_name, locale)}
             </p>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => void actOnQuickWin(quick)}
-              className="touch mt-4 inline-flex items-center justify-center rounded-full bg-ink px-5 text-[15px] text-white disabled:opacity-60"
-            >
+            <Button size="lg" disabled={pending} onClick={() => void actOnQuickWin(quick)} className="mt-4">
               {quick.action === "start" ? t.portfolio.start : t.portfolio.markDone}
-            </button>
+            </Button>
           </>
         ) : (
           <p className="mt-2 text-[15px] leading-7">{t.portfolio.allCaughtUp}</p>
         )}
       </section>
 
-      {saveError ? (
-        <p className="mt-4 text-[14px]" role="alert">
-          {saveError}
-        </p>
-      ) : null}
-      {toast ? (
-        <p
-          className="fixed inset-x-4 bottom-[calc(var(--tabbar-h)+var(--safe-bottom)+12px)] z-30 mx-auto max-w-lg rounded-2xl bg-ink px-4 py-3 text-center text-[14px] text-white lg:bottom-6"
-          role="status"
-        >
-          {toast}
-        </p>
-      ) : null}
+      <ErrorText className="mt-4">{saveError}</ErrorText>
+      <Toast message={toast} onDone={clearToast} />
 
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[22px] font-semibold tracking-tight md:text-[28px]">{t.portfolio.portfoliosTitle}</h2>
-          <button
-            type="button"
+          <Button
+            variant="outline"
             onClick={() => {
               setCreateError(null);
               setCreating(true);
             }}
-            className="touch inline-flex items-center justify-center rounded-full border border-ink px-4 text-[14px]"
           >
             {t.portfolio.create}
-          </button>
+          </Button>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {dashboard.portfolios.map((portfolio) => (
             <Link
               key={portfolio.id}
               href={`/plan/${portfolio.id}`}
-              className="rounded-3xl border border-line bg-white p-5 transition hover:border-ink"
+              className={cardClass({ className: "transition hover:border-ink" })}
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-[18px] font-semibold tracking-tight">{localize(portfolio.name, locale)}</h3>
@@ -328,7 +262,7 @@ export function PortfolioDashboard() {
       </section>
 
       {dashboard.transfer ? (
-        <div className="mt-4 rounded-3xl border border-line bg-white px-5 py-4">
+        <Card padding="compact" className="mt-4">
           <p className="text-[14px] leading-6">{t.portfolio.transferBanner}</p>
           {dashboard.transfer.present && dashboard.transfer.transferable_units_completed != null ? (
             <p className="mt-2 text-[13px] text-mute">
@@ -338,7 +272,7 @@ export function PortfolioDashboard() {
           <Link href="/transfer" className="touch mt-3 inline-flex items-center text-[14px] underline">
             {t.portfolio.transferLink}
           </Link>
-        </div>
+        </Card>
       ) : null}
 
       <section className="mt-10">
@@ -347,7 +281,10 @@ export function PortfolioDashboard() {
           {dashboard.milestones.map((milestone, index) => (
             <li
               key={milestone.key}
-              className={`rounded-3xl border bg-white p-5 ${milestone.unlocked ? "border-ink celebrate" : "border-line"}`}
+              className={cardClass({
+                highlighted: milestone.unlocked,
+                className: milestone.unlocked ? "celebrate" : "",
+              })}
             >
               <div className="flex items-start gap-3">
                 <span
@@ -369,18 +306,11 @@ export function PortfolioDashboard() {
         </ol>
       </section>
 
-      {signedOut ? (
-        <div className="mt-8 rounded-3xl border border-line bg-white px-5 py-4">
-          <p className="text-[15px] leading-6">{t.portfolio.signInPrompt}</p>
-          <button
-            type="button"
-            onClick={() => openAuth("signup")}
-            className="touch mt-3 inline-flex items-center rounded-full bg-ink px-4 text-[14px] text-white"
-          >
-            {t.portfolio.signInAction}
-          </button>
-        </div>
-      ) : null}
+      <SignInPrompt
+        message={t.portfolio.signInPrompt}
+        action={t.portfolio.signInAction}
+        className="mt-8"
+      />
 
       <CourseRoadmapSection />
 
@@ -391,62 +321,67 @@ export function PortfolioDashboard() {
         error={createError}
       >
         <p className="text-[14px] leading-6 text-mute">{t.portfolio.createSubtitle}</p>
-        <label className="mt-4 block text-[13px] text-mute">
-          {t.portfolio.name}
-          <input
-            value={name}
-            maxLength={PORTFOLIO_NAME_MAX_LENGTH}
-            onChange={(event) => setName(event.target.value)}
-            className="field mt-2"
-          />
-        </label>
+        <Field label={t.portfolio.name} className="mt-4">
+          {(control) => (
+            <input
+              {...control}
+              value={name}
+              maxLength={PORTFOLIO_NAME_MAX_LENGTH}
+              onChange={(event) => setName(event.target.value)}
+            />
+          )}
+        </Field>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="text-[13px] text-mute">
-            {t.portfolio.pathway}
-            <select
-              value={pathway}
-              onChange={(event) => {
-                setPathway(event.target.value as ApplicationPlanPathway);
-                setSelected([]);
-              }}
-              className="field mt-2"
-            >
-              <option value="ca_cc_transfer">{t.portfolio.caCcTransfer}</option>
-              <option value="direct_undergrad">{t.portfolio.directUndergrad}</option>
-            </select>
-          </label>
-          <label className="text-[13px] text-mute">
-            {t.portfolio.term}
-            <select value={entryTerm} onChange={(event) => setEntryTerm(event.target.value)} className="field mt-2">
-              {dashboard.options.entry_terms.map((term) => (
-                <option key={term} value={term}>
-                  {term}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Field label={t.portfolio.pathway}>
+            {(control) => (
+              <select
+                {...control}
+                value={pathway}
+                onChange={(event) => {
+                  setPathway(event.target.value as ApplicationPlanPathway);
+                  setSelected([]);
+                }}
+              >
+                <option value="ca_cc_transfer">{t.portfolio.caCcTransfer}</option>
+                <option value="direct_undergrad">{t.portfolio.directUndergrad}</option>
+              </select>
+            )}
+          </Field>
+          <Field label={t.portfolio.term}>
+            {(control) => (
+              <select {...control} value={chosenTerm} onChange={(event) => setEntryTerm(event.target.value)}>
+                {dashboard.options.entry_terms.map((term) => (
+                  <option key={term} value={term}>
+                    {term}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
         </div>
-        <label className="mt-3 block text-[13px] text-mute">
-          {t.portfolio.major}
-          <select value={majorSlug} onChange={(event) => setMajorSlug(event.target.value)} className="field mt-2">
-            {dashboard.options.majors.map((major) => (
-              <option key={major.slug} value={major.slug}>
-                {localize(major.name, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {pathway === "ca_cc_transfer" ? (
-          <label className="mt-3 block text-[13px] text-mute">
-            {t.portfolio.college}
-            <select value={ccId} onChange={(event) => setCcId(event.target.value)} className="field mt-2">
-              {dashboard.options.community_colleges.map((college) => (
-                <option key={college.id} value={college.id}>
-                  {localize(college.name, locale)}
+        <Field label={t.portfolio.major} className="mt-3">
+          {(control) => (
+            <select {...control} value={majorSlug} onChange={(event) => setMajorSlug(event.target.value)}>
+              {dashboard.options.majors.map((major) => (
+                <option key={major.slug} value={major.slug}>
+                  {localize(major.name, locale)}
                 </option>
               ))}
             </select>
-          </label>
+          )}
+        </Field>
+        {pathway === "ca_cc_transfer" ? (
+          <Field label={t.portfolio.college} className="mt-3">
+            {(control) => (
+              <select {...control} value={ccId} onChange={(event) => setCcId(event.target.value)}>
+                {dashboard.options.community_colleges.map((college) => (
+                  <option key={college.id} value={college.id}>
+                    {localize(college.name, locale)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
         ) : null}
         <fieldset className="mt-4">
           <legend className="text-[13px] text-mute">{t.portfolio.schoolPicker}</legend>
@@ -471,14 +406,14 @@ export function PortfolioDashboard() {
             })}
           </div>
         </fieldset>
-        <button
-          type="button"
+        <Button
+          size="lg"
           disabled={pending}
           onClick={() => void createPortfolio()}
-          className="touch mt-4 inline-flex w-full items-center justify-center rounded-full bg-ink text-[15px] text-white disabled:opacity-60"
+          className="mt-4 w-full"
         >
           {t.portfolio.generate}
-        </button>
+        </Button>
       </Dialog>
     </div>
   );

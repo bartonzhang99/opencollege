@@ -3,6 +3,7 @@
 import type { AuthUser } from "@opencollege/shared";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Button, buttonClass } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useLanguage } from "@/features/language/language-provider";
 
@@ -53,13 +54,9 @@ export function AccountMenu() {
 
   if (!user) {
     return (
-      <button
-        type="button"
-        onClick={() => openAuth("signin")}
-        className="touch inline-flex items-center rounded-full border border-line px-3 text-[13px]"
-      >
+      <Button variant="secondary" size="sm" onClick={() => openAuth("signin")}>
         {t.nav.signIn}
-      </button>
+      </Button>
     );
   }
 
@@ -102,34 +99,33 @@ export function AccountMenu() {
             {planLabel(user, t.account)} · {quotaText}
           </p>
           {user.email_verified ? null : (
-            <button
-              type="button"
-              className="touch mt-4 inline-flex w-full items-center justify-center rounded-full border border-line px-4 text-[14px]"
+            <Button
+              variant="secondary"
+              className="mt-4 w-full"
               onClick={() => {
                 setOpen(false);
                 openAuth("verify");
               }}
             >
               {t.account.confirmEmail}
-            </button>
+            </Button>
           )}
           <Link
             href="/pricing"
-            className="touch mt-4 inline-flex w-full items-center justify-center rounded-full border border-line px-4 text-[14px]"
+            className={buttonClass({ variant: "secondary", className: "mt-4 w-full" })}
             onClick={() => setOpen(false)}
           >
             {t.account.pricing}
           </Link>
-          <button
-            type="button"
-            className="touch mt-2 inline-flex w-full items-center justify-center rounded-full bg-ink px-4 text-[14px] text-white"
+          <Button
+            className="mt-2 w-full"
             onClick={() => {
               setOpen(false);
               void signOut();
             }}
           >
             {t.account.signOut}
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>

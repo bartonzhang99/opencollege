@@ -1,26 +1,13 @@
 "use client";
 
-import type { KbStatusResponseDto } from "@opencollege/api-client";
-import { useCallback, useEffect, useState } from "react";
-import { LoadError } from "@/components/load-error";
-import { api } from "@/lib/api";
+import { Card, cardClass } from "@/components/ui/card";
+import { LoadError } from "@/components/ui/load-error";
+import { useSources } from "@/features/catalog/queries";
 import { useLanguage } from "@/features/language/language-provider";
 
 export function KnowledgeView() {
   const { t } = useLanguage();
-  const [data, setData] = useState<KbStatusResponseDto | null>(null);
-
-  const [failed, setFailed] = useState(false);
-
-  const load = useCallback(() => {
-    setFailed(false);
-    api()
-      .knowledge()
-      .then(setData)
-      .catch(() => setFailed(true));
-  }, []);
-
-  useEffect(load, [load]);
+  const { data, isError, refetch } = useSources();
 
   const diffLabel = (status: string) => {
     if (status === "unchanged") return t.knowledge.unchanged;
@@ -39,11 +26,11 @@ export function KnowledgeView() {
     <div className="page fade-up">
       <h1 className="page-title">{t.knowledge.title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-7 text-mute">{t.knowledge.subtitle}</p>
-      {failed ? <LoadError onRetry={load} /> : null}
+      {isError ? <LoadError onRetry={refetch} /> : null}
 
       <div className="mt-8 space-y-3 lg:hidden">
         {data?.sources.map((source) => (
-          <article key={source.id} className="rounded-3xl border border-line bg-white p-5">
+          <Card as="article" key={source.id}>
             <a
               href={source.url}
               target="_blank"
@@ -78,11 +65,11 @@ export function KnowledgeView() {
                 </dd>
               </div>
             </dl>
-          </article>
+          </Card>
         ))}
       </div>
 
-      <div className="mt-10 hidden overflow-x-auto rounded-3xl border border-line bg-white lg:block">
+      <div className={cardClass({ padding: "none", className: "mt-10 hidden overflow-x-auto lg:block" })}>
         <table className="min-w-full text-left text-[13px]">
           <thead className="border-b border-line text-mute">
             <tr>
