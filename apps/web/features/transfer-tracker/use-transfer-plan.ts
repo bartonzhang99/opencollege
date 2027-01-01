@@ -1,6 +1,7 @@
-import type { TransferTrackerOptionsDto, TransferTrackerPlanDto } from "@opencollege/api-client";
+import type { TransferTrackerPlanDto } from "@opencollege/api-client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/features/auth/auth-provider";
+import { useTransferOptions } from "@/features/catalog/queries";
 import { api } from "@/lib/api";
 import { currentOwner } from "@/lib/owner";
 import { loadProfileId, saveProfileId } from "@/lib/profile-store";
@@ -22,7 +23,9 @@ const SAVE_DELAY_MS = 220;
  */
 export function useTransferPlan() {
   const { ready } = useAuth();
-  const [options, setOptions] = useState<TransferTrackerOptionsDto | null>(null);
+  const options = useTransferOptions();
+  // The page starts over for each person, so this stays whoever the plan belongs to.
+  const [owner] = useState(currentOwner);
   // Quick edits read the store, so that they build on each other between renders.
   const [planStore] = useState(() => createStore<TransferTrackerPlanDto | null>(null));
   const plan = useSyncExternalStore(planStore.subscribe, planStore.get, planStore.get);
@@ -36,7 +39,10 @@ export function useTransferPlan() {
     createSaveQueue<TransferTrackerPlanDto, TransferTrackerPlanDto>({
       delayMs: SAVE_DELAY_MS,
       send: async (next) => {
-        const owner = currentOwner();
+        // An edit still waiting when its owner signs out must not go out in the next session.
+        if (currentOwner() !== owner) {
+          return next;
+        }
         const saved = await api().saveTransferTrackerProgress(
           toSaveRequest(next, next.profile_id ?? loadProfileId()),
         );
@@ -61,14 +67,10 @@ export function useTransferPlan() {
     const load = async () => {
       try {
         const profileId = loadProfileId();
-        const [loadedOptions, loadedPlan] = await Promise.all([
-          api().getTransferTrackerOptions(),
-          api().getTransferTrackerPlan(profileId ? { profileId } : {}),
-        ]);
-        if (cancelled) {
+        const loadedPlan = await api().getTransferTrackerPlan(profileId ? { profileId } : {});
+        if (cancelled || currentOwner() !== owner) {
           return;
         }
-        setOptions(loadedOptions);
         setLoadFailed(false);
         if (saves.isBusy()) {
           return;
@@ -87,7 +89,7 @@ export function useTransferPlan() {
     return () => {
       cancelled = true;
     };
-  }, [ready, loadAttempt, saves, planStore]);
+  }, [ready, owner, loadAttempt, saves, planStore]);
 
   const updatePlan = (
     updater: (current: TransferTrackerPlanDto) => TransferTrackerPlanDto,
@@ -152,12 +154,15 @@ export function useTransferPlan() {
   };
 
   return {
-    options,
+    options: options.data,
     plan,
-    loadFailed,
+    loadFailed: loadFailed || options.isError,
     saveFailed,
     selectionFailed,
-    retry: () => setLoadAttempt((attempt) => attempt + 1),
+    retry: () => {
+      setLoadAttempt((attempt) => attempt + 1);
+      void options.refetch();
+    },
     updatePlan,
     changeSelection,
     toggleTarget,

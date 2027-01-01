@@ -125,11 +125,13 @@ test("signing out during a transfer save clears the plan", async ({ page, contex
   await useSession(context, await register(request));
   await page.goto("/transfer");
   let release = () => {};
+  let saves = 0;
   const signedOut = new Promise<void>((resolve) => (release = resolve));
   await page.route("**/api/transfer-tracker/**", async (route) => {
     if (route.request().method() === "GET") {
       return route.continue();
     }
+    saves += 1;
     const response = await route.fetch();
     await signedOut;
     return route.fulfill({ response });
@@ -137,11 +139,14 @@ test("signing out during a transfer save clears the plan", async ({ page, contex
   const saving = page.waitForRequest((sent) => sent.postDataJSON()?.current_gpa === 3.5);
   await page.getByLabel("Current GPA").fill("3.5");
   await saving;
+  // This edit waits for the first save, so it is still unsent when the student signs out.
+  await page.getByLabel("Current GPA").fill("3.6");
   await signOut(page);
   await expect(page.getByLabel("Current GPA")).toHaveValue("0");
   release();
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(400);
   await expect(page.getByLabel("Current GPA")).toHaveValue("0");
+  expect(saves).toBe(1);
 });
 
 test("signing out in one tab signs out the other", async ({ page, context, request }) => {
