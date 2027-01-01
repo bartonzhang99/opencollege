@@ -245,7 +245,10 @@ class EmailCodeService:
         self._visitors = visitors
 
     def count_visitor_email(self, visitor: str) -> None:
-        """Limit the emails that one visitor can trigger, across all accounts."""
+        """Limit the emails that one visitor can trigger, across all accounts.
+
+        The count stays if the request fails later, so it can be a little higher than the emails sent.
+        """
         retry_after = self._visitors.hit(
             visitor,
             [(3600, settings.email_visitor_hourly_limit), (86400, settings.email_visitor_daily_limit)],

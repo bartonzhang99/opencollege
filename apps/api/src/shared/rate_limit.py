@@ -14,6 +14,8 @@ class SlidingWindow:
         self._hits: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
         self._next_cleanup = 0.0
+        # The longest window of any call, so that a call with shorter ones forgets nothing too early.
+        self._longest = 0
 
     def hit(self, key: str, limits: Sequence[tuple[int, int]]) -> int | None:
         """Count one request, or return the seconds to wait when a limit is reached.
@@ -24,11 +26,12 @@ class SlidingWindow:
         if not active:
             return None
         now = time.monotonic()
-        longest = max(window for window, _ in active)
         with self._lock:
-            self._forget_before(now - longest, now)
+            self._longest = max(self._longest, *(window for window, _ in active))
+            oldest = now - self._longest
+            self._forget_before(oldest, now)
             hits = self._hits.setdefault(key, deque())
-            while hits and hits[0] <= now - longest:
+            while hits and hits[0] <= oldest:
                 hits.popleft()
             waits = [hits[-allowed] + window - now for window, allowed in active if len(hits) >= allowed]
             wait = max(waits, default=0.0)

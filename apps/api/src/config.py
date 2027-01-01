@@ -103,10 +103,12 @@ class Settings(BaseSettings):
     # Emails with a code that one visitor can trigger. Zero turns a limit off.
     email_visitor_hourly_limit: int = Field(
         default=20,
+        ge=0,
         validation_alias=AliasChoices("EMAIL_VISITOR_HOURLY_LIMIT", "email_visitor_hourly_limit"),
     )
     email_visitor_daily_limit: int = Field(
         default=40,
+        ge=0,
         validation_alias=AliasChoices("EMAIL_VISITOR_DAILY_LIMIT", "email_visitor_daily_limit"),
     )
     # The header in which a trusted proxy puts the visitor's address. Leave empty without a proxy,

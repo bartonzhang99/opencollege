@@ -1,8 +1,13 @@
+import logging
 from ipaddress import IPv6Address, ip_address
 
 from fastapi import Request
 
 from src.config import settings
+from src.shared.rate_limit import SlidingWindow
+
+logger = logging.getLogger(__name__)
+_warnings = SlidingWindow()
 
 
 def visitor_key(request: Request) -> str:
@@ -13,7 +18,13 @@ def visitor_key(request: Request) -> str:
     """
     connection = request.client.host if request.client is not None else "unknown"
     header = settings.client_ip_header.strip()
-    return _network(request.headers.get(header, "") if header else "") or _network(connection) or connection
+    if header:
+        visitor = _network(request.headers.get(header, ""))
+        if visitor is not None:
+            return visitor
+        if _warnings.hit(header, [(3600, 1)]) is None:
+            logger.warning("CLIENT_IP_HEADER=%s holds no address, so visitors share one limit", header)
+    return _network(connection) or connection
 
 
 def _network(address: str) -> str | None:

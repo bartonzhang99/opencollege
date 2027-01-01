@@ -310,6 +310,16 @@ async def test_codes_reach_the_log_only_when_allowed(
         await sender.send(MESSAGE)
 
 
+async def test_one_visitor_has_a_daily_limit(
+    client: AsyncClient, mailbox: FakeEmailSender, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "email_visitor_daily_limit", 1)
+    assert (await forgot(client)).status_code == 204
+    refused = await forgot(client)
+    assert refused.status_code == 429
+    assert int(refused.headers["Retry-After"]) > 3600
+
+
 async def test_one_visitor_triggers_a_limited_number_of_emails(
     client: AsyncClient, mailbox: FakeEmailSender, monkeypatch: pytest.MonkeyPatch
 ) -> None:
