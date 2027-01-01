@@ -54,16 +54,18 @@ Anonymous browsing stays open. Accounts are optional and used to save a profile 
 
 | Method | Path | Auth | Result |
 | --- | --- | --- | --- |
-| `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Emails a code to confirm the address. Optional `claim_profile_id` attaches an unclaimed profile. |
+| `POST` | `/api/auth/register` | none | `201` with `user`, `access_token`, `refresh_token`, `token_type: "bearer"`. `409` on duplicate email. Emails a code to confirm the address, unless the visitor is past the limit below. Optional `claim_profile_id` attaches an unclaimed profile. |
 | `POST` | `/api/auth/login` | none | `200` with the same session payload. `401` on invalid credentials. Optional `claim_profile_id`, ignored when the account already has a profile. |
 | `POST` | `/api/auth/google` | none | `200` with the same session payload from a Google ID token (`id_token`). Creates or links a user by verified email / `google_sub`. If the account has a password but its email was never confirmed, linking removes the password and ends its earlier sessions, because someone else may have set it. Optional `claim_profile_id` and `preferred_locale`. `401` on an invalid or unverified token. `503` if `GOOGLE_CLIENT_ID` is unset. |
 | `POST` | `/api/auth/refresh` | refresh token body | Rotates the refresh token and returns a new pair. Each refresh token works once. |
 | `POST` | `/api/auth/logout` | refresh token body | Revokes the refresh token. `204`. |
 | `POST` | `/api/auth/email/send-code` | Bearer access token | Emails a new code. `204`, also when the email is already confirmed. `429` with `Retry-After` past 1 a minute, 5 an hour or 10 a day. `503` if the email could not be sent. |
 | `POST` | `/api/auth/email/verify` | Bearer access token | Confirms the email with `code` and returns the user. `400` on a wrong, used or expired code. A code lasts 15 minutes and allows 5 attempts. |
-| `POST` | `/api/auth/password/forgot` | none | Emails a reset code. Always `204`, so it does not reveal whether the account exists. Same limits as above, applied silently. |
+| `POST` | `/api/auth/password/forgot` | none | Emails a reset code. Always `204`, so it does not reveal whether the account exists. Same limits as above, applied silently, except `429` for the visitor limit. |
 | `POST` | `/api/auth/password/reset` | none | Sets `new_password` with `email` and `code`, ends every earlier session, and returns a new session. Also confirms the email. `400` on a wrong, used or expired code. |
 | `GET` | `/api/auth/me` | Bearer access token | Current user, `email_verified`, `plan_tier`, counselor quota, and linked `profile_id`. |
+
+One visitor can trigger 20 emails an hour and 40 a day, across all accounts. Change this with `EMAIL_VISITOR_HOURLY_LIMIT` and `EMAIL_VISITOR_DAILY_LIMIT`. Behind a proxy, set `CLIENT_IP_HEADER`, or all visitors share one limit. The counts are kept in memory, so a restart clears them.
 
 ## Architecture & Coding Standards
 

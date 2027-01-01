@@ -4,6 +4,7 @@ import math
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
+from src.config import settings
 from src.integrations.email.dtos import EmailMessageDto
 from src.integrations.email.exceptions import EmailDeliveryError
 from src.integrations.email.sender import EmailSender
@@ -26,6 +27,7 @@ from src.modules.auth.tokens import (
     hash_refresh_token,
     refresh_expiry,
 )
+from src.shared.rate_limit import SlidingWindow
 
 logger = logging.getLogger(__name__)
 
@@ -237,9 +239,19 @@ class AuthService:
 class EmailCodeService:
     """Creates, sends and checks the codes. Lock the account's row before `issue_code` or `use_code`."""
 
-    def __init__(self, codes: EmailCodeRepository, sender: EmailSender) -> None:
+    def __init__(self, codes: EmailCodeRepository, sender: EmailSender, visitors: SlidingWindow) -> None:
         self._codes = codes
         self._sender = sender
+        self._visitors = visitors
+
+    def count_visitor_email(self, visitor: str) -> None:
+        """Limit the emails that one visitor can trigger, across all accounts."""
+        retry_after = self._visitors.hit(
+            visitor,
+            [(3600, settings.email_visitor_hourly_limit), (86400, settings.email_visitor_daily_limit)],
+        )
+        if retry_after is not None:
+            raise TooManyEmailCodesError(retry_after)
 
     async def issue_code(self, user: UserDto, purpose: EmailCodePurpose) -> EmailMessageDto:
         """Save a new code, which replaces the last one, and return the email that carries it."""

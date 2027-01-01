@@ -25,3 +25,5 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP

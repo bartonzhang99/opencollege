@@ -62,6 +62,7 @@ export function ResetPasswordDialog() {
       const messages: Readonly<Record<number, string>> = {
         400: t.auth.invalidCode,
         422: t.auth.invalidEmail,
+        429: t.auth.codeTooSoon,
       };
       setError(messages[status] ?? t.auth.genericError);
     } finally {

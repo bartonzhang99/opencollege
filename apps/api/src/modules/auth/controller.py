@@ -1,6 +1,7 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 
 from src.api.deps import auth_orchestrator, get_current_user
+from src.api.visitor import visitor_key
 from src.integrations.google_auth.exceptions import (
     GoogleAuthNotConfiguredError,
     GoogleTokenVerificationError,
@@ -26,10 +27,12 @@ router = APIRouter(prefix="/api/auth")
 async def register_user(
     request: RegisterRequest,
     background: BackgroundTasks,
+    visitor: str = Depends(visitor_key),
     orchestrator: AuthOrchestrator = Depends(auth_orchestrator),
 ) -> AuthResponse:
-    response, email = await orchestrator.register_user_and_claim_profile(request)
-    background.add_task(orchestrator.send_email, email)
+    response, email = await orchestrator.register_user_and_claim_profile(request, visitor)
+    if email is not None:
+        background.add_task(orchestrator.send_email, email)
     return response
 
 
@@ -88,9 +91,10 @@ async def get_current_user_account(
 @router.post("/email/send-code", status_code=status.HTTP_204_NO_CONTENT)
 async def send_verification_code(
     user: UserDto = Depends(get_current_user),
+    visitor: str = Depends(visitor_key),
     orchestrator: AuthOrchestrator = Depends(auth_orchestrator),
 ) -> None:
-    await orchestrator.send_verification_code(user.id)
+    await orchestrator.send_verification_code(user.id, visitor)
 
 
 @router.post("/email/verify", response_model=UserResponse)
@@ -106,10 +110,11 @@ async def verify_email(
 async def request_password_reset(
     request: ForgotPasswordRequest,
     background: BackgroundTasks,
+    visitor: str = Depends(visitor_key),
     orchestrator: AuthOrchestrator = Depends(auth_orchestrator),
 ) -> None:
     """Answer the same whether or not the email has an account."""
-    email = await orchestrator.request_password_reset(request)
+    email = await orchestrator.request_password_reset(request, visitor)
     if email is not None:
         background.add_task(orchestrator.send_email, email)
 

@@ -63,7 +63,7 @@ export const en = {
     verifyLater: "Do this later",
     codeSent: "We sent a new code. Check your spam folder too.",
     invalidCode: "That code is wrong or has expired. Check it, or ask for a new one.",
-    codeTooSoon: "You asked for a code recently. Wait a while, then try again.",
+    codeTooSoon: "Too many codes were requested. Wait a while, then try again.",
     emailNotSent: "We couldn't send the email. Try again in a few minutes.",
   },
   account: {

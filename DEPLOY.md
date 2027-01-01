@@ -50,3 +50,4 @@ Email confirmation and password reset send a 8-digit code.
 3. Create an API key that may only send email. On Render, set it as `RESEND_API_KEY`.
 4. Set `EMAIL_FROM` to an address on that domain, for example `OpenCollege <hello@example.com>`.
 5. Create test accounts with QQ and 163 addresses, and check that the codes arrive. These providers filter foreign senders strictly.
+6. Check that visitors can't fake their address, which the email limit relies on. Run `curl -i -H "CF-Connecting-IP: 1.2.3.4" https://opencollege-api.onrender.com/health` with your own URL. Cloudflare, which sits in front of Render, should refuse it with an error page. If you get `{"status":"ok"}` instead, clear `CLIENT_IP_HEADER` on Render. All visitors then share one limit, so raise it.

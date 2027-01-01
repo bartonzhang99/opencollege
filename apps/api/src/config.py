@@ -100,6 +100,21 @@ class Settings(BaseSettings):
         default=False,
         validation_alias=AliasChoices("EMAIL_LOG_WITHOUT_KEY", "email_log_without_key"),
     )
+    # Emails with a code that one visitor can trigger. Zero turns a limit off.
+    email_visitor_hourly_limit: int = Field(
+        default=20,
+        validation_alias=AliasChoices("EMAIL_VISITOR_HOURLY_LIMIT", "email_visitor_hourly_limit"),
+    )
+    email_visitor_daily_limit: int = Field(
+        default=40,
+        validation_alias=AliasChoices("EMAIL_VISITOR_DAILY_LIMIT", "email_visitor_daily_limit"),
+    )
+    # The header in which a trusted proxy puts the visitor's address. Leave empty without a proxy,
+    # because visitors could then write it themselves.
+    client_ip_header: str = Field(
+        default="",
+        validation_alias=AliasChoices("CLIENT_IP_HEADER", "client_ip_header"),
+    )
     history_retention_days: int = Field(
         default=365,
         ge=1,

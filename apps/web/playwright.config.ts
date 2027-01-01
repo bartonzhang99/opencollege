@@ -28,6 +28,9 @@ export default defineConfig({
         DATABASE_URL: `sqlite+aiosqlite:///${database}`,
         JWT_SECRET: "browser-tests-only-0123456789abcdef",
         RESEND_API_KEY: "browser-tests-only",
+        // Every test signs up from the same address.
+        EMAIL_VISITOR_HOURLY_LIMIT: "0",
+        EMAIL_VISITOR_DAILY_LIMIT: "0",
         RESEND_BASE_URL: "http://localhost:8025",
         EMAIL_FROM: "OpenCollege <test@example.com>",
       },

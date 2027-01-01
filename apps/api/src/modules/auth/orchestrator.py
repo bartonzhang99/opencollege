@@ -35,9 +35,13 @@ class AuthOrchestrator:
         self._codes = codes
 
     async def register_user_and_claim_profile(
-        self, request: RegisterRequest
-    ) -> tuple[AuthResponse, EmailMessageDto]:
-        """Return the session, and the email to send after the answer."""
+        self, request: RegisterRequest, visitor: str
+    ) -> tuple[AuthResponse, EmailMessageDto | None]:
+        """Return the session, and the email to send after the answer.
+
+        Past the visitor's limit, the account is still created, but without an email. A whole class
+        can share one address, and each student can ask for a code later.
+        """
         async with unit_of_work(self._session):
             user = await self._auth.create_user_account(
                 email=str(request.email),
@@ -45,7 +49,12 @@ class AuthOrchestrator:
                 display_name=request.display_name,
                 preferred_locale=request.preferred_locale,
             )
-            email = await self._codes.issue_code(user, "verify_email")
+            email: EmailMessageDto | None = None
+            try:
+                self._codes.count_visitor_email(visitor)
+                email = await self._codes.issue_code(user, "verify_email")
+            except TooManyEmailCodesError:
+                pass
             return await self._start_session(user, request.claim_profile_id), email
 
     async def authenticate_user_session(self, request: LoginRequest) -> AuthResponse:
@@ -81,12 +90,13 @@ class AuthOrchestrator:
             profile_id=await self._profiles.find_latest_profile_id(user.id),
         )
 
-    async def send_verification_code(self, user_id: str) -> None:
+    async def send_verification_code(self, user_id: str, visitor: str) -> None:
         async with unit_of_work(self._session):
             user = await self._auth.lock_active_user(user_id)
             if user.email_verified_at is not None:
                 return
             email = await self._codes.issue_code(user, "verify_email")
+            self._codes.count_visitor_email(visitor)
         if not await self._codes.send_email(email):
             raise EmailNotSentError()
 
@@ -102,8 +112,12 @@ class AuthOrchestrator:
             raise InvalidEmailCodeError()
         return await self.get_current_user_account(user_id)
 
-    async def request_password_reset(self, request: ForgotPasswordRequest) -> EmailMessageDto | None:
+    async def request_password_reset(
+        self, request: ForgotPasswordRequest, visitor: str
+    ) -> EmailMessageDto | None:
         """Return the email to send. The caller must answer the same with or without one."""
+        # Count before the lookup, so that the limit doesn't show which emails have an account.
+        self._codes.count_visitor_email(visitor)
         async with unit_of_work(self._session):
             user = await self._auth.lock_active_user_by_email(str(request.email))
             if user is None:

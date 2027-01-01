@@ -1,0 +1,29 @@
+from ipaddress import IPv6Address, ip_address
+
+from fastapi import Request
+
+from src.config import settings
+
+
+def visitor_key(request: Request) -> str:
+    """Identify the network that a request comes from, to limit what one visitor can do.
+
+    Behind a proxy, the connection comes from the proxy, so read the header that it sets. Never use
+    `X-Forwarded-For` for this: a visitor can write its first address themselves.
+    """
+    connection = request.client.host if request.client is not None else "unknown"
+    header = settings.client_ip_header.strip()
+    return _network(request.headers.get(header, "") if header else "") or _network(connection) or connection
+
+
+def _network(address: str) -> str | None:
+    try:
+        parsed = ip_address(address.strip())
+    except ValueError:
+        return None
+    if not isinstance(parsed, IPv6Address):
+        return str(parsed)
+    if parsed.ipv4_mapped is not None:
+        return str(parsed.ipv4_mapped)
+    # One home or phone usually gets a whole /64 and can use any address in it.
+    return f"{IPv6Address(int(parsed) >> 64 << 64)}/64"
