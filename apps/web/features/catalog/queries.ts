@@ -35,6 +35,14 @@ export function usePricing() {
   });
 }
 
+export function useTransferOptions() {
+  return useQuery({
+    queryKey: [CATALOG, "transfer-options"],
+    queryFn: () => api().getTransferTrackerOptions(),
+    staleTime: CATALOG_STALE_MS,
+  });
+}
+
 export function useSources() {
   return useQuery({
     queryKey: [CATALOG, "sources"],
