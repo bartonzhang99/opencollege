@@ -1,219 +1,50 @@
 "use client";
 
-import type {
-  TransferCourseStatus,
-  TransferTrackerOptionsDto,
-  TransferTrackerPlanDto,
-} from "@opencollege/api-client";
-import { localize } from "@opencollege/shared";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Card, cardClass } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ErrorText } from "@/components/ui/error-text";
-import { Field } from "@/components/ui/field";
 import { LoadError } from "@/components/ui/load-error";
-import { ToggleButton } from "@/components/ui/toggle-button";
 import { useAuth } from "@/features/auth/auth-provider";
 import { SignInPrompt } from "@/features/auth/sign-in-prompt";
 import { useLanguage } from "@/features/language/language-provider";
-import { api } from "@/lib/api";
-import { loadProfileId, saveProfileId } from "@/lib/profile-store";
-import { cycleCalGetcArea, cycleCourse, keepProgress, toSaveRequest } from "./plan-updates";
-import { createSaveQueue } from "./save-queue";
-import { percent, tagTone } from "./status";
-
-type Selection = {
-  readonly ccId: string;
-  readonly major: string;
-  readonly targetSchools: readonly string[];
-};
-
-const SAVE_DELAY_MS = 220;
+import { VISITOR } from "@/lib/owner";
+import { CalGetcSection } from "./cal-getc-section";
+import { MajorPrepSection } from "./major-prep-section";
+import { PlanFields } from "./plan-fields";
+import { cycleCalGetcArea, cycleCourse } from "./plan-updates";
+import { ProgressMetrics } from "./progress-metrics";
+import { TagSection } from "./tag-section";
+import { useTransferPlan } from "./use-transfer-plan";
 
 export function TransferTrackerView() {
-  const { t, locale } = useLanguage();
-  const { user, ready } = useAuth();
-  const [options, setOptions] = useState<TransferTrackerOptionsDto | null>(null);
-  const [plan, setPlan] = useState<TransferTrackerPlanDto | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const [selectionFailed, setSelectionFailed] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
-  const [gpaText, setGpaText] = useState("0");
-  const [unitsText, setUnitsText] = useState("0");
-  const planRef = useRef<TransferTrackerPlanDto | null>(null);
-  const selectionRef = useRef<Selection | null>(null);
-  const userId = user?.id;
+  const { user } = useAuth();
+  // Starts over when someone signs in or out, so that one person's plan is never shown to the next.
+  return <TransferTracker key={user?.id ?? VISITOR} />;
+}
 
-  // The ref always holds the latest plan, so quick edits build on each other between renders.
-  const showPlan = useCallback((next: TransferTrackerPlanDto) => {
-    planRef.current = next;
-    setPlan(next);
-  }, []);
-
-  const [saves] = useState(() =>
-    createSaveQueue<TransferTrackerPlanDto, TransferTrackerPlanDto>({
-      delayMs: SAVE_DELAY_MS,
-      send: async (next) => {
-        const saved = await api().saveTransferTrackerProgress(
-          toSaveRequest(next, next.profile_id ?? loadProfileId()),
-        );
-        if (saved.profile_id) {
-          saveProfileId(saved.profile_id);
-        }
-        return saved;
-      },
-      onSaved: (saved) => {
-        showPlan(saved);
-        setSaveFailed(false);
-      },
-      onError: () => setSaveFailed(true),
-    }),
-  );
-
-  useEffect(() => {
-    if (!ready) {
-      return;
-    }
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const profileId = loadProfileId();
-        const [loadedOptions, loadedPlan] = await Promise.all([
-          api().getTransferTrackerOptions(),
-          api().getTransferTrackerPlan(profileId ? { profileId } : {}),
-        ]);
-        if (cancelled) {
-          return;
-        }
-        setOptions(loadedOptions);
-        setLoadFailed(false);
-        if (saves.isBusy()) {
-          return;
-        }
-        showPlan(loadedPlan);
-        setGpaText(String(loadedPlan.current_gpa));
-        setUnitsText(String(loadedPlan.completed_transferable_units));
-        if (loadedPlan.profile_id) {
-          saveProfileId(loadedPlan.profile_id);
-        }
-      } catch {
-        if (!cancelled) {
-          setLoadFailed(true);
-        }
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [ready, userId, loadAttempt, saves, showPlan]);
-
-  const updatePlan = (
-    updater: (current: TransferTrackerPlanDto) => TransferTrackerPlanDto,
-    immediate = false,
-  ) => {
-    if (!planRef.current) {
-      return;
-    }
-    const next = updater(planRef.current);
-    showPlan(next);
-    saves.schedule(next, { immediate });
-  };
-
-  const currentSelection = (): Selection | null => {
-    const current = planRef.current;
-    return (
-      selectionRef.current ??
-      (current && {
-        ccId: current.cc_id,
-        major: current.major_slug,
-        targetSchools: current.target_school_ids,
-      })
-    );
-  };
-
-  const changeSelection = async (patch: Partial<Selection>) => {
-    const base = currentSelection();
-    if (!base) {
-      return;
-    }
-    const wanted = { ...base, ...patch };
-    selectionRef.current = wanted;
-    try {
-      const profileId = planRef.current?.profile_id ?? loadProfileId();
-      const loaded = await api().getTransferTrackerPlan({
-        ...(profileId ? { profileId } : {}),
-        ...wanted,
-      });
-      if (selectionRef.current !== wanted) {
-        return;
-      }
-      selectionRef.current = null;
-      setSelectionFailed(false);
-      updatePlan((current) => keepProgress(loaded, current));
-    } catch {
-      if (selectionRef.current === wanted) {
-        selectionRef.current = null;
-        setSelectionFailed(true);
-      }
-    }
-  };
-
-  const toggleTarget = (campusId: string) => {
-    const targets = currentSelection()?.targetSchools ?? [];
-    const next = targets.includes(campusId)
-      ? targets.filter((id) => id !== campusId)
-      : [...targets, campusId];
-    if (next.length > 0) {
-      void changeSelection({ targetSchools: next });
-    }
-  };
-
-  const college = options?.community_colleges.find((item) => item.id === plan?.cc_id);
-  const unitPercent = plan
-    ? percent(plan.completed_transferable_units, plan.metrics.transferable_units_target_native)
-    : 0;
-  const majorPercent = plan
-    ? percent(plan.metrics.major_prep_completed, plan.metrics.major_prep_total)
-    : 0;
-  const calGetcPercent = plan
-    ? percent(plan.metrics.cal_getc_completed, plan.metrics.cal_getc_total)
-    : 0;
-
-  const statusLabel = (status: TransferCourseStatus) => {
-    if (status === "completed") return t.transfer.completed;
-    if (status === "in_progress") return t.transfer.inProgress;
-    return t.transfer.notStarted;
-  };
-
-  const tagLabel = (status: TransferTrackerPlanDto["tag_evaluations"][number]["status"]) => {
-    if (status === "eligible") return t.transfer.eligible;
-    if (status === "on_track") return t.transfer.onTrack;
-    if (status === "at_risk") return t.transfer.atRisk;
-    if (status === "not_eligible") return t.transfer.notEligible;
-    return t.transfer.notOffered;
-  };
-
-  const selectedTargets = useMemo(() => new Set(plan?.target_school_ids ?? []), [plan]);
-
-  if (loadFailed && !plan) {
-    return (
-      <div className="page fade-up">
-        <h1 className="page-title">{t.transfer.title}</h1>
-        <LoadError
-          message={t.transfer.error}
-          onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
-        />
-      </div>
-    );
-  }
+function TransferTracker() {
+  const { t } = useLanguage();
+  const {
+    options,
+    plan,
+    loadFailed,
+    saveFailed,
+    selectionFailed,
+    retry,
+    updatePlan,
+    changeSelection,
+    toggleTarget,
+  } = useTransferPlan();
 
   if (!options || !plan) {
     return (
       <div className="page fade-up">
         <h1 className="page-title">{t.transfer.title}</h1>
-        <p className="mt-4 text-[15px] text-mute">{t.transfer.loading}</p>
+        {loadFailed ? (
+          <LoadError message={t.transfer.error} onRetry={retry} />
+        ) : (
+          <p className="mt-4 text-[15px] text-mute">{t.transfer.loading}</p>
+        )}
       </div>
     );
   }
@@ -228,295 +59,30 @@ export function TransferTrackerView() {
           {t.portfolio.openPlan}
         </Link>
       </Card>
-
       <SignInPrompt
         message={t.transfer.signInPrompt}
         action={t.transfer.signInAction}
         className="mt-6"
       />
-
-      <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <Field label={t.transfer.college} className="min-w-0">
-          {(control) => (
-            <select
-              {...control}
-              value={plan.cc_id}
-              onChange={(event) => {
-                void changeSelection({ ccId: event.target.value });
-              }}
-            >
-              {options.community_colleges.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {localize(item.name, locale)}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field label={t.transfer.major} className="min-w-0">
-          {(control) => (
-            <select
-              {...control}
-              value={plan.major_slug}
-              onChange={(event) => {
-                void changeSelection({ major: event.target.value });
-              }}
-            >
-              {options.majors.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {localize(item.name, locale)}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field label={t.transfer.gpa} className="min-w-0">
-          {(control) => (
-            <input
-              {...control}
-              type="number"
-              min={0}
-              max={4}
-              step={0.01}
-              inputMode="decimal"
-              value={gpaText}
-              onChange={(event) => {
-                const raw = event.target.value;
-                setGpaText(raw);
-                if (raw.trim() === "") {
-                  return;
-                }
-                const value = Number(raw);
-                if (!Number.isFinite(value)) {
-                  return;
-                }
-                const clamped = Math.min(4, Math.max(0, value));
-                if (clamped !== value) {
-                  setGpaText(String(clamped));
-                }
-                updatePlan((current) => ({
-                  ...current,
-                  current_gpa: clamped,
-                }));
-              }}
-              onBlur={() => {
-                const value = Number(gpaText);
-                const clamped = Number.isFinite(value) ? Math.min(4, Math.max(0, value)) : 0;
-                setGpaText(String(clamped));
-                updatePlan((current) => ({ ...current, current_gpa: clamped }));
-              }}
-            />
-          )}
-        </Field>
-        <Field label={`${t.transfer.units} · ${plan.unit_system === "quarter" ? t.transfer.unitsQuarter : t.transfer.unitsSemester}`} className="min-w-0 sm:col-span-2 lg:col-span-2">
-          {(control) => (
-            <input
-              {...control}
-              type="number"
-              min={0}
-              max={200}
-              step={0.5}
-              inputMode="decimal"
-              value={unitsText}
-              onChange={(event) => {
-                const raw = event.target.value;
-                setUnitsText(raw);
-                if (raw.trim() === "") {
-                  return;
-                }
-                const value = Number(raw);
-                if (!Number.isFinite(value)) {
-                  return;
-                }
-                const clamped = Math.min(200, Math.max(0, value));
-                if (clamped !== value) {
-                  setUnitsText(String(clamped));
-                }
-                updatePlan((current) => ({
-                  ...current,
-                  completed_transferable_units: clamped,
-                }));
-              }}
-              onBlur={() => {
-                const value = Number(unitsText);
-                const clamped = Number.isFinite(value) ? Math.min(200, Math.max(0, value)) : 0;
-                setUnitsText(String(clamped));
-                updatePlan((current) => ({ ...current, completed_transferable_units: clamped }));
-              }}
-            />
-          )}
-        </Field>
-      </section>
-
-      <p className="mt-3 text-[13px] leading-6 text-mute">
-        {plan.unit_system === "quarter" ? t.transfer.quarterNote : t.transfer.semesterNote}
-        {college ? ` · ${college.city}` : ""}
-      </p>
-
-      <fieldset className="mt-5 min-w-0">
-        <legend className="mb-2 text-[13px] text-mute">{t.transfer.targets}</legend>
-        <div className="flex flex-wrap gap-2">
-          {options.campuses.map((campus) => (
-            <ToggleButton
-              key={campus.id}
-              size="sm"
-              pressed={selectedTargets.has(campus.id)}
-              onClick={() => toggleTarget(campus.id)}
-            >
-              {localize(campus.name, locale)}
-            </ToggleButton>
-          ))}
-        </div>
-      </fieldset>
+      <PlanFields
+        options={options}
+        plan={plan}
+        onSelect={(change) => void changeSelection(change)}
+        onToggleTarget={toggleTarget}
+        onProgress={(change) => updatePlan((current) => ({ ...current, ...change }))}
+      />
       <ErrorText className="mt-3">{selectionFailed ? t.transfer.saveError : null}</ErrorText>
-
-      <section className="mt-8 grid gap-3 sm:grid-cols-3">
-        <MetricCard
-          label={t.transfer.metricUnits}
-          value={`${Math.round(unitPercent)}%`}
-          detail={t.transfer.unitsOf
-            .replace("{done}", String(plan.completed_transferable_units))
-            .replace("{total}", String(plan.metrics.transferable_units_target_native))}
-        />
-        <MetricCard
-          label={t.transfer.metricMajor}
-          value={`${majorPercent}%`}
-          detail={t.transfer.unitsOf
-            .replace("{done}", String(plan.metrics.major_prep_completed))
-            .replace("{total}", String(plan.metrics.major_prep_total))}
-        />
-        <MetricCard
-          label={t.transfer.metricCalGetc}
-          value={`${calGetcPercent}%`}
-          detail={t.transfer.unitsOf
-            .replace("{done}", String(plan.metrics.cal_getc_completed))
-            .replace("{total}", String(plan.metrics.cal_getc_total))}
-        />
-      </section>
-
+      <ProgressMetrics plan={plan} />
       <ErrorText className="mt-4">{saveFailed ? t.transfer.saveError : null}</ErrorText>
-
-      <section className="mt-10">
-        <h2 className="text-[22px] font-semibold tracking-tight">{t.transfer.majorPrep}</h2>
-        <p className="mt-2 text-[13px] text-mute">{t.transfer.cycleStatus}</p>
-        <div className="mt-4 grid gap-3">
-          {plan.major_prep.map((item) => (
-            <Card key={item.id} padding="none" className="min-w-0">
-              <button
-                type="button"
-                onClick={() => updatePlan((current) => cycleCourse(current, item.id), true)}
-                className="touch flex w-full min-w-0 flex-col rounded-t-3xl px-4 pt-4 text-left sm:px-5"
-              >
-                <span className="flex w-full flex-wrap items-center justify-between gap-2">
-                  <span className="text-[16px] font-medium">{localize(item.title, locale)}</span>
-                  <span className="rounded-full bg-paper px-3 py-1 text-[12px] text-mute">
-                    {statusLabel(item.status)}
-                  </span>
-                </span>
-                <span className="mt-2 block break-words text-[13px] leading-6 text-mute">
-                  {item.courses.map((course) => `${course.code} · ${course.units}`).join("  ·  ")}
-                </span>
-              </button>
-              <p className="px-4 pb-4 pt-1 text-[12px] text-mute sm:px-5">
-                {item.priority === "required" ? t.transfer.required : t.transfer.recommended}
-                {" · "}
-                <a
-                  href={item.citation.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline"
-                >
-                  {item.citation.sourceName}
-                </a>
-                {item.citation.agreementStatus === "unverified" ? ` · ${t.citation.unverified}` : null}
-              </p>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-[22px] font-semibold tracking-tight">{t.transfer.calGetc}</h2>
-        <div className="mt-4 grid gap-3">
-          {plan.cal_getc.map((area) => (
-            <button
-              key={area.id}
-              type="button"
-              onClick={() => updatePlan((current) => cycleCalGetcArea(current, area.id), true)}
-              className={cardClass({
-                padding: "compact",
-                className: "touch flex w-full min-w-0 items-center justify-between gap-3 text-left",
-              })}
-            >
-              <span className="min-w-0">
-                <span className="block text-[12px] text-mute">
-                  {area.code}
-                  {area.id === "5C" ? ` · ${t.transfer.lab}` : ""}
-                </span>
-                <span className="mt-1 block break-words text-[16px] font-medium">
-                  {localize(area.title, locale)}
-                </span>
-                <span className="mt-1 block text-[12px] text-mute">
-                  {plan.unit_system === "quarter" ? area.quarter_units : area.semester_units}{" "}
-                  {plan.unit_system === "quarter" ? t.transfer.unitsQuarter : t.transfer.unitsSemester}
-                </span>
-              </span>
-              <span className="shrink-0 rounded-full bg-paper px-3 py-1 text-[12px] text-mute">
-                {statusLabel(area.status)}
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-[22px] font-semibold tracking-tight">{t.transfer.tag}</h2>
-        <div className="mt-4 grid gap-3">
-          {plan.tag_evaluations.map((evaluation) => (
-            <Card as="article" key={evaluation.campus_id} padding="compact">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[16px] font-medium">{localize(evaluation.campus_name, locale)}</h3>
-                <span className={`rounded-full px-3 py-1 text-[12px] ${tagTone(evaluation.status)}`}>
-                  {tagLabel(evaluation.status)}
-                </span>
-              </div>
-              <ul className="mt-3 space-y-2">
-                {evaluation.reasons.map((reason) => (
-                  <li key={reason.code} className="text-[14px] leading-6 text-mute">
-                    {localize(reason.message, locale)}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href={evaluation.citation.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-flex min-h-[44px] items-center text-[13px] underline"
-              >
-                {evaluation.citation.sourceName}
-              </a>
-            </Card>
-          ))}
-        </div>
-      </section>
+      <MajorPrepSection
+        courses={plan.major_prep}
+        onCycle={(id) => updatePlan((current) => cycleCourse(current, id), true)}
+      />
+      <CalGetcSection
+        plan={plan}
+        onCycle={(id) => updatePlan((current) => cycleCalGetcArea(current, id), true)}
+      />
+      <TagSection evaluations={plan.tag_evaluations} />
     </div>
-  );
-}
-
-function MetricCard({
-  label,
-  value,
-  detail,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly detail: string;
-}) {
-  return (
-    <Card as="article" padding="compact">
-      <p className="text-[13px] text-mute">{label}</p>
-      <p className="mt-2 text-[32px] font-semibold tracking-tight">{value}</p>
-      <p className="mt-1 text-[13px] text-mute">{detail}</p>
-    </Card>
   );
 }

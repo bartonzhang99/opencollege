@@ -24,6 +24,19 @@ test("quick transfer edits survive slow saves", async ({ page }) => {
   }
 });
 
+test("a cleared number is saved as zero, and one out of range is corrected", async ({ page }) => {
+  await page.goto("/transfer");
+  const gpa = page.getByLabel("Current GPA");
+  await gpa.pressSequentially("5");
+  await expect(gpa).toHaveValue("4");
+  await gpa.fill("");
+  await expect(gpa).toHaveValue("");
+  const saved = page.waitForResponse((response) => response.request().method() === "PUT" || response.request().method() === "POST");
+  await gpa.blur();
+  await expect(gpa).toHaveValue("0");
+  expect((await saved).request().postDataJSON().current_gpa).toBe(0);
+});
+
 test("a failed college change shows an error", async ({ page }) => {
   await page.goto("/transfer");
   const college = page.getByLabel("Community college");
@@ -103,4 +116,19 @@ test("the school picker explains when its schools cannot load", async ({ page })
   down = false;
   await dialog.getByRole("button", { name: "Try again" }).click();
   await expect(dialog.getByRole("option", { name: "UC Irvine" })).toBeAttached();
+});
+
+test("adding a step keeps the draft and shows the new step", async ({ page }) => {
+  await page.goto("/plan");
+  await page.locator('main a[href^="/plan/"]').first().click();
+  const add = page.getByRole("main").getByRole("button", { name: "Add a step" });
+  await add.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Step title").fill("Email the transfer center");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await add.click();
+  await expect(dialog.getByLabel("Step title")).toHaveValue("Email the transfer center");
+  await dialog.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Email the transfer center" })).toBeVisible();
 });

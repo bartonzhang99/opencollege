@@ -121,6 +121,29 @@ test("a save that finishes after signing out is dropped", async ({ page, context
   expect(await profileId()).not.toBe(accountProfileId);
 });
 
+test("signing out during a transfer save clears the plan", async ({ page, context, request }) => {
+  await useSession(context, await register(request));
+  await page.goto("/transfer");
+  let release = () => {};
+  const signedOut = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/transfer-tracker/**", async (route) => {
+    if (route.request().method() === "GET") {
+      return route.continue();
+    }
+    const response = await route.fetch();
+    await signedOut;
+    return route.fulfill({ response });
+  });
+  const saving = page.waitForRequest((sent) => sent.postDataJSON()?.current_gpa === 3.5);
+  await page.getByLabel("Current GPA").fill("3.5");
+  await saving;
+  await signOut(page);
+  await expect(page.getByLabel("Current GPA")).toHaveValue("0");
+  release();
+  await page.waitForTimeout(200);
+  await expect(page.getByLabel("Current GPA")).toHaveValue("0");
+});
+
 test("signing out in one tab signs out the other", async ({ page, context, request }) => {
   await useSession(context, await register(request));
   const other = await context.newPage();

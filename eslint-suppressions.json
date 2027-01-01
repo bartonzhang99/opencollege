@@ -46,36 +46,6 @@
       "count": 1
     }
   },
-  "apps/web/features/portfolio/portfolio-dashboard.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/web/features/portfolio/portfolio-workspace.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/web/features/transfer-tracker/transfer-tracker-view.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "react-hooks/refs": {
-      "count": 1
-    }
-  },
   "packages/api-client/src/client.ts": {
     "max-lines": {
       "count": 1
