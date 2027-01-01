@@ -2,8 +2,8 @@
 
 The JSON columns stay for one more release, so that the previous release can still read them.
 
-Revision ID: 0007_transfer_plan_tables
-Revises: 0006_token_version
+Revision ID: 0008_transfer_plan_tables
+Revises: 0007_email_codes
 Create Date: 2026-12-29
 """
 
@@ -18,8 +18,8 @@ from alembic import op
 
 logger = logging.getLogger("alembic.runtime.migration")
 
-revision: str = "0007_transfer_plan_tables"
-down_revision: str | None = "0006_token_version"
+revision: str = "0008_transfer_plan_tables"
+down_revision: str | None = "0007_email_codes"
 branch_labels = None
 depends_on = None
 

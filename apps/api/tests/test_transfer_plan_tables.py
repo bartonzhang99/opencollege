@@ -157,7 +157,7 @@ async def test_progress_that_cannot_be_stored_is_refused(client: AsyncClient, st
 
 async def test_downgrade_and_upgrade_keep_every_plan(client: AsyncClient) -> None:
     saved = await _save(client)
-    await _migrate(command.downgrade, "0006_token_version")
+    await _migrate(command.downgrade, "0007_email_codes")
     await _migrate(command.upgrade, "head")
     loaded = await _load(client, saved["profile_id"])
     assert {field: loaded[field] for field in SAVED} == {field: saved[field] for field in SAVED}
@@ -167,7 +167,7 @@ async def test_migration_skips_values_that_do_not_fit(
     client: AsyncClient, caplog: pytest.LogCaptureFixture
 ) -> None:
     good, broken = (await _save(client))["profile_id"], (await _save(client))["profile_id"]
-    await _migrate(command.downgrade, "0006_token_version")
+    await _migrate(command.downgrade, "0007_email_codes")
     courses = json.dumps(
         {
             "calc-1": "completed",
