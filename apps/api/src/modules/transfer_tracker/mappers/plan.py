@@ -5,9 +5,14 @@ from src.modules.transfer_tracker.dtos.plan import (
     CourseStatus,
     CourseStatusDto,
     HydratedPlanDto,
+    RequirementKind,
     TransferPlanDto,
 )
-from src.modules.transfer_tracker.models.transfer_plan import TransferPlanRecord
+from src.modules.transfer_tracker.models.transfer_plan import (
+    TransferPlanRecord,
+    TransferPlanRequirementRecord,
+    TransferPlanSchoolRecord,
+)
 from src.modules.transfer_tracker.responses.plan import (
     ArticulatedCourseResponse,
     CalGetcAreaResponse,
@@ -21,7 +26,6 @@ from src.modules.transfer_tracker.responses.plan import (
 )
 from src.shared.citation import citation_to_response
 from src.shared.localized import localized_to_response
-from src.shared.parsing import parse_string_list
 
 
 def as_course_status(value: str) -> CourseStatus:
@@ -30,26 +34,23 @@ def as_course_status(value: str) -> CourseStatus:
     return "not_started"
 
 
-def _parse_status_map(raw: str) -> dict[str, CourseStatusDto]:
-    try:
-        payload = json.loads(raw or "{}")
-    except json.JSONDecodeError:
-        return {}
-    if not isinstance(payload, dict):
-        return {}
-    parsed: dict[str, CourseStatusDto] = {}
-    for key, item in payload.items():
-        if not isinstance(key, str):
-            continue
-        if isinstance(item, str):
-            parsed[key] = CourseStatusDto(status=as_course_status(item))
-            continue
-        if isinstance(item, dict):
-            status = as_course_status(str(item.get("status", "not_started")))
-            grade_value = item.get("grade")
-            grade = str(grade_value) if isinstance(grade_value, str) and grade_value.strip() else None
-            parsed[key] = CourseStatusDto(status=status, grade=grade)
-    return parsed
+def _statuses(entity: TransferPlanRecord, kind: RequirementKind) -> dict[str, CourseStatusDto]:
+    return {
+        row.requirement_key: CourseStatusDto(status=as_course_status(row.status), grade=row.grade)
+        for row in entity.requirements
+        if row.kind == kind
+    }
+
+
+def _requirement_rows(
+    kind: RequirementKind, statuses: dict[str, CourseStatusDto]
+) -> list[TransferPlanRequirementRecord]:
+    return [
+        TransferPlanRequirementRecord(
+            kind=kind, requirement_key=key, status=item.status, grade=item.grade or None
+        )
+        for key, item in statuses.items()
+    ]
 
 
 def to_dto(entity: TransferPlanRecord) -> TransferPlanDto:
@@ -59,13 +60,13 @@ def to_dto(entity: TransferPlanRecord) -> TransferPlanDto:
         user_id=entity.user_id,
         cc_id=entity.cc_id,
         major_slug=entity.major_slug,
-        target_school_ids=parse_string_list(entity.target_school_ids_json),
+        target_school_ids=[row.school_id for row in entity.schools],
         current_gpa=entity.current_gpa,
         completed_transferable_units=entity.completed_transferable_units,
         english_completed_count=entity.english_completed_count,
         math_completed=entity.math_completed,
-        course_statuses=_parse_status_map(entity.course_statuses_json),
-        cal_getc_statuses=_parse_status_map(entity.cal_getc_statuses_json),
+        course_statuses=_statuses(entity, "major_prep"),
+        cal_getc_statuses=_statuses(entity, "cal_getc"),
         updated_at=entity.updated_at,
     )
 
@@ -94,6 +95,14 @@ def to_entity(dto: TransferPlanDto) -> TransferPlanRecord:
         math_completed=dto.math_completed,
         course_statuses_json=_status_map_json(dto.course_statuses),
         cal_getc_statuses_json=_status_map_json(dto.cal_getc_statuses),
+        schools=[
+            TransferPlanSchoolRecord(school_id=school_id, sort_order=index)
+            for index, school_id in enumerate(dto.target_school_ids)
+        ],
+        requirements=[
+            *_requirement_rows("major_prep", dto.course_statuses),
+            *_requirement_rows("cal_getc", dto.cal_getc_statuses),
+        ],
         updated_at=dto.updated_at,
     )
 

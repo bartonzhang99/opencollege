@@ -6,6 +6,7 @@ from src.shared.citation import CitationDto
 from src.shared.localized import LocalizedTextDto
 
 CourseStatus = Literal["not_started", "in_progress", "completed"]
+RequirementKind = Literal["major_prep", "cal_getc"]
 TagStatus = Literal["eligible", "on_track", "at_risk", "not_eligible", "not_offered"]
 UnitSystem = Literal["semester", "quarter"]
 RequirementPriority = Literal["required", "strongly_recommended"]

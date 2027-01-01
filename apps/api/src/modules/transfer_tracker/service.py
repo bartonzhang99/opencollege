@@ -1,5 +1,3 @@
-from dataclasses import replace
-
 from src.models.ids import new_uuid, utcnow
 from src.modules.transfer_tracker.data.articulation_catalog import (
     CAL_GETC,
@@ -463,7 +461,7 @@ class TransferTrackerService:
             raise TransferTrackerError(403, "This transfer plan belongs to another account")
         if existing.user_id == user_id:
             return existing
-        return await self._plans.update(replace(existing, user_id=user_id))
+        return await self._plans.assign_user(existing.id, user_id)
 
     def _hydrate_major_prep(
         self,
