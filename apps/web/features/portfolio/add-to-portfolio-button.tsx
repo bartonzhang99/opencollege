@@ -2,13 +2,16 @@
 
 import { localize } from "@opencollege/shared";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ErrorText } from "@/components/ui/error-text";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
-import { loadProfileId, saveProfileId } from "@/lib/profile-store";
 import { fill } from "@/lib/fill";
+import { usePortfolioChange } from "./queries";
 
 export function AddToPortfolioButton({ schoolId }: { readonly schoolId: string }) {
   const { t, locale } = useLanguage();
+  const changePortfolio = usePortfolioChange();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -17,14 +20,9 @@ export function AddToPortfolioButton({ schoolId }: { readonly schoolId: string }
     setPending(true);
     setError(null);
     try {
-      const profileId = loadProfileId() ?? undefined;
-      const result = await api().addSchoolToPortfolio({
-        school_id: schoolId,
-        ...(profileId ? { profile_id: profileId } : {}),
-      });
-      if (result.dashboard.profile_id) {
-        saveProfileId(result.dashboard.profile_id);
-      }
+      const result = await changePortfolio((profile) =>
+        api().addSchoolToPortfolio({ school_id: schoolId, ...profile }),
+      );
       const name = result.notice_name ? localize(result.notice_name, locale) : "";
       setMessage(
         fill(result.notice === "already_present" ? t.portfolio.already : t.portfolio.added, { name }),
@@ -38,24 +36,15 @@ export function AddToPortfolioButton({ schoolId }: { readonly schoolId: string }
 
   return (
     <div className="mt-4">
-      <button
-        type="button"
-        onClick={() => void add()}
-        disabled={pending}
-        className="touch inline-flex items-center justify-center rounded-full bg-ink px-4 text-[14px] text-white disabled:opacity-60"
-      >
+      <Button onClick={() => void add()} disabled={pending}>
         {pending ? t.portfolio.adding : t.portfolio.addToPortfolio}
-      </button>
+      </Button>
       {message ? (
         <p className="mt-2 text-[13px] text-mute" role="status">
           {message}
         </p>
       ) : null}
-      {error ? (
-        <p className="mt-2 text-[13px] text-ink" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText className="mt-2">{error}</ErrorText>
     </div>
   );
 }

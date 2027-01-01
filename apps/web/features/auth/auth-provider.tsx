@@ -6,6 +6,7 @@ import {
   createLocalStorageTokenStorage,
 } from "@opencollege/api-client";
 import type { AuthUser } from "@opencollege/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useCallback,
@@ -16,6 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import { api, onSessionEnded } from "@/lib/api";
+import { currentOwner, PERSONAL_KEY, setCurrentOwner, VISITOR } from "@/lib/owner";
 import { clearProfile, saveProfile, saveProfileId } from "@/lib/profile-store";
 
 type AuthMode = "signin" | "signup" | "reset" | "verify";
@@ -45,6 +47,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { readonly children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(false);
   const [failedChecks, setFailedChecks] = useState(0);
@@ -67,16 +70,30 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     }
   }, []);
 
+  /** Call this before storing anything for the next person, who must not see the last one's data. */
+  const switchOwner = useCallback(
+    (next: string) => {
+      const previous = currentOwner();
+      if (next !== previous) {
+        setCurrentOwner(next);
+        queryClient.removeQueries({ queryKey: [PERSONAL_KEY, previous] });
+      }
+    },
+    [queryClient],
+  );
+
   const refreshUser = useCallback(async () => {
     const tokens = createLocalStorageTokenStorage(window.localStorage);
     const accessToken = await tokens.getAccessToken();
     if (!accessToken) {
+      switchOwner(VISITOR);
       setUser(null);
       setFailedChecks(0);
       return null;
     }
     try {
       const me = await api().getMe();
+      switchOwner(me.id);
       // Pages load as soon as the user is set, so point this device at the account's profile first.
       await restoreLinkedProfile(me);
       setUser(me);
@@ -85,6 +102,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       return me;
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
+        switchOwner(VISITOR);
         setUser(null);
         setFailedChecks(0);
         return null;
@@ -92,7 +110,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       setFailedChecks((count) => count + 1);
       return null;
     }
-  }, [restoreLinkedProfile]);
+  }, [restoreLinkedProfile, switchOwner]);
 
   useEffect(() => {
     void refreshUser().finally(() => setReady(true));
@@ -101,12 +119,13 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   useEffect(
     () =>
       onSessionEnded(() => {
+        switchOwner(VISITOR);
         clearProfile();
         setUser(null);
         setFailedChecks(0);
         setSessionEnded(true);
       }),
-    [],
+    [switchOwner],
   );
 
   useEffect(() => {
@@ -143,10 +162,11 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     } catch {
       // The tokens on this device are already cleared, so the person is signed out here.
     }
+    switchOwner(VISITOR);
     clearProfile();
     setUser(null);
     setFailedChecks(0);
-  }, []);
+  }, [switchOwner]);
 
   const reconnecting = !user && failedChecks > 0;
   const value = useMemo<AuthContextValue>(

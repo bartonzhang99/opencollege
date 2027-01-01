@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CitationChip } from "@/components/citation-chip";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useAuth } from "@/features/auth/auth-provider";
 import { api } from "@/lib/api";
 import { loadProfile } from "@/lib/profile-store";
@@ -134,27 +136,21 @@ export function CounselorView() {
         ))}
         {pending ? <p className="text-[13px] text-mute">{t.counselor.thinking}</p> : null}
         {quotaMessage ? (
-          <div className="rounded-3xl border border-line bg-white px-4 py-4">
+          <Card padding="compact">
             <p className="text-[15px] font-medium">{t.counselorQuota.title}</p>
             <p className="mt-2 text-[14px] leading-6 text-mute">{quotaMessage}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {signedOut ? (
-                <button
-                  type="button"
-                  onClick={() => openAuth("signup")}
-                  className="touch inline-flex items-center rounded-full bg-ink px-4 text-[14px] text-white"
-                >
-                  {t.counselorQuota.createAccount}
-                </button>
+                <Button onClick={() => openAuth("signup")}>{t.counselorQuota.createAccount}</Button>
               ) : null}
               <Link
                 href="/pricing"
-                className="touch inline-flex items-center rounded-full border border-line px-4 text-[14px]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t.counselorQuota.upgrade}
               </Link>
             </div>
-          </div>
+          </Card>
         ) : null}
       </div>
 
@@ -175,12 +171,9 @@ export function CounselorView() {
             enterKeyHint="send"
             autoComplete="off"
           />
-          <button
-            type="submit"
-            className="touch shrink-0 rounded-full bg-ink px-4 text-[15px] text-white"
-          >
+          <Button type="submit" className="shrink-0">
             {t.counselor.send}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

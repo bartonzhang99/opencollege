@@ -2,7 +2,9 @@
 
 import { ApiError } from "@opencollege/api-client";
 import { useEffect, useState } from "react";
-import { Dialog } from "@/components/dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/features/language/language-provider";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -155,49 +157,45 @@ export function AuthModal() {
           void submit();
         }}
       >
-        <label className="block">
-          <span className="mb-2 block text-[13px] text-mute">{t.auth.email}</span>
-          <input
-            className="field"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-        {modalMode === "signup" ? (
-          <label className="block">
-            <span className="mb-2 block text-[13px] text-mute">{t.auth.displayName}</span>
+        <Field label={t.auth.email}>
+          {(control) => (
             <input
-              className="field"
-              type="text"
-              autoComplete="name"
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
+              {...control}
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
             />
-          </label>
+          )}
+        </Field>
+        {modalMode === "signup" ? (
+          <Field label={t.auth.displayName}>
+            {(control) => (
+              <input
+                {...control}
+                type="text"
+                autoComplete="name"
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+              />
+            )}
+          </Field>
         ) : null}
-        <label className="block">
-          <span className="mb-2 block text-[13px] text-mute">{t.auth.password}</span>
-          <input
-            className="field"
-            type="password"
-            autoComplete={modalMode === "signup" ? "new-password" : "current-password"}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          {modalMode === "signup" ? (
-            <span className="mt-2 block text-[12px] text-mute">{t.auth.passwordHint}</span>
-          ) : null}
-        </label>
-        <button
-          type="submit"
-          disabled={pending}
-          className="touch inline-flex w-full items-center justify-center rounded-full bg-ink px-5 text-[16px] text-white disabled:opacity-40"
-        >
+        <Field label={t.auth.password} {...(modalMode === "signup" ? { hint: t.auth.passwordHint } : {})}>
+          {(control) => (
+            <input
+              {...control}
+              type="password"
+              autoComplete={modalMode === "signup" ? "new-password" : "current-password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          )}
+        </Field>
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
           {modalMode === "signup" ? t.auth.submitCreate : t.auth.submitSignIn}
-        </button>
+        </Button>
       </form>
 
       {modalMode === "signin" ? (

@@ -1,5 +1,5 @@
 {
-  "apps/web/components/dialog.tsx": {
+  "apps/web/components/ui/dialog.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
     },
@@ -25,28 +25,10 @@
       "count": 2
     }
   },
-  "apps/web/features/auth/save-roadmap-banner.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/web/features/counselor/counselor-view.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/web/features/explorer/school-detail.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "apps/web/features/knowledge/knowledge-view.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
@@ -60,13 +42,7 @@
     "complexity": {
       "count": 1
     },
-    "max-lines": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
@@ -89,15 +65,7 @@
       "count": 1
     }
   },
-  "apps/web/features/pricing/pricing-view.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "apps/web/features/transfer-tracker/transfer-tracker-view.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines": {
       "count": 1
     },

@@ -87,3 +87,20 @@ test("a failed rename shows its error in the dialog", async ({ page }) => {
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
 });
+
+test("the school picker explains when its schools cannot load", async ({ page }) => {
+  await page.goto("/plan");
+  const portfolio = page.locator('main a[href^="/plan/"]').first();
+  const path = (await portfolio.getAttribute("href")) ?? "";
+  let down = true;
+  await page.route("**/api/portfolios?*", (route) =>
+    down ? route.fulfill({ status: 503, json: {} }) : route.continue(),
+  );
+  await page.goto(path);
+  await page.getByRole("button", { name: "Add a school" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  down = false;
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await expect(dialog.getByRole("option", { name: "UC Irvine" })).toBeAttached();
+});

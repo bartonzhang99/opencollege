@@ -4,21 +4,25 @@ import {
   PORTFOLIO_NAME_MAX_LENGTH,
   PORTFOLIO_STEP_TITLE_MAX_LENGTH,
   type PortfolioStepDto,
-  type PortfolioWorkspaceDto,
 } from "@opencollege/api-client";
 import { localize } from "@opencollege/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { ConfirmDialog, Dialog } from "@/components/dialog";
-import { LoadError } from "@/components/load-error";
-import { ProgressMeter } from "@/components/progress-meter";
-import { useAuth } from "@/features/auth/auth-provider";
+import { useCallback, useMemo, useState } from "react";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Card, cardClass } from "@/components/ui/card";
+import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
+import { ErrorText } from "@/components/ui/error-text";
+import { Field } from "@/components/ui/field";
+import { LoadError } from "@/components/ui/load-error";
+import { ProgressMeter } from "@/components/ui/progress-meter";
+import { Toast } from "@/components/ui/toast";
+import { ToggleButton } from "@/components/ui/toggle-button";
 import { useLanguage } from "@/features/language/language-provider";
 import { api } from "@/lib/api";
 import { fill } from "@/lib/fill";
-import { loadProfileId, saveProfileId } from "@/lib/profile-store";
 import { formatPortfolioDate, nextPortfolioStatus } from "./format";
+import { usePortfolio, usePortfolioChange, usePortfolios } from "./queries";
 
 type FilterKey = "all" | "shared" | "school" | "submission";
 
@@ -31,11 +35,8 @@ type OpenDialog = "school" | "step" | "rename" | Removal | null;
 export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: string }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
-  const { user, ready } = useAuth();
-  const userId = user?.id;
-  const [workspace, setWorkspace] = useState<PortfolioWorkspaceDto | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const { data: workspace, isError, refetch } = usePortfolio(portfolioId);
+  const changePortfolio = usePortfolioChange();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
@@ -50,40 +51,7 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
   const [stepSchoolId, setStepSchoolId] = useState("");
   const [name, setName] = useState("");
 
-  useEffect(() => {
-    if (!ready) {
-      return;
-    }
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const profileId = loadProfileId() ?? undefined;
-        const loaded = await api().getPortfolio(portfolioId, profileId);
-        if (cancelled) {
-          return;
-        }
-        setWorkspace(loaded);
-        saveProfileId(loaded.profile_id);
-        setLoadFailed(false);
-      } catch {
-        if (!cancelled) {
-          setLoadFailed(true);
-        }
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [portfolioId, ready, userId, loadAttempt]);
-
-  useEffect(() => {
-    if (!toast) {
-      return;
-    }
-    const timer = window.setTimeout(() => setToast(null), 4200);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
+  const clearToast = useCallback(() => setToast(null), []);
 
   const visibleSteps = useMemo(() => {
     const steps = workspace?.steps ?? [];
@@ -107,17 +75,6 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
     });
   }, [workspace, filter, hideDone, stageFilter]);
 
-  const applyWorkspace = (next: PortfolioWorkspaceDto | null, milestoneName?: string) => {
-    if (!next) {
-      return;
-    }
-    setWorkspace(next);
-    saveProfileId(next.profile_id);
-    if (milestoneName) {
-      setToast(fill(t.portfolio.milestoneUnlocked, { name: milestoneName }));
-    }
-  };
-
   const removal = dialog !== null && typeof dialog === "object" ? dialog : null;
 
   const openDialog = (next: OpenDialog) => {
@@ -126,35 +83,27 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
   };
   const closeDialog = () => openDialog(null);
 
-  const profilePayload = () => {
-    const profileId = workspace?.profile_id ?? loadProfileId() ?? undefined;
-    return profileId ? { profile_id: profileId } : {};
-  };
-
   const cycle = async (step: PortfolioStepDto) => {
     const nextStatus = nextPortfolioStatus(step.status);
     setPending(true);
     setSaveError(null);
     try {
-      const saved = await api().updatePortfolioStep(portfolioId, step.id, {
-        ...profilePayload(),
-        status: nextStatus,
-      });
+      const saved = await changePortfolio((profile) =>
+        api().updatePortfolioStep(portfolioId, step.id, { ...profile, status: nextStatus }),
+      );
       const milestone = saved.unlocked_milestone_keys[0]
         ? saved.dashboard.milestones.find((item) => item.key === saved.unlocked_milestone_keys[0])
         : undefined;
-      applyWorkspace(
-        saved.workspace,
-        milestone ? localize(milestone.title, locale) : undefined,
-      );
       if (nextStatus === "done") {
-        if (!milestone) {
-          setToast(
-            step.schools_moved > 1
-              ? fill(t.portfolio.niceShared, { count: step.schools_moved })
-              : t.portfolio.niceOne,
-          );
-        }
+        const praise =
+          step.schools_moved > 1
+            ? fill(t.portfolio.niceShared, { count: step.schools_moved })
+            : t.portfolio.niceOne;
+        setToast(
+          milestone
+            ? fill(t.portfolio.milestoneUnlocked, { name: localize(milestone.title, locale) })
+            : praise,
+        );
         setBurstId(step.id);
       } else {
         setToast(null);
@@ -174,8 +123,9 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
     setPending(true);
     setSaveError(null);
     try {
-      const saved = await api().addPortfolioSchool(portfolioId, { ...profilePayload(), school_id: schoolId });
-      applyWorkspace(saved.workspace);
+      await changePortfolio((profile) =>
+        api().addPortfolioSchool(portfolioId, { ...profile, school_id: schoolId }),
+      );
       setDialog(null);
       setSchoolId("");
     } catch {
@@ -193,15 +143,16 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
     setPending(true);
     setSaveError(null);
     try {
-      const saved = await api().createPortfolioStep(portfolioId, {
-        ...profilePayload(),
-        title,
-        scope: stepScope,
-        stage: stepScope === "submission" ? "submit" : stepScope === "school" ? "specifics" : "materials",
-        minutes: 20,
-        ...(stepScope === "school" && stepSchoolId ? { school_id: stepSchoolId } : {}),
-      });
-      applyWorkspace(saved.workspace);
+      await changePortfolio((profile) =>
+        api().createPortfolioStep(portfolioId, {
+          ...profile,
+          title,
+          scope: stepScope,
+          stage: stepScope === "submission" ? "submit" : stepScope === "school" ? "specifics" : "materials",
+          minutes: 20,
+          ...(stepScope === "school" && stepSchoolId ? { school_id: stepSchoolId } : {}),
+        }),
+      );
       setStepTitle("");
       setDialog(null);
     } catch {
@@ -215,16 +166,18 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
     setPending(true);
     setSaveError(null);
     try {
+      await changePortfolio(({ profile_id: profileId }) => {
+        if (target.kind === "portfolio") {
+          return api().deletePortfolio(portfolioId, profileId);
+        }
+        return target.kind === "school"
+          ? api().removePortfolioSchool(portfolioId, target.id, profileId)
+          : api().deletePortfolioStep(portfolioId, target.id, profileId);
+      });
       if (target.kind === "portfolio") {
-        await api().deletePortfolio(portfolioId, workspace?.profile_id);
         router.push("/plan");
         return;
       }
-      const saved =
-        target.kind === "school"
-          ? await api().removePortfolioSchool(portfolioId, target.id, workspace?.profile_id)
-          : await api().deletePortfolioStep(portfolioId, target.id, workspace?.profile_id);
-      applyWorkspace(saved.workspace);
       setDialog(null);
     } catch {
       setSaveError(t.portfolio.saveError);
@@ -255,8 +208,7 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
     setPending(true);
     setSaveError(null);
     try {
-      const saved = await api().renamePortfolio(portfolioId, { ...profilePayload(), name: next });
-      applyWorkspace(saved.workspace);
+      await changePortfolio((profile) => api().renamePortfolio(portfolioId, { ...profile, name: next }));
       setDialog(null);
     } catch {
       setSaveError(t.portfolio.saveError);
@@ -265,16 +217,13 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
     }
   };
 
-  if (loadFailed) {
+  if (isError) {
     return (
       <div className="page">
         <Link href="/plan" className="touch inline-flex items-center text-[14px] text-mute">
           {t.portfolio.back}
         </Link>
-        <LoadError
-          message={t.portfolio.error}
-          onRetry={() => setLoadAttempt((attempt) => attempt + 1)}
-        />
+        <LoadError message={t.portfolio.error} onRetry={refetch} />
       </div>
     );
   }
@@ -339,17 +288,9 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
 
       <div className="mt-6 flex flex-wrap gap-2">
         {(["all", "shared", "school", "submission"] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={filter === key}
-            onClick={() => setFilter(key)}
-            className={`touch shrink-0 rounded-full px-4 text-[14px] ${
-              filter === key ? "bg-ink text-white" : "border border-line bg-white"
-            }`}
-          >
+          <ToggleButton key={key} pressed={filter === key} onClick={() => setFilter(key)}>
             {t.portfolio.filters[key]}
-          </button>
+          </ToggleButton>
         ))}
       </div>
       <label className="mt-3 flex min-h-[44px] items-center gap-3 text-[14px]">
@@ -362,26 +303,18 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
         {t.portfolio.hideCompleted}
       </label>
 
-      {saveError && !dialog ? (
-        <p className="mt-3 text-[14px]" role="alert">
-          {saveError}
-        </p>
-      ) : null}
-      {toast ? (
-        <p
-          className="fixed inset-x-4 bottom-[calc(var(--tabbar-h)+var(--safe-bottom)+12px)] z-30 mx-auto max-w-lg rounded-2xl bg-ink px-4 py-3 text-center text-[14px] text-white lg:bottom-6"
-          role="status"
-        >
-          {toast}
-        </p>
-      ) : null}
+      <ErrorText className="mt-3">{dialog ? null : saveError}</ErrorText>
+      <Toast message={toast} onDone={clearToast} />
 
       <div className="mt-4 space-y-3">
         {visibleSteps.length === 0 ? <p className="text-[14px] text-mute">{t.portfolio.noSteps}</p> : null}
         {visibleSteps.map((step) => (
           <article
             key={step.id}
-            className={`rounded-3xl border border-line bg-white p-4 md:p-5 ${burstId === step.id ? "celebrate" : ""}`}
+            className={cardClass({
+              padding: "compact",
+              className: burstId === step.id ? "celebrate" : "",
+            })}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -420,9 +353,11 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
                 type="button"
                 disabled={pending}
                 onClick={() => void cycle(step)}
-                className={`touch shrink-0 rounded-full px-4 text-[14px] ${
-                  step.status === "done" ? "bg-ink text-white" : "border border-ink bg-white"
-                }`}
+                // Not Button, which would dim every step in the list during each save.
+                className={buttonClass({
+                  variant: step.status === "done" ? "primary" : "outline",
+                  className: "shrink-0",
+                })}
               >
                 {step.status === "done"
                   ? t.portfolio.statusDone
@@ -432,13 +367,13 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
               </button>
             </div>
             {step.is_custom ? (
-              <button
-                type="button"
+              <Button
+                variant="text"
                 onClick={() => openDialog({ kind: "step", id: step.id, name: localize(step.title, locale) })}
-                className="touch mt-2 text-[13px] text-mute underline"
+                className="mt-2"
               >
                 {t.portfolio.deleteStep}
-              </button>
+              </Button>
             ) : null}
           </article>
         ))}
@@ -447,17 +382,13 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
       <section className="mt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[22px] font-semibold tracking-tight">{t.portfolio.schoolPicker}</h2>
-          <button
-            type="button"
-            onClick={() => openDialog("school")}
-            className="touch rounded-full border border-ink px-4 text-[14px]"
-          >
+          <Button variant="outline" onClick={() => openDialog("school")}>
             {t.portfolio.addSchool}
-          </button>
+          </Button>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {portfolio.schools.map((school) => (
-            <article key={school.id} className="rounded-3xl border border-line bg-white p-5">
+            <Card as="article" key={school.id}>
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-[16px] font-medium">{localize(school.name, locale)}</h3>
                 <span className="text-[13px] text-mute">{Math.round(school.readiness_pct)}%</span>
@@ -477,93 +408,98 @@ export function PortfolioWorkspace({ portfolioId }: { readonly portfolioId: stri
               <p className="mt-1 text-[13px] text-mute">
                 {t.portfolio.nextDeadline}: {formatPortfolioDate(school.deadline, locale, t.portfolio.noDeadline)}
               </p>
-              <button
-                type="button"
+              <Button
+                variant="text"
                 onClick={() => openDialog({ kind: "school", id: school.id, name: localize(school.name, locale) })}
-                className="touch mt-2 text-[13px] text-mute underline"
+                className="mt-2"
               >
                 {t.portfolio.removeSchool}
-              </button>
-            </article>
+              </Button>
+            </Card>
           ))}
         </div>
       </section>
 
       <div className="mt-8 flex flex-wrap gap-2">
-        <button type="button" onClick={() => openDialog("step")} className="touch rounded-full bg-ink px-4 text-[14px] text-white">
-          {t.portfolio.addStep}
-        </button>
-        <button type="button" onClick={() => {
+        <Button onClick={() => openDialog("step")}>{t.portfolio.addStep}</Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
             setName(localize(portfolio.name, locale));
             openDialog("rename");
-          }} className="touch rounded-full border border-line px-4 text-[14px]">
+          }}
+        >
           {t.portfolio.editName}
-        </button>
-        <button type="button" onClick={() => openDialog({ kind: "portfolio" })} className="touch rounded-full border border-line px-4 text-[14px] text-mute">
+        </Button>
+        <Button variant="secondary" onClick={() => openDialog({ kind: "portfolio" })}>
           {t.portfolio.deletePortfolio}
-        </button>
+        </Button>
       </div>
 
       <Dialog open={dialog === "school"} title={t.portfolio.addSchool} onClose={closeDialog} error={saveError}>
         <SchoolPicker pathway={portfolio.pathway} value={schoolId} onChange={setSchoolId} taken={portfolio.schools.map((school) => school.id)} />
-        <button type="button" disabled={pending || !schoolId} onClick={() => void addSchool()} className="touch mt-4 w-full rounded-full bg-ink text-[15px] text-white disabled:opacity-60">
+        <Button size="lg" disabled={pending || !schoolId} onClick={() => void addSchool()} className="mt-4 w-full">
           {t.portfolio.add}
-        </button>
+        </Button>
       </Dialog>
 
       <Dialog open={dialog === "step"} title={t.portfolio.addStep} onClose={closeDialog} error={saveError}>
-        <label className="block text-[13px] text-mute">
-          {t.portfolio.stepTitle}
-          <input
-            value={stepTitle}
-            maxLength={PORTFOLIO_STEP_TITLE_MAX_LENGTH}
-            onChange={(event) => setStepTitle(event.target.value)}
-            className="field mt-2"
-          />
-        </label>
-        <label className="mt-3 block text-[13px] text-mute">
-          {t.portfolio.filters.all}
-          <select
-            value={stepScope}
-            onChange={(event) => setStepScope(event.target.value as typeof stepScope)}
-            className="field mt-2"
-          >
-            <option value="shared">{t.portfolio.scopeShared}</option>
-            <option value="school">{t.portfolio.scopeSchool}</option>
-            <option value="submission">{t.portfolio.scopeSubmission}</option>
-          </select>
-        </label>
-        {stepScope === "school" ? (
-          <label className="mt-3 block text-[13px] text-mute">
-            {t.portfolio.schoolPicker}
-            <select value={stepSchoolId} onChange={(event) => setStepSchoolId(event.target.value)} className="field mt-2">
-              <option value="">{t.portfolio.schoolPicker}</option>
-              {portfolio.schools.map((school) => (
-                <option key={school.id} value={school.id}>
-                  {localize(school.name, locale)}
-                </option>
-              ))}
+        <Field label={t.portfolio.stepTitle}>
+          {(control) => (
+            <input
+              {...control}
+              value={stepTitle}
+              maxLength={PORTFOLIO_STEP_TITLE_MAX_LENGTH}
+              onChange={(event) => setStepTitle(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={t.portfolio.filters.all} className="mt-3">
+          {(control) => (
+            <select
+              {...control}
+              value={stepScope}
+              onChange={(event) => setStepScope(event.target.value as typeof stepScope)}
+            >
+              <option value="shared">{t.portfolio.scopeShared}</option>
+              <option value="school">{t.portfolio.scopeSchool}</option>
+              <option value="submission">{t.portfolio.scopeSubmission}</option>
             </select>
-          </label>
+          )}
+        </Field>
+        {stepScope === "school" ? (
+          <Field label={t.portfolio.schoolPicker} className="mt-3">
+            {(control) => (
+              <select {...control} value={stepSchoolId} onChange={(event) => setStepSchoolId(event.target.value)}>
+                <option value="">{t.portfolio.schoolPicker}</option>
+                {portfolio.schools.map((school) => (
+                  <option key={school.id} value={school.id}>
+                    {localize(school.name, locale)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
         ) : null}
-        <button type="button" disabled={pending} onClick={() => void addStep()} className="touch mt-4 w-full rounded-full bg-ink text-[15px] text-white">
+        <Button size="lg" disabled={pending} onClick={() => void addStep()} className="mt-4 w-full">
           {t.portfolio.add}
-        </button>
+        </Button>
       </Dialog>
 
       <Dialog open={dialog === "rename"} title={t.portfolio.editName} onClose={closeDialog} error={saveError}>
-        <label className="block text-[13px] text-mute">
-          {t.portfolio.name}
-          <input
-            value={name}
-            maxLength={PORTFOLIO_NAME_MAX_LENGTH}
-            onChange={(event) => setName(event.target.value)}
-            className="field mt-2"
-          />
-        </label>
-        <button type="button" disabled={pending} onClick={() => void rename()} className="touch mt-4 w-full rounded-full bg-ink text-[15px] text-white">
+        <Field label={t.portfolio.name}>
+          {(control) => (
+            <input
+              {...control}
+              value={name}
+              maxLength={PORTFOLIO_NAME_MAX_LENGTH}
+              onChange={(event) => setName(event.target.value)}
+            />
+          )}
+        </Field>
+        <Button size="lg" disabled={pending} onClick={() => void rename()} className="mt-4 w-full">
           {t.portfolio.save}
-        </button>
+        </Button>
       </Dialog>
 
       {removal ? (
@@ -591,46 +527,27 @@ function SchoolPicker({
   readonly taken: readonly string[];
 }) {
   const { locale, t } = useLanguage();
-  const takenKey = taken.join(",");
-  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([]);
+  const { data: dashboard, isError, refetch } = usePortfolios();
+  const schools = (dashboard?.options.schools ?? []).filter(
+    (school) => school.pathways.includes(pathway) && !taken.includes(school.id),
+  );
 
-  useEffect(() => {
-    let cancelled = false;
-    const blocked = new Set(takenKey.split(",").filter(Boolean));
-    const profileId = loadProfileId() ?? undefined;
-    api()
-      .getPortfolios(profileId)
-      .then((dashboard) => {
-        if (cancelled) {
-          return;
-        }
-        setSchools(
-          dashboard.options.schools
-            .filter((school) => school.pathways.includes(pathway) && !blocked.has(school.id))
-            .map((school) => ({ id: school.id, name: localize(school.name, locale) })),
-        );
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setSchools([]);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [pathway, takenKey, locale]);
+  if (isError) {
+    return <LoadError onRetry={refetch} />;
+  }
 
   return (
-    <label className="block text-[13px] text-mute">
-      {t.portfolio.schoolPicker}
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="field mt-2">
-        <option value="">{t.portfolio.schoolPicker}</option>
-        {schools.map((school) => (
-          <option key={school.id} value={school.id}>
-            {school.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Field label={t.portfolio.schoolPicker}>
+      {(control) => (
+        <select {...control} value={value} onChange={(event) => onChange(event.target.value)}>
+          <option value="">{t.portfolio.schoolPicker}</option>
+          {schools.map((school) => (
+            <option key={school.id} value={school.id}>
+              {localize(school.name, locale)}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   );
 }
