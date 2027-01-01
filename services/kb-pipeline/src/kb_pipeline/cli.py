@@ -101,8 +101,13 @@ def _run_ingest(argv: list[str]) -> int:
     finally:
         if store is not None:
             store.close()
-    print(json.dumps({"snapshots": len(result.snapshots), "claims": len(result.claims)}, indent=2))
-    return 0
+    print(
+        json.dumps(
+            {"snapshots": len(result.snapshots), "claims": len(result.claims), "skipped": result.skipped},
+            indent=2,
+        )
+    )
+    return 1 if args.connector in result.skipped else 0
 
 
 def _run_resolve(argv: list[str]) -> int:
@@ -127,6 +132,10 @@ def _run_platform_sync(connector: str, school: str | None, dry_run: bool) -> int
     store = None if dry_run else PlatformStore()
     try:
         ingested = run_ingest(connector_name=connector, school=school, dry_run=dry_run, store=store)
+        if connector in ingested.skipped:
+            # Resolving zero claims would publish an empty release.
+            print(f"{connector}: {ingested.skipped[connector]}", file=sys.stderr)
+            return 1
         resolved, report = run_resolve(dry_run=dry_run, store=store, claims=ingested.claims)
     finally:
         if store is not None:
@@ -136,6 +145,7 @@ def _run_platform_sync(connector: str, school: str | None, dry_run: bool) -> int
             {
                 "snapshots": len(ingested.snapshots),
                 "claims": len(ingested.claims),
+                "skipped": ingested.skipped,
                 "institutions": len(resolved),
                 "flagged": report.flagged,
             },

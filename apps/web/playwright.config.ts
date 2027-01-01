@@ -27,8 +27,12 @@ export default defineConfig({
       env: {
         DATABASE_URL: `sqlite+aiosqlite:///${database}`,
         JWT_SECRET: "browser-tests-only-0123456789abcdef",
+        RESEND_API_KEY: "browser-tests-only",
+        RESEND_BASE_URL: "http://localhost:8025",
+        EMAIL_FROM: "OpenCollege <test@example.com>",
       },
     },
+    { command: "node e2e/fake-resend.mjs", url: "http://localhost:8025" },
     { command: "pnpm start", url: "http://localhost:3000" },
   ],
 });

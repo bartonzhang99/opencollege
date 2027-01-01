@@ -45,7 +45,8 @@
         "sourceUrl": { "$ref": "#/$defs/citationUrl" },
         "cycleYear": { "$ref": "#/$defs/cycleYear" },
         "lastVerified": { "$ref": "#/$defs/isoDate" },
-        "snippet": { "type": "string", "minLength": 8 }
+        "snippet": { "type": "string", "minLength": 8 },
+        "agreementStatus": { "enum": ["linked", "unverified"] }
       }
     },
     "kbSource": {

@@ -44,6 +44,27 @@ export const en = {
     orDivider: "or",
     googleInvalid: "Google sign-in could not be completed.",
     googleUnavailable: "Google sign-in is not available right now.",
+    forgotPassword: "Forgot your password?",
+    resetTitle: "Reset your password",
+    resetSubtitle: "Enter your email and we'll send you an 8-digit code.",
+    resetCodeSent:
+      "If {email} has an account, a code is on its way. It works for 15 minutes. Check your spam folder too.",
+    code: "8-digit code",
+    newPassword: "New password",
+    submitSendCode: "Send code",
+    submitReset: "Save password and sign in",
+    backToSignIn: "Back to sign in",
+    sendAnotherCode: "No email after a minute? Send another code",
+    verifyTitle: "Confirm your email",
+    verifySubtitle:
+      "Enter the 8-digit code we sent to {email}. It proves the account is yours.",
+    submitVerify: "Confirm email",
+    resendCode: "Send a new code",
+    verifyLater: "Do this later",
+    codeSent: "We sent a new code. Check your spam folder too.",
+    invalidCode: "That code is wrong or has expired. Check it, or ask for a new one.",
+    codeTooSoon: "You asked for a code recently. Wait a while, then try again.",
+    emailNotSent: "We couldn't send the email. Try again in a few minutes.",
   },
   account: {
     title: "Account",
@@ -55,6 +76,7 @@ export const en = {
     quotaUsed: "{used} of {limit} used",
     pricing: "View pricing",
     signOut: "Sign out",
+    confirmEmail: "Confirm your email",
     saveBanner: "Sign in to save your roadmap across devices",
     saveAction: "Save my roadmap",
   },
@@ -210,6 +232,7 @@ export const en = {
   },
   citation: {
     verified: "Verified",
+    unverified: "Not checked against an ASSIST agreement",
   },
   footer: {
     note: "OpenCollege cites official sources. Confirm every deadline on the campus page before you apply.",

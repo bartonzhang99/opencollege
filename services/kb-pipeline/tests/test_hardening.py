@@ -127,3 +127,10 @@ def test_atomic_write_keeps_original_file_on_replace_failure(
     leftovers = list(tmp_path.glob(".store.json.*.tmp"))
     assert leftovers == []
     assert json.loads(original)["hashes"]["stanford"] == "abc123"
+
+
+def test_fetcher_never_downloads_from_assist() -> None:
+    client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, text="page")))
+    result = Fetcher(client=client).fetch(_source(url="https://assist.org/"))
+    assert result.status_code == 599
+    assert result.body == ""

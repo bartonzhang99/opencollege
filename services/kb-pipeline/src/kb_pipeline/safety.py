@@ -11,6 +11,10 @@ BLOCKED_HOSTNAMES = {
     "metadata",
 }
 MAX_REDIRECTS = 5
+ASSIST_ACCESS_NOTE = (
+    "ASSIST does not allow automated access without permission (https://assist.org/terms-of-use), "
+    "and its API needs a licensed key"
+)
 
 
 class UnsafeUrlError(ValueError):
@@ -50,7 +54,14 @@ def assert_safe_fetch_url(url: str) -> None:
         raise UnsafeUrlError("URL is missing a hostname")
     if hostname.lower().rstrip(".") in BLOCKED_HOSTNAMES:
         raise UnsafeUrlError(f"blocked hostname: {hostname}")
+    if is_assist_host(hostname):
+        raise UnsafeUrlError(ASSIST_ACCESS_NOTE)
     _assert_public_host(hostname)
+
+
+def is_assist_host(hostname: str) -> bool:
+    host = hostname.lower().rstrip(".")
+    return host == "assist.org" or host.endswith(".assist.org")
 
 
 def _assert_public_host(hostname: str) -> None:

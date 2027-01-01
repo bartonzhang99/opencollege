@@ -1,3 +1,6 @@
+import type { z } from "zod";
+import type { sourceCitationSchema } from "./validators";
+
 export type Locale = "en" | "zh-Hans";
 
 export type PlanTier = "free" | "pro_monthly" | "cycle_pass";
@@ -5,6 +8,7 @@ export type PlanTier = "free" | "pro_monthly" | "cycle_pass";
 export type AuthUser = {
   readonly id: string;
   readonly email: string;
+  readonly email_verified: boolean;
   readonly display_name: string | null;
   readonly preferred_locale: Locale;
   readonly plan_tier: PlanTier;
@@ -51,13 +55,7 @@ export type LocalizedText = {
   readonly "zh-Hans": string;
 };
 
-export type SourceCitation = {
-  readonly sourceName: string;
-  readonly sourceUrl: string;
-  readonly cycleYear: string;
-  readonly lastVerified: string;
-  readonly snippet: string;
-};
+export type SourceCitation = Readonly<z.infer<typeof sourceCitationSchema>>;
 
 export type EnglishProficiency =
   | { readonly kind: "toefl"; readonly score: number }

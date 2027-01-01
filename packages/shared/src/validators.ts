@@ -7,6 +7,7 @@ export const planTierSchema = z.enum(["free", "pro_monthly", "cycle_pass"]);
 export const authUserSchema = z.object({
   id: z.string().min(1),
   email: z.string().email(),
+  email_verified: z.boolean(),
   display_name: z.string().nullable(),
   preferred_locale: localeSchema,
   plan_tier: planTierSchema,
@@ -50,6 +51,8 @@ export const sourceCitationSchema = z.object({
   cycleYear: z.string().min(1),
   lastVerified: z.string().min(1),
   snippet: z.string().min(1),
+  /** Set only on transfer courses and pathways: whether the link opens the exact ASSIST agreement. */
+  agreementStatus: z.enum(["linked", "unverified"]).nullish(),
 });
 
 export const englishProficiencySchema = z.discriminatedUnion("kind", [

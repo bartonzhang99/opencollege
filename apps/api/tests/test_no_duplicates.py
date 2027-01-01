@@ -21,7 +21,6 @@ ALLOWED = {
             "modules/portfolios/responses/portfolio.py TransferSnapshotResponse",
         }
     ): "the plan version goes away with /api/plan",
-    frozenset({"shared/citation.py CatalogCitation", "shared/citation.py SourceCitation"}): "the stored form and the response form",
 }
 
 Definition = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef

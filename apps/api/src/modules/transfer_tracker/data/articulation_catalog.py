@@ -1,7 +1,7 @@
 """Canonical seeded CA CC → UC/CSU articulation, Cal-GETC, and TAG catalog.
 
-Course codes and unit counts are taken from current college catalogs and
-ASSIST.org major-preparation agreements. TAG GPA floors and major exclusions
+Course articulations are curated by hand. Each citation's agreementStatus says
+whether it was matched to an ASSIST agreement. TAG GPA floors and major exclusions
 follow the official UC TAG matrix. Confirm every requirement on ASSIST and
 the campus admissions page before applying.
 """

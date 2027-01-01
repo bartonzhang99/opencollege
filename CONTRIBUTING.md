@@ -29,7 +29,11 @@ PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipel
 ## How to add or fix a CA CC articulation
 
 1. Open `data/overrides/community-colleges/<slug>/transfer/articulation.yaml`.
-2. Keep ASSIST citations on every agreement (`https://assist.org/`).
+2. Give every course a citation with an `agreementStatus`:
+   - `linked`: a person opened the agreement on assist.org and the course matches it. Copy that page's address into `sourceUrl`, name the one campus it covers in `target_school_ids`, and set `lastVerified` to the day you checked. If the row covered several campuses, make one row per campus with its own `id`.
+   - `unverified`: nobody has checked it. Keep `https://assist.org/` as `sourceUrl`. Students see that the course is not checked.
+
+   Never guess an agreement address, and never collect agreements with a script or an AI tool: the [ASSIST terms](https://assist.org/terms-of-use) prohibit both without permission. `validate` checks the form of a link, not what the page says.
 3. Update `profile.yaml` if the unit system or official URL changed.
 4. Run `validate` and `pytest`.
 
@@ -45,6 +49,7 @@ PYTHONPATH=services/kb-pipeline/src .venv/bin/python -m pytest services/kb-pipel
 - **Bronze** `source_snapshots` stores immutable, content-hashed raw payloads.
 - **Silver** `institution_claims` stores field-level observations with source tier and citation URL.
 - **Gold** resolves claims by precedence: `human_override > official_cds > ipeds_scorecard > assist_org > web_scraper`, then confidence, then recency.
+- An imported ASSIST agreement has its own field, `agreement:<campus>:<major>`. It never replaces the curated `articulation` field, and a `human_override` claim for the same agreement still wins.
 - Quality gates quarantine claims for invalid IPEDS IDs, null core fields, or acceptance-rate swings greater than 15 points without a human override.
 
 Inspect a published release:
@@ -74,7 +79,7 @@ pnpm typecheck
 pnpm test:ts
 ```
 
-The browser tests in `apps/web/e2e` run the built web app against the real API. Ports 3000 and 8000 must be free:
+The browser tests in `apps/web/e2e` run the built web app against the real API. Ports 3000, 8000 and 8025 must be free:
 
 ```bash
 pnpm --filter @opencollege/web exec playwright install chromium   # once

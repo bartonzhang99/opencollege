@@ -442,6 +442,7 @@ export function TransferTrackerView() {
                 >
                   {item.citation.sourceName}
                 </a>
+                {item.citation.agreementStatus === "unverified" ? ` · ${t.citation.unverified}` : null}
               </p>
             </div>
           ))}

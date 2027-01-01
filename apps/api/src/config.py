@@ -82,6 +82,24 @@ class Settings(BaseSettings):
         default="",
         validation_alias=AliasChoices("GOOGLE_CLIENT_ID", "google_client_id"),
     )
+    resend_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("RESEND_API_KEY", "resend_api_key"),
+    )
+    resend_base_url: str = Field(
+        default="https://api.resend.com",
+        validation_alias=AliasChoices("RESEND_BASE_URL", "resend_base_url"),
+    )
+    email_from: str = Field(
+        default="",
+        validation_alias=AliasChoices("EMAIL_FROM", "email_from"),
+    )
+    # For local development: without a Resend key, print emails and their codes to the log.
+    # Anyone who can read the log could then reset passwords, so never turn this on for a server.
+    email_log_without_key: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("EMAIL_LOG_WITHOUT_KEY", "email_log_without_key"),
+    )
     history_retention_days: int = Field(
         default=365,
         ge=1,
